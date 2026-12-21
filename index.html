@@ -53,18 +53,18 @@
 
     .nav-tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       gap: 8px;
       margin-bottom: 14px;
     }
 
     .tab-btn {
-      padding: 12px;
+      padding: 11px 8px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -243,6 +243,7 @@
     <div class="nav-tabs" role="tablist">
       <button type="button" class="tab-btn active" id="tabMyTasks" data-tab="myTasks">Görevlerim</button>
       <button type="button" class="tab-btn" id="tabAssign" data-tab="assign">Görev Atama</button>
+      <button type="button" class="tab-btn" id="tabPending" data-tab="pending">Bekleyen</button>
     </div>
 
     <section id="myTasksView">
@@ -274,6 +275,14 @@
 
         <button type="button" class="submit-btn" id="addBtn">Gönder</button>
       </div>
+    </section>
+
+    <section id="pendingView" class="hidden">
+      <div class="sub-tabs" role="tablist">
+        <button type="button" class="sub-tab-btn active" id="pendingSubWaiting" data-pending="waiting">Bekleyen</button>
+        <button type="button" class="sub-tab-btn" id="pendingSubCompleted" data-pending="completed">Tamamlanan</button>
+      </div>
+      <div id="pendingList"></div>
     </section>
   </div>
 
@@ -328,19 +337,30 @@
 
     const tabMyTasks = document.getElementById("tabMyTasks");
     const tabAssign = document.getElementById("tabAssign");
+    const tabPending = document.getElementById("tabPending");
+
     const myTasksView = document.getElementById("myTasksView");
     const assignView = document.getElementById("assignView");
+    const pendingView = document.getElementById("pendingView");
 
     const subTabActive = document.getElementById("subTabActive");
     const subTabCompleted = document.getElementById("subTabCompleted");
     let currentSubTab = "active";
 
+    const pendingSubWaiting = document.getElementById("pendingSubWaiting");
+    const pendingSubCompleted = document.getElementById("pendingSubCompleted");
+    let currentPendingSubTab = "waiting";
+
     function switchTab(tabName) {
-      const isMyTasks = tabName === "myTasks";
-      myTasksView.classList.toggle("hidden", !isMyTasks);
-      assignView.classList.toggle("hidden", isMyTasks);
-      tabMyTasks.classList.toggle("active", isMyTasks);
-      tabAssign.classList.toggle("active", !isMyTasks);
+      myTasksView.classList.toggle("hidden", tabName !== "myTasks");
+      assignView.classList.toggle("hidden", tabName !== "assign");
+      pendingView.classList.toggle("hidden", tabName !== "pending");
+
+      tabMyTasks.classList.toggle("active", tabName === "myTasks");
+      tabAssign.classList.toggle("active", tabName === "assign");
+      tabPending.classList.toggle("active", tabName === "pending");
+
+      renderAll(latestTasks);
     }
 
     function switchSubTab(subTabName) {
@@ -348,15 +368,29 @@
       const isActive = subTabName === "active";
       subTabActive.classList.toggle("active", isActive);
       subTabCompleted.classList.toggle("active", !isActive);
-      renderTasks(latestTasks);
+      renderMyTasks(latestTasks);
+    }
+
+    function switchPendingSubTab(subTabName) {
+      currentPendingSubTab = subTabName;
+      const isWaiting = subTabName === "waiting";
+      pendingSubWaiting.classList.toggle("active", isWaiting);
+      pendingSubCompleted.classList.toggle("active", !isWaiting);
+      renderPendingTasks(latestTasks);
     }
 
     tabMyTasks.addEventListener("click", () => switchTab("myTasks"));
     tabAssign.addEventListener("click", () => switchTab("assign"));
+    tabPending.addEventListener("click", () => switchTab("pending"));
+
     subTabActive.addEventListener("click", () => switchSubTab("active"));
     subTabCompleted.addEventListener("click", () => switchSubTab("completed"));
 
+    pendingSubWaiting.addEventListener("click", () => switchPendingSubTab("waiting"));
+    pendingSubCompleted.addEventListener("click", () => switchPendingSubTab("completed"));
+
     const taskList = document.getElementById("taskList");
+    const pendingList = document.getElementById("pendingList");
     let latestTasks = [];
 
     document.getElementById("addBtn").addEventListener("click", async () => {
@@ -376,17 +410,39 @@
 
       document.getElementById("titleInput").value = "";
       document.getElementById("detailInput").value = "";
-      switchTab("myTasks");
-      switchSubTab("active");
+      switchTab("pending");
+      switchPendingSubTab("waiting");
     });
 
     const q = query(tasksRef, orderBy("createdAt", "desc"));
     onSnapshot(q, (snap) => {
       latestTasks = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      renderTasks(latestTasks);
+      renderAll(latestTasks);
     });
 
-    function renderTasks(tasks) {
+    function buildTaskCard(t, showCompleteButton) {
+      const isDone = t.status === "tamamlandi";
+      const assigneeText = roleLabels[t.assignee] || t.assignee || "-";
+      const creatorText = roleLabels[t.createdBy] || t.createdBy || "Gökhan Temiz";
+      const completeBtn = showCompleteButton && !isDone
+        ? `<div class="actions"><button type="button" class="done" onclick="completeTask('${t.id}')">Tamamla</button></div>`
+        : "";
+
+      return `
+        <div class="card">
+          <div class="task-head">
+            <span class="badge ${isDone ? "done-badge" : ""}">${isDone ? "tamamlandi" : "atandi"}</span>
+          </div>
+          <div class="field-row"><span class="field-label">Görev başlığı:</span> <strong>${t.title || "-"}</strong></div>
+          <div class="field-row"><span class="field-label">Görev açıklama:</span> ${t.detail || "-"}</div>
+          <div class="field-row"><span class="field-label">Sorumlu:</span> ${assigneeText}</div>
+          <div class="meta">Gönderen: ${creatorText}</div>
+          ${completeBtn}
+        </div>
+      `;
+    }
+
+    function renderMyTasks(tasks) {
       const myTasks = tasks.filter((t) => t.assignee === lockedRole);
       const filteredTasks = myTasks.filter((t) =>
         currentSubTab === "completed" ? t.status === "tamamlandi" : t.status !== "tamamlandi"
@@ -400,27 +456,29 @@
         return;
       }
 
-      taskList.innerHTML = filteredTasks.map((t) => {
-        const isDone = t.status === "tamamlandi";
-        const assigneeText = roleLabels[t.assignee] || t.assignee || "-";
-        const creatorText = roleLabels[t.createdBy] || t.createdBy || "Gökhan Temiz";
-        const completeBtn = !isDone
-          ? `<div class="actions"><button type="button" class="done" onclick="completeTask('${t.id}')">Tamamla</button></div>`
-          : "";
+      taskList.innerHTML = filteredTasks.map((t) => buildTaskCard(t, true)).join("");
+    }
 
-        return `
-          <div class="card">
-            <div class="task-head">
-              <span class="badge ${isDone ? "done-badge" : ""}">${isDone ? "tamamlandi" : "atandi"}</span>
-            </div>
-            <div class="field-row"><span class="field-label">Görev başlığı:</span> <strong>${t.title || "-"}</strong></div>
-            <div class="field-row"><span class="field-label">Görev açıklama:</span> ${t.detail || "-"}</div>
-            <div class="field-row"><span class="field-label">Sorumlu:</span> ${assigneeText}</div>
-            <div class="meta">Gönderen: ${creatorText}</div>
-            ${completeBtn}
-          </div>
-        `;
-      }).join("");
+    function renderPendingTasks(tasks) {
+      const assignedByMe = tasks.filter((t) => t.createdBy === lockedRole);
+      const filteredTasks = assignedByMe.filter((t) =>
+        currentPendingSubTab === "completed" ? t.status === "tamamlandi" : t.status !== "tamamlandi"
+      );
+
+      if (!filteredTasks.length) {
+        const emptyText = currentPendingSubTab === "completed"
+          ? "Atadığınız tamamlanmış görev bulunmuyor."
+          : "Atadığınız bekleyen görev bulunmuyor.";
+        pendingList.innerHTML = `<div class="card empty-state">${emptyText}</div>`;
+        return;
+      }
+
+      pendingList.innerHTML = filteredTasks.map((t) => buildTaskCard(t, false)).join("");
+    }
+
+    function renderAll(tasks) {
+      renderMyTasks(tasks);
+      renderPendingTasks(tasks);
     }
 
     window.completeTask = async (id) => {
