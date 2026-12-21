@@ -40,6 +40,13 @@
       flex-wrap: wrap;
     }
 
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .active-user {
       font-size: 13px;
       background: var(--primary-soft);
@@ -49,6 +56,25 @@
       border-radius: 999px;
       font-weight: 600;
       white-space: nowrap;
+    }
+
+    .notify-btn {
+      width: auto;
+      margin-top: 0;
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .notify-btn.enabled {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
     }
 
     .nav-tabs {
@@ -237,7 +263,10 @@
   <div class="container">
     <div class="topbar">
       <h2 style="margin: 0;">Temiz Görevler</h2>
-      <div class="active-user" id="activeUserBadge">Görünüm: Gökhan Temiz</div>
+      <div class="topbar-right">
+        <button type="button" class="notify-btn" id="notifyBtn">Bildirim İzni Ver</button>
+        <div class="active-user" id="activeUserBadge">Görünüm: Gökhan Temiz</div>
+      </div>
     </div>
 
     <div class="nav-tabs" role="tablist">
@@ -332,8 +361,72 @@
 
     const activeUserBadge = document.getElementById("activeUserBadge");
     const assigneeInput = document.getElementById("assigneeInput");
+    const notifyBtn = document.getElementById("notifyBtn");
     activeUserBadge.textContent = `Görünüm: ${roleLabels[lockedRole]}`;
     assigneeInput.value = lockedRole;
+
+    const baseTitle = "Temiz Görevler";
+    let isInitialSnapshot = true;
+    const seenTaskIds = new Set();
+
+    function updateNotifyButton() {
+      if (!("Notification" in window)) {
+        notifyBtn.textContent = "Bildirim Desteklenmiyor";
+        notifyBtn.disabled = true;
+        return;
+      }
+      if (Notification.permission === "granted") {
+        notifyBtn.textContent = "Bildirim Açık";
+        notifyBtn.classList.add("enabled");
+      } else if (Notification.permission === "denied") {
+        notifyBtn.textContent = "Bildirim Engelli";
+      } else {
+        notifyBtn.textContent = "Bildirim İzni Ver";
+        notifyBtn.classList.remove("enabled");
+      }
+    }
+
+    notifyBtn.addEventListener("click", async () => {
+      if (!("Notification" in window)) return;
+      await Notification.requestPermission();
+      updateNotifyButton();
+    });
+
+    updateNotifyButton();
+
+    function playAlertSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 880;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => {
+          osc.stop();
+          ctx.close();
+        }, 180);
+      } catch (_) {}
+    }
+
+    function notifyNewTask(task) {
+      const senderText = roleLabels[task.createdBy] || task.createdBy || "Bir aile üyesi";
+      playAlertSound();
+      if (navigator.vibrate) {
+        navigator.vibrate(150);
+      }
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("Yeni Görev Atandı", {
+          body: `${senderText}: ${task.title || "Yeni görev"}`,
+          tag: `task-${task.id}`
+        });
+      }
+    }
 
     const tabMyTasks = document.getElementById("tabMyTasks");
     const tabAssign = document.getElementById("tabAssign");
@@ -417,6 +510,30 @@
     const q = query(tasksRef, orderBy("createdAt", "desc"));
     onSnapshot(q, (snap) => {
       latestTasks = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+      if (isInitialSnapshot) {
+        latestTasks.forEach((t) => seenTaskIds.add(t.id));
+        isInitialSnapshot = false;
+      } else {
+        snap.docChanges().forEach((change) => {
+          if (change.type === "added") {
+            const task = { id: change.doc.id, ...change.doc.data() };
+            if (!seenTaskIds.has(task.id)) {
+              seenTaskIds.add(task.id);
+              if (task.assignee === lockedRole && task.status !== "tamamlandi") {
+                notifyNewTask(task);
+              }
+            }
+          }
+        });
+      }
+
+      const activeMyCount = latestTasks.filter(
+        (t) => t.assignee === lockedRole && t.status !== "tamamlandi"
+      ).length;
+      tabMyTasks.textContent = activeMyCount > 0 ? `Görevlerim (${activeMyCount})` : "Görevlerim";
+      document.title = activeMyCount > 0 ? `(${activeMyCount}) ${baseTitle}` : baseTitle;
+
       renderAll(latestTasks);
     });
 
