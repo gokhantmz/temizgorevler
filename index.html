@@ -362,20 +362,12 @@
     </div>
 
     <div class="nav-tabs" role="tablist">
-      <button type="button" class="tab-btn active" id="tabMyTasks" data-tab="myTasks">Görevlerim</button>
-      <button type="button" class="tab-btn" id="tabAssign" data-tab="assign">Görev Atama</button>
-      <button type="button" class="tab-btn" id="tabPending" data-tab="pending">Beklenen</button>
+      <button type="button" class="tab-btn active" id="tabAssign" data-tab="assign">Görev Atama</button>
+      <button type="button" class="tab-btn" id="tabMyTasks" data-tab="myTasks">Görevlerim</button>
+      <button type="button" class="tab-btn" id="tabPending" data-tab="pending">Beklediğim görevler</button>
     </div>
 
-    <section id="myTasksView">
-      <div class="sub-tabs" role="tablist">
-        <button type="button" class="sub-tab-btn active" id="subTabActive" data-subtab="active">Aktif Görevler</button>
-        <button type="button" class="sub-tab-btn" id="subTabCompleted" data-subtab="completed">Tamamlanan Görevler</button>
-      </div>
-      <div id="taskList"></div>
-    </section>
-
-    <section id="assignView" class="hidden">
+    <section id="assignView">
       <div class="sub-tabs hidden" id="assignSubTabs" role="tablist">
         <button type="button" class="sub-tab-btn active" id="assignSubOneTime" data-assign-sub="oneTime">Görev atama</button>
         <button type="button" class="sub-tab-btn" id="assignSubRecurring" data-assign-sub="recurring">Tekrarlanan görev atama</button>
@@ -467,6 +459,14 @@
 
         <div id="recurringList"></div>
       </div>
+    </section>
+
+    <section id="myTasksView" class="hidden">
+      <div class="sub-tabs" role="tablist">
+        <button type="button" class="sub-tab-btn active" id="subTabActive" data-subtab="active">Yapılacak görevler</button>
+        <button type="button" class="sub-tab-btn" id="subTabCompleted" data-subtab="completed">Tamamlanan Görevler</button>
+      </div>
+      <div id="taskList"></div>
     </section>
 
     <section id="pendingView" class="hidden">
@@ -964,7 +964,7 @@
       if (!filteredTasks.length) {
         const emptyText = currentSubTab === "completed"
           ? "Tamamlanmış görev bulunmuyor."
-          : "Aktif görev bulunmuyor.";
+          : "Yapılacak görev bulunmuyor.";
         taskList.innerHTML = `<div class="card empty-state">${emptyText}</div>`;
         return;
       }
