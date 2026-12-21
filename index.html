@@ -158,13 +158,6 @@
       font-weight: 700;
     }
 
-    .section-divider {
-      margin: 18px 0 10px 0;
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text);
-    }
-
     label {
       display: block;
       font-size: 13px;
@@ -364,31 +357,37 @@
     </section>
 
     <section id="assignView" class="hidden">
-      <div class="card" id="createBox">
-        <h3 class="section-title">Yeni Görev Ata</h3>
-        <div class="sub-title">Görev bilgileri</div>
-
-        <label for="titleInput">Görev başlığı</label>
-        <input id="titleInput" placeholder="Görev başlığı" />
-
-        <label for="detailInput">Görev açıklama</label>
-        <textarea id="detailInput" placeholder="Görev açıklamasını detaylı olarak buraya yazabilirsin..."></textarea>
-
-        <label for="assigneeInput">Sorumlu</label>
-        <select id="assigneeInput">
-          <option value="gokhan">Gökhan Temiz</option>
-          <option value="gamze">Gamze Temiz</option>
-          <option value="toprak">Toprak Temiz</option>
-          <option value="tugra">Tuğra Temiz</option>
-        </select>
-
-        <button type="button" class="submit-btn" id="addBtn">Gönder</button>
+      <div class="sub-tabs hidden" id="assignSubTabs" role="tablist">
+        <button type="button" class="sub-tab-btn active" id="assignSubOneTime" data-assign-sub="oneTime">Görev atama</button>
+        <button type="button" class="sub-tab-btn" id="assignSubRecurring" data-assign-sub="recurring">Tekrarlanan görev atama</button>
       </div>
 
-      <div id="recurringSection" class="hidden">
-        <h3 class="section-divider">Tekrarlanan Görevler</h3>
+      <div id="oneTimeAssignPanel">
+        <div class="card" id="createBox">
+          <h3 class="section-title">Yeni Görev Ata</h3>
+          <div class="sub-title">Görev bilgileri</div>
+
+          <label for="titleInput">Görev başlığı</label>
+          <input id="titleInput" placeholder="Görev başlığı" />
+
+          <label for="detailInput">Görev açıklama</label>
+          <textarea id="detailInput" placeholder="Görev açıklamasını detaylı olarak buraya yazabilirsin..."></textarea>
+
+          <label for="assigneeInput">Sorumlu</label>
+          <select id="assigneeInput">
+            <option value="gokhan">Gökhan Temiz</option>
+            <option value="gamze">Gamze Temiz</option>
+            <option value="toprak">Toprak Temiz</option>
+            <option value="tugra">Tuğra Temiz</option>
+          </select>
+
+          <button type="button" class="submit-btn" id="addBtn">Gönder</button>
+        </div>
+      </div>
+
+      <div id="recurringAssignPanel" class="hidden">
         <div class="card">
-          <h4 class="section-title">Tekrarlanan Görev Oluştur</h4>
+          <h3 class="section-title">Tekrarlanan Görev Oluştur</h3>
           <div class="sub-title">Kural ve hedef bilgiler</div>
 
           <label for="recTitleInput">Görev başlığı</label>
@@ -519,13 +518,13 @@
     const assigneeInput = document.getElementById("assigneeInput");
     const recAssigneeInput = document.getElementById("recAssigneeInput");
     const notifyBtn = document.getElementById("notifyBtn");
-    const recurringSection = document.getElementById("recurringSection");
+    const assignSubTabs = document.getElementById("assignSubTabs");
 
     activeUserBadge.textContent = `Görünüm: ${roleLabels[lockedRole]}`;
     assigneeInput.value = lockedRole;
     recAssigneeInput.value = lockedRole;
     if (isAdmin) {
-      recurringSection.classList.remove("hidden");
+      assignSubTabs.classList.remove("hidden");
     }
 
     const baseTitle = "Temiz Görevler";
@@ -598,6 +597,12 @@
     const assignView = document.getElementById("assignView");
     const pendingView = document.getElementById("pendingView");
 
+    const assignSubOneTime = document.getElementById("assignSubOneTime");
+    const assignSubRecurring = document.getElementById("assignSubRecurring");
+    const oneTimeAssignPanel = document.getElementById("oneTimeAssignPanel");
+    const recurringAssignPanel = document.getElementById("recurringAssignPanel");
+    let currentAssignSubTab = "oneTime";
+
     const subTabActive = document.getElementById("subTabActive");
     const subTabCompleted = document.getElementById("subTabCompleted");
     let currentSubTab = "active";
@@ -605,6 +610,18 @@
     const pendingSubWaiting = document.getElementById("pendingSubWaiting");
     const pendingSubCompleted = document.getElementById("pendingSubCompleted");
     let currentPendingSubTab = "waiting";
+
+    function switchAssignSubTab(subName) {
+      currentAssignSubTab = (subName === "recurring" && isAdmin) ? "recurring" : "oneTime";
+      const isRecurring = currentAssignSubTab === "recurring";
+      oneTimeAssignPanel.classList.toggle("hidden", isRecurring);
+      recurringAssignPanel.classList.toggle("hidden", !isRecurring);
+      assignSubOneTime.classList.toggle("active", !isRecurring);
+      assignSubRecurring.classList.toggle("active", isRecurring);
+      if (isRecurring) {
+        renderRecurringTasks(latestRecurring);
+      }
+    }
 
     function switchTab(tabName) {
       myTasksView.classList.toggle("hidden", tabName !== "myTasks");
@@ -614,6 +631,10 @@
       tabMyTasks.classList.toggle("active", tabName === "myTasks");
       tabAssign.classList.toggle("active", tabName === "assign");
       tabPending.classList.toggle("active", tabName === "pending");
+
+      if (tabName === "assign") {
+        switchAssignSubTab("oneTime");
+      }
 
       renderAll(latestTasks, latestRecurring);
     }
@@ -637,6 +658,9 @@
     tabMyTasks.addEventListener("click", () => switchTab("myTasks"));
     tabAssign.addEventListener("click", () => switchTab("assign"));
     tabPending.addEventListener("click", () => switchTab("pending"));
+
+    assignSubOneTime.addEventListener("click", () => switchAssignSubTab("oneTime"));
+    assignSubRecurring.addEventListener("click", () => switchAssignSubTab("recurring"));
 
     subTabActive.addEventListener("click", () => switchSubTab("active"));
     subTabCompleted.addEventListener("click", () => switchSubTab("completed"));
