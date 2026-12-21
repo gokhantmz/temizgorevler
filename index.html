@@ -6,37 +6,54 @@
   <title>Temiz Görevler</title>
   <style>
     body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #111827; color: #f9fafb; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .active-user { font-size: 13px; background: #1d4ed8; color: #fff; padding: 6px 12px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
     .card { background: #1f2937; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
-    input, select, button { width: 100%; padding: 10px; margin-top: 8px; border-radius: 8px; border: 1px solid #374151; font-size: 15px; box-sizing: border-box; }
+    .section-title { margin: 0 0 8px 0; font-size: 16px; }
+    .sub-title { margin: 12px 0 4px 0; font-size: 13px; color: #93c5fd; font-weight: 600; }
+    label { display: block; font-size: 13px; color: #d1d5db; margin-top: 6px; }
+    input, select, button { width: 100%; padding: 10px; margin-top: 6px; border-radius: 8px; border: 1px solid #374151; font-size: 15px; box-sizing: border-box; }
+    input, select { background: #111827; color: #f9fafb; }
     button { background: #2563eb; color: #fff; border: none; font-weight: 600; cursor: pointer; }
     button.done { background: #16a34a; }
-    .task { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .meta { font-size: 12px; color: #9ca3af; margin-top: 4px; }
+    .task-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .field-row { margin-top: 6px; font-size: 14px; line-height: 1.4; }
+    .field-label { color: #9ca3af; font-weight: 600; }
+    .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
     .badge { font-size: 12px; padding: 4px 8px; border-radius: 999px; background: #374151; white-space: nowrap; }
-    .actions { display: flex; gap: 8px; margin-top: 10px; }
+    .actions { display: flex; gap: 8px; margin-top: 12px; }
     .actions button { margin-top: 0; }
   </style>
 </head>
 <body>
-  <h2>Temiz Görevler</h2>
+  <div class="topbar">
+    <h2 style="margin: 0;">Temiz Görevler</h2>
+    <div class="active-user" id="activeUserBadge">Görünüm: Gökhan Temiz</div>
+  </div>
 
   <div class="card">
-    <label>Görünüm / Rol</label>
+    <label for="roleSelect">Görünüm (Açan Kişi)</label>
     <select id="roleSelect">
-      <option value="yonetici">Yönetici (Ben)</option>
-      <option value="es">Eşim</option>
-      <option value="cocuk">Çocuk</option>
+      <option value="gokhan">Gökhan Temiz</option>
+      <option value="gamze">Gamze Temiz</option>
+      <option value="toprak">Toprak Temiz</option>
+      <option value="tugra">Tuğra Temiz</option>
     </select>
   </div>
 
   <div class="card" id="createBox">
-    <h3>Yeni Görev Ata</h3>
+    <h3 class="section-title">Yeni Görev Ata</h3>
+    <div class="sub-title">Görev bilgileri</div>
+    <label for="titleInput">Görev başlığı</label>
     <input id="titleInput" placeholder="Görev başlığı" />
-    <input id="detailInput" placeholder="Görev detayı" />
+    <label for="detailInput">Görev açıklama</label>
+    <input id="detailInput" placeholder="Görev açıklama" />
+    <label for="assigneeInput">Sorumlu</label>
     <select id="assigneeInput">
-      <option value="yonetici">Yönetici (Ben)</option>
-      <option value="es">Eşim</option>
-      <option value="cocuk">Çocuk</option>
+      <option value="gokhan">Gökhan Temiz</option>
+      <option value="gamze">Gamze Temiz</option>
+      <option value="toprak">Toprak Temiz</option>
+      <option value="tugra">Tuğra Temiz</option>
     </select>
     <button id="addBtn">Gönder</button>
   </div>
@@ -65,22 +82,39 @@
     const tasksRef = collection(db, "gorevler");
 
     const roleLabels = {
-      yonetici: "Yönetici (Ben)",
-      es: "Eşim",
-      cocuk: "Çocuk"
+      gokhan: "Gökhan Temiz",
+      gamze: "Gamze Temiz",
+      toprak: "Toprak Temiz",
+      tugra: "Tuğra Temiz"
     };
 
+    const validRoles = Object.keys(roleLabels);
     const params = new URLSearchParams(location.search);
     const roleSelect = document.getElementById("roleSelect");
     const assigneeInput = document.getElementById("assigneeInput");
-    const initialRole = params.get("rol") || "yonetici";
-    roleSelect.value = ["yonetici", "es", "cocuk"].includes(initialRole) ? initialRole : "yonetici";
-    assigneeInput.value = roleSelect.value;
+    const activeUserBadge = document.getElementById("activeUserBadge");
+
+    const paramRole = (params.get("rol") || "").toLowerCase();
+    const savedRole = localStorage.getItem("temizgorevler_rol") || "";
+    const initialRole = validRoles.includes(paramRole)
+      ? paramRole
+      : (validRoles.includes(savedRole) ? savedRole : "gokhan");
+
+    roleSelect.value = initialRole;
+    assigneeInput.value = initialRole;
+    updateActiveUserUI();
 
     const taskList = document.getElementById("taskList");
     let latestTasks = [];
 
+    function updateActiveUserUI() {
+      const label = roleLabels[roleSelect.value] || "Gökhan Temiz";
+      activeUserBadge.textContent = `Görünüm: ${label}`;
+      localStorage.setItem("temizgorevler_rol", roleSelect.value);
+    }
+
     roleSelect.addEventListener("change", () => {
+      updateActiveUserUI();
       renderTasks(latestTasks);
     });
 
@@ -114,21 +148,20 @@
       taskList.innerHTML = tasks.map((t) => {
         const isDone = t.status === "tamamlandi";
         const assigneeText = roleLabels[t.assignee] || t.assignee || "-";
-        const creatorText = t.createdBy ? (roleLabels[t.createdBy] || t.createdBy) : "Yönetici (Ben)";
+        const creatorText = roleLabels[t.createdBy] || t.createdBy || "Gökhan Temiz";
         const completeBtn = !isDone
           ? `<div class="actions"><button class="done" onclick="completeTask('${t.id}')">Tamamla</button></div>`
           : "";
 
         return `
           <div class="card">
-            <div class="task">
-              <div>
-                <strong>${t.title || ""}</strong>
-                <div>${t.detail || ""}</div>
-                <div class="meta">Atanan: ${assigneeText} · Gönderen: ${creatorText}</div>
-              </div>
+            <div class="task-head">
               <span class="badge">${isDone ? "tamamlandi" : "atandi"}</span>
             </div>
+            <div class="field-row"><span class="field-label">Görev başlığı:</span> <strong>${t.title || "-"}</strong></div>
+            <div class="field-row"><span class="field-label">Görev açıklama:</span> ${t.detail || "-"}</div>
+            <div class="field-row"><span class="field-label">Sorumlu:</span> ${assigneeText}</div>
+            <div class="meta">Gönderen: ${creatorText}</div>
             ${completeBtn}
           </div>
         `;
