@@ -15,6 +15,8 @@
       --primary: #2563eb;
       --primary-soft: #dbeafe;
       --done: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
       --badge-bg: #e5e7eb;
     }
 
@@ -79,7 +81,7 @@
 
     .nav-tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
       gap: 8px;
       margin-bottom: 14px;
     }
@@ -175,9 +177,50 @@
     }
 
     textarea {
-      min-height: 130px;
+      min-height: 120px;
       resize: vertical;
       line-height: 1.5;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: auto;
+      margin-top: 0;
+      transform: scale(1.15);
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .day-chip {
+      margin-top: 0;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .day-chip.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
     }
 
     .submit-btn {
@@ -199,12 +242,31 @@
       margin-top: 0;
     }
 
+    button.pause {
+      background: var(--warn);
+      color: #ffffff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0;
+    }
+
+    button.delete {
+      background: var(--danger);
+      color: #ffffff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0;
+    }
+
     .task-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
       margin-bottom: 6px;
+      flex-wrap: wrap;
     }
 
     .badge {
@@ -220,6 +282,11 @@
     .badge.done-badge {
       background: #dcfce7;
       color: #166534;
+    }
+
+    .badge.paused-badge {
+      background: #fef3c7;
+      color: #92400e;
     }
 
     .field-row {
@@ -273,6 +340,7 @@
       <button type="button" class="tab-btn active" id="tabMyTasks" data-tab="myTasks">Görevlerim</button>
       <button type="button" class="tab-btn" id="tabAssign" data-tab="assign">Görev Atama</button>
       <button type="button" class="tab-btn" id="tabPending" data-tab="pending">Bekleyen</button>
+      <button type="button" class="tab-btn hidden" id="tabRecurring" data-tab="recurring">Tekrarlanan</button>
     </div>
 
     <section id="myTasksView">
@@ -313,12 +381,75 @@
       </div>
       <div id="pendingList"></div>
     </section>
+
+    <section id="recurringView" class="hidden">
+      <div class="card">
+        <h3 class="section-title">Tekrarlanan Görev Oluştur</h3>
+        <div class="sub-title">Kural ve hedef bilgiler</div>
+
+        <label for="recTitleInput">Görev başlığı</label>
+        <input id="recTitleInput" placeholder="Örn: Günlük kasa / kur kontrolü" />
+
+        <label for="recDetailInput">Görev açıklama</label>
+        <textarea id="recDetailInput" placeholder="Tekrarlanan görevin detayları..."></textarea>
+
+        <label for="recAssigneeInput">Sorumlu</label>
+        <select id="recAssigneeInput">
+          <option value="gokhan">Gökhan Temiz</option>
+          <option value="gamze">Gamze Temiz</option>
+          <option value="toprak">Toprak Temiz</option>
+          <option value="tugra">Tuğra Temiz</option>
+        </select>
+
+        <label for="recFrequencyInput">Tekrar tipi</label>
+        <select id="recFrequencyInput">
+          <option value="daily">Her gün</option>
+          <option value="weekly">Haftanın günleri</option>
+          <option value="monthly">Ayın günü</option>
+        </select>
+
+        <div id="weeklyDaysBox" class="hidden">
+          <label>Haftanın günleri</label>
+          <div class="days-grid" id="daysGrid">
+            <button type="button" class="day-chip" data-day="1">Pzt</button>
+            <button type="button" class="day-chip" data-day="2">Sal</button>
+            <button type="button" class="day-chip" data-day="3">Çar</button>
+            <button type="button" class="day-chip" data-day="4">Per</button>
+            <button type="button" class="day-chip" data-day="5">Cum</button>
+            <button type="button" class="day-chip" data-day="6">Cmt</button>
+            <button type="button" class="day-chip" data-day="0">Paz</button>
+          </div>
+        </div>
+
+        <div id="monthlyDayBox" class="hidden">
+          <label for="recMonthDayInput">Ayın günü (1–31)</label>
+          <input id="recMonthDayInput" type="number" min="1" max="31" value="1" />
+        </div>
+
+        <label for="recTimeInput">Saat</label>
+        <input id="recTimeInput" type="time" value="09:00" />
+
+        <label class="check-row" for="recEndlessInput">
+          <input id="recEndlessInput" type="checkbox" checked />
+          Süresiz tekrarlanacak
+        </label>
+
+        <div id="recEndDateBox" class="hidden">
+          <label for="recEndDateInput">Bitiş tarihi</label>
+          <input id="recEndDateInput" type="date" />
+        </div>
+
+        <button type="button" class="submit-btn" id="addRecBtn">Tekrarlanan Görev Kaydet</button>
+      </div>
+
+      <div id="recurringList"></div>
+    </section>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
-      getFirestore, collection, addDoc, updateDoc, doc,
+      getFirestore, collection, addDoc, updateDoc, deleteDoc, doc,
       onSnapshot, query, orderBy, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -335,12 +466,23 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const tasksRef = collection(db, "gorevler");
+    const recurringRef = collection(db, "tekrarlanan_gorevler");
 
     const roleLabels = {
       gokhan: "Gökhan Temiz",
       gamze: "Gamze Temiz",
       toprak: "Toprak Temiz",
       tugra: "Tuğra Temiz"
+    };
+
+    const dayLabels = {
+      1: "Pzt",
+      2: "Sal",
+      3: "Çar",
+      4: "Per",
+      5: "Cum",
+      6: "Cmt",
+      0: "Paz"
     };
 
     const validRoles = Object.keys(roleLabels);
@@ -359,11 +501,19 @@
       localStorage.setItem(storageKey, lockedRole);
     }
 
+    const isAdmin = lockedRole === "gokhan";
     const activeUserBadge = document.getElementById("activeUserBadge");
     const assigneeInput = document.getElementById("assigneeInput");
+    const recAssigneeInput = document.getElementById("recAssigneeInput");
     const notifyBtn = document.getElementById("notifyBtn");
+    const tabRecurring = document.getElementById("tabRecurring");
+
     activeUserBadge.textContent = `Görünüm: ${roleLabels[lockedRole]}`;
     assigneeInput.value = lockedRole;
+    recAssigneeInput.value = lockedRole;
+    if (isAdmin) {
+      tabRecurring.classList.remove("hidden");
+    }
 
     const baseTitle = "Temiz Görevler";
     let isInitialSnapshot = true;
@@ -391,7 +541,6 @@
       await Notification.requestPermission();
       updateNotifyButton();
     });
-
     updateNotifyButton();
 
     function playAlertSound() {
@@ -417,9 +566,7 @@
     function notifyNewTask(task) {
       const senderText = roleLabels[task.createdBy] || task.createdBy || "Bir aile üyesi";
       playAlertSound();
-      if (navigator.vibrate) {
-        navigator.vibrate(150);
-      }
+      if (navigator.vibrate) navigator.vibrate(150);
       if ("Notification" in window && Notification.permission === "granted") {
         new Notification("Yeni Görev Atandı", {
           body: `${senderText}: ${task.title || "Yeni görev"}`,
@@ -435,6 +582,7 @@
     const myTasksView = document.getElementById("myTasksView");
     const assignView = document.getElementById("assignView");
     const pendingView = document.getElementById("pendingView");
+    const recurringView = document.getElementById("recurringView");
 
     const subTabActive = document.getElementById("subTabActive");
     const subTabCompleted = document.getElementById("subTabCompleted");
@@ -445,15 +593,19 @@
     let currentPendingSubTab = "waiting";
 
     function switchTab(tabName) {
+      if (tabName === "recurring" && !isAdmin) tabName = "myTasks";
+
       myTasksView.classList.toggle("hidden", tabName !== "myTasks");
       assignView.classList.toggle("hidden", tabName !== "assign");
       pendingView.classList.toggle("hidden", tabName !== "pending");
+      recurringView.classList.toggle("hidden", tabName !== "recurring");
 
       tabMyTasks.classList.toggle("active", tabName === "myTasks");
       tabAssign.classList.toggle("active", tabName === "assign");
       tabPending.classList.toggle("active", tabName === "pending");
+      tabRecurring.classList.toggle("active", tabName === "recurring");
 
-      renderAll(latestTasks);
+      renderAll(latestTasks, latestRecurring);
     }
 
     function switchSubTab(subTabName) {
@@ -475,16 +627,55 @@
     tabMyTasks.addEventListener("click", () => switchTab("myTasks"));
     tabAssign.addEventListener("click", () => switchTab("assign"));
     tabPending.addEventListener("click", () => switchTab("pending"));
+    tabRecurring.addEventListener("click", () => switchTab("recurring"));
 
     subTabActive.addEventListener("click", () => switchSubTab("active"));
     subTabCompleted.addEventListener("click", () => switchSubTab("completed"));
-
     pendingSubWaiting.addEventListener("click", () => switchPendingSubTab("waiting"));
     pendingSubCompleted.addEventListener("click", () => switchPendingSubTab("completed"));
 
+    // Tekrarlanan form kontrolleri
+    const recFrequencyInput = document.getElementById("recFrequencyInput");
+    const weeklyDaysBox = document.getElementById("weeklyDaysBox");
+    const monthlyDayBox = document.getElementById("monthlyDayBox");
+    const recEndlessInput = document.getElementById("recEndlessInput");
+    const recEndDateBox = document.getElementById("recEndDateBox");
+    const recEndDateInput = document.getElementById("recEndDateInput");
+    const selectedDays = new Set([1]);
+
+    document.querySelectorAll(".day-chip").forEach((btn) => {
+      const d = Number(btn.dataset.day);
+      if (selectedDays.has(d)) btn.classList.add("active");
+      btn.addEventListener("click", () => {
+        if (selectedDays.has(d)) {
+          if (selectedDays.size > 1) {
+            selectedDays.delete(d);
+            btn.classList.remove("active");
+          }
+        } else {
+          selectedDays.add(d);
+          btn.classList.add("active");
+        }
+      });
+    });
+
+    function syncRecurringForm() {
+      const freq = recFrequencyInput.value;
+      weeklyDaysBox.classList.toggle("hidden", freq !== "weekly");
+      monthlyDayBox.classList.toggle("hidden", freq !== "monthly");
+      recEndDateBox.classList.toggle("hidden", recEndlessInput.checked);
+    }
+
+    recFrequencyInput.addEventListener("change", syncRecurringForm);
+    recEndlessInput.addEventListener("change", syncRecurringForm);
+    syncRecurringForm();
+
     const taskList = document.getElementById("taskList");
     const pendingList = document.getElementById("pendingList");
+    const recurringList = document.getElementById("recurringList");
     let latestTasks = [];
+    let latestRecurring = [];
+    let isSyncingRecurring = false;
 
     document.getElementById("addBtn").addEventListener("click", async () => {
       const title = document.getElementById("titleInput").value.trim();
@@ -506,6 +697,103 @@
       switchTab("pending");
       switchPendingSubTab("waiting");
     });
+
+    document.getElementById("addRecBtn").addEventListener("click", async () => {
+      if (!isAdmin) return;
+      const title = document.getElementById("recTitleInput").value.trim();
+      const detail = document.getElementById("recDetailInput").value.trim();
+      const assignee = recAssigneeInput.value;
+      const frequency = recFrequencyInput.value;
+      const time = document.getElementById("recTimeInput").value || "09:00";
+      const endless = recEndlessInput.checked;
+      const endDate = endless ? "" : (recEndDateInput.value || "");
+      const monthDay = Math.min(31, Math.max(1, Number(document.getElementById("recMonthDayInput").value || 1)));
+      const days = Array.from(selectedDays);
+
+      if (!title) return;
+      if (!endless && !endDate) return;
+
+      await addDoc(recurringRef, {
+        title,
+        detail,
+        assignee,
+        createdBy: lockedRole,
+        frequency,
+        days,
+        monthDay,
+        time,
+        endless,
+        endDate,
+        paused: false,
+        createdAt: serverTimestamp()
+      });
+
+      document.getElementById("recTitleInput").value = "";
+      document.getElementById("recDetailInput").value = "";
+      recEndDateInput.value = "";
+      await runRecurringCheck(latestRecurring, latestTasks);
+    });
+
+    function formatDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function shouldTriggerToday(rule, now) {
+      if (!rule || rule.paused) return false;
+      const todayKey = formatDateKey(now);
+      if (!rule.endless && rule.endDate && todayKey > rule.endDate) return false;
+
+      const [hh, mm] = (rule.time || "00:00").split(":").map(Number);
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+      const ruleMinutes = (hh || 0) * 60 + (mm || 0);
+      if (nowMinutes < ruleMinutes) return false;
+
+      if (rule.frequency === "daily") return true;
+      if (rule.frequency === "weekly") {
+        const days = Array.isArray(rule.days) ? rule.days : [];
+        return days.includes(now.getDay());
+      }
+      if (rule.frequency === "monthly") {
+        const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+        const targetDay = Math.min(Number(rule.monthDay || 1), lastDay);
+        return now.getDate() === targetDay;
+      }
+      return false;
+    }
+
+    async function runRecurringCheck(rules, tasks) {
+      if (isSyncingRecurring || !rules.length) return;
+      isSyncingRecurring = true;
+      try {
+        const now = new Date();
+        const todayKey = formatDateKey(now);
+        const existingKeys = new Set(tasks.map((t) => t.repeatKey).filter(Boolean));
+
+        for (const rule of rules) {
+          if (!shouldTriggerToday(rule, now)) continue;
+          const repeatKey = `${rule.id}_${todayKey}`;
+          if (existingKeys.has(repeatKey)) continue;
+          existingKeys.add(repeatKey);
+
+          await addDoc(tasksRef, {
+            title: rule.title,
+            detail: rule.detail || "",
+            assignee: rule.assignee,
+            createdBy: rule.createdBy || "gokhan",
+            status: "atandi",
+            repeatKey,
+            recurringId: rule.id,
+            scheduledTime: rule.time || "09:00",
+            createdAt: serverTimestamp()
+          });
+        }
+      } finally {
+        isSyncingRecurring = false;
+      }
+    }
 
     const q = query(tasksRef, orderBy("createdAt", "desc"));
     onSnapshot(q, (snap) => {
@@ -534,8 +822,20 @@
       tabMyTasks.textContent = activeMyCount > 0 ? `Görevlerim (${activeMyCount})` : "Görevlerim";
       document.title = activeMyCount > 0 ? `(${activeMyCount}) ${baseTitle}` : baseTitle;
 
-      renderAll(latestTasks);
+      renderAll(latestTasks, latestRecurring);
+      runRecurringCheck(latestRecurring, latestTasks);
     });
+
+    const rq = query(recurringRef, orderBy("createdAt", "desc"));
+    onSnapshot(rq, (snap) => {
+      latestRecurring = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderRecurringTasks(latestRecurring);
+      runRecurringCheck(latestRecurring, latestTasks);
+    });
+
+    setInterval(() => {
+      runRecurringCheck(latestRecurring, latestTasks);
+    }, 60000);
 
     function buildTaskCard(t, showCompleteButton) {
       const isDone = t.status === "tamamlandi";
@@ -553,7 +853,7 @@
           <div class="field-row"><span class="field-label">Görev başlığı:</span> <strong>${t.title || "-"}</strong></div>
           <div class="field-row"><span class="field-label">Görev açıklama:</span> ${t.detail || "-"}</div>
           <div class="field-row"><span class="field-label">Sorumlu:</span> ${assigneeText}</div>
-          <div class="meta">Gönderen: ${creatorText}</div>
+          <div class="meta">Gönderen: ${creatorText}${t.scheduledTime ? ` • Saat: ${t.scheduledTime}` : ""}</div>
           ${completeBtn}
         </div>
       `;
@@ -593,13 +893,69 @@
       pendingList.innerHTML = filteredTasks.map((t) => buildTaskCard(t, false)).join("");
     }
 
-    function renderAll(tasks) {
+    function describeFrequency(r) {
+      if (r.frequency === "weekly") {
+        const names = (r.days || []).map((d) => dayLabels[d]).filter(Boolean).join(", ");
+        return `Haftalık (${names || "-"})`;
+      }
+      if (r.frequency === "monthly") {
+        return `Aylık (Her ayın ${r.monthDay || 1}. günü)`;
+      }
+      return "Her gün";
+    }
+
+    function renderRecurringTasks(rules) {
+      if (!isAdmin) {
+        recurringList.innerHTML = "";
+        return;
+      }
+      if (!rules.length) {
+        recurringList.innerHTML = `<div class="card empty-state">Kayıtlı tekrarlanan görev bulunmuyor.</div>`;
+        return;
+      }
+
+      recurringList.innerHTML = rules.map((r) => {
+        const paused = Boolean(r.paused);
+        const assigneeText = roleLabels[r.assignee] || r.assignee || "-";
+        const endText = r.endless ? "Süresiz" : `Bitiş: ${r.endDate || "-"}`;
+
+        return `
+          <div class="card">
+            <div class="task-head">
+              <span class="badge ${paused ? "paused-badge" : "done-badge"}">${paused ? "duraklatıldı" : "aktif"}</span>
+              <span class="meta" style="margin:0;">${describeFrequency(r)} • ${r.time || "09:00"}</span>
+            </div>
+            <div class="field-row"><span class="field-label">Görev başlığı:</span> <strong>${r.title || "-"}</strong></div>
+            <div class="field-row"><span class="field-label">Görev açıklama:</span> ${r.detail || "-"}</div>
+            <div class="field-row"><span class="field-label">Sorumlu:</span> ${assigneeText}</div>
+            <div class="meta">${endText}</div>
+            <div class="actions">
+              <button type="button" class="pause" onclick="toggleRecurring('${r.id}', ${paused})">${paused ? "Devam Et" : "Duraklat"}</button>
+              <button type="button" class="delete" onclick="deleteRecurring('${r.id}')">Sil</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAll(tasks, rules) {
       renderMyTasks(tasks);
       renderPendingTasks(tasks);
+      renderRecurringTasks(rules);
     }
 
     window.completeTask = async (id) => {
       await updateDoc(doc(db, "gorevler", id), { status: "tamamlandi" });
+    };
+
+    window.toggleRecurring = async (id, currentPaused) => {
+      if (!isAdmin) return;
+      await updateDoc(doc(db, "tekrarlanan_gorevler", id), { paused: !currentPaused });
+    };
+
+    window.deleteRecurring = async (id) => {
+      if (!isAdmin) return;
+      await deleteDoc(doc(db, "tekrarlanan_gorevler", id));
     };
   </script>
 </body>
