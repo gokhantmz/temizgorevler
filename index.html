@@ -239,8 +239,27 @@
       padding: 12px;
     }
 
+    .cancel-btn {
+      background: #e5e7eb;
+      color: #1f2937;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      padding: 11px;
+    }
+
     button.done {
       background: var(--done);
+      color: #ffffff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0;
+    }
+
+    button.edit {
+      background: var(--primary);
       color: #ffffff;
       border: none;
       font-weight: 600;
@@ -386,8 +405,8 @@
       </div>
 
       <div id="recurringAssignPanel" class="hidden">
-        <div class="card">
-          <h3 class="section-title">Tekrarlanan Görev Oluştur</h3>
+        <div class="card" id="recFormCard">
+          <h3 class="section-title" id="recFormTitle">Tekrarlanan Görev Oluştur</h3>
           <div class="sub-title">Kural ve hedef bilgiler</div>
 
           <label for="recTitleInput">Görev başlığı</label>
@@ -443,6 +462,7 @@
           </div>
 
           <button type="button" class="submit-btn" id="addRecBtn">Tekrarlanan Görev Kaydet</button>
+          <button type="button" class="cancel-btn hidden" id="cancelEditRecBtn">Düzenlemeden Vazgeç</button>
         </div>
 
         <div id="recurringList"></div>
@@ -668,29 +688,45 @@
     pendingSubCompleted.addEventListener("click", () => switchPendingSubTab("completed"));
 
     // Tekrarlanan form kontrolleri
+    const recFormCard = document.getElementById("recFormCard");
+    const recFormTitle = document.getElementById("recFormTitle");
+    const recTitleInput = document.getElementById("recTitleInput");
+    const recDetailInput = document.getElementById("recDetailInput");
     const recFrequencyInput = document.getElementById("recFrequencyInput");
     const weeklyDaysBox = document.getElementById("weeklyDaysBox");
     const monthlyDayBox = document.getElementById("monthlyDayBox");
+    const recMonthDayInput = document.getElementById("recMonthDayInput");
+    const recTimeInput = document.getElementById("recTimeInput");
     const recEndlessInput = document.getElementById("recEndlessInput");
     const recEndDateBox = document.getElementById("recEndDateBox");
     const recEndDateInput = document.getElementById("recEndDateInput");
+    const addRecBtn = document.getElementById("addRecBtn");
+    const cancelEditRecBtn = document.getElementById("cancelEditRecBtn");
+
+    let editingRecurringId = null;
     const selectedDays = new Set([1]);
+
+    function syncDayChips() {
+      document.querySelectorAll(".day-chip").forEach((btn) => {
+        const d = Number(btn.dataset.day);
+        btn.classList.toggle("active", selectedDays.has(d));
+      });
+    }
 
     document.querySelectorAll(".day-chip").forEach((btn) => {
       const d = Number(btn.dataset.day);
-      if (selectedDays.has(d)) btn.classList.add("active");
       btn.addEventListener("click", () => {
         if (selectedDays.has(d)) {
           if (selectedDays.size > 1) {
             selectedDays.delete(d);
-            btn.classList.remove("active");
           }
         } else {
           selectedDays.add(d);
-          btn.classList.add("active");
         }
+        syncDayChips();
       });
     });
+    syncDayChips();
 
     function syncRecurringForm() {
       const freq = recFrequencyInput.value;
@@ -699,6 +735,27 @@
       recEndDateBox.classList.toggle("hidden", recEndlessInput.checked);
     }
 
+    function resetRecurringForm() {
+      editingRecurringId = null;
+      recFormTitle.textContent = "Tekrarlanan Görev Oluştur";
+      addRecBtn.textContent = "Tekrarlanan Görev Kaydet";
+      cancelEditRecBtn.classList.add("hidden");
+
+      recTitleInput.value = "";
+      recDetailInput.value = "";
+      recAssigneeInput.value = lockedRole;
+      recFrequencyInput.value = "daily";
+      selectedDays.clear();
+      selectedDays.add(1);
+      syncDayChips();
+      recMonthDayInput.value = 1;
+      recTimeInput.value = "09:00";
+      recEndlessInput.checked = true;
+      recEndDateInput.value = "";
+      syncRecurringForm();
+    }
+
+    cancelEditRecBtn.addEventListener("click", resetRecurringForm);
     recFrequencyInput.addEventListener("change", syncRecurringForm);
     recEndlessInput.addEventListener("change", syncRecurringForm);
     syncRecurringForm();
@@ -731,39 +788,45 @@
       switchPendingSubTab("waiting");
     });
 
-    document.getElementById("addRecBtn").addEventListener("click", async () => {
+    addRecBtn.addEventListener("click", async () => {
       if (!isAdmin) return;
-      const title = document.getElementById("recTitleInput").value.trim();
-      const detail = document.getElementById("recDetailInput").value.trim();
+      const title = recTitleInput.value.trim();
+      const detail = recDetailInput.value.trim();
       const assignee = recAssigneeInput.value;
       const frequency = recFrequencyInput.value;
-      const time = document.getElementById("recTimeInput").value || "09:00";
+      const time = recTimeInput.value || "09:00";
       const endless = recEndlessInput.checked;
       const endDate = endless ? "" : (recEndDateInput.value || "");
-      const monthDay = Math.min(31, Math.max(1, Number(document.getElementById("recMonthDayInput").value || 1)));
+      const monthDay = Math.min(31, Math.max(1, Number(recMonthDayInput.value || 1)));
       const days = Array.from(selectedDays);
 
       if (!title) return;
       if (!endless && !endDate) return;
 
-      await addDoc(recurringRef, {
+      const payload = {
         title,
         detail,
         assignee,
-        createdBy: lockedRole,
         frequency,
         days,
         monthDay,
         time,
         endless,
-        endDate,
-        paused: false,
-        createdAt: serverTimestamp()
-      });
+        endDate
+      };
 
-      document.getElementById("recTitleInput").value = "";
-      document.getElementById("recDetailInput").value = "";
-      recEndDateInput.value = "";
+      if (editingRecurringId) {
+        await updateDoc(doc(db, "tekrarlanan_gorevler", editingRecurringId), payload);
+      } else {
+        await addDoc(recurringRef, {
+          ...payload,
+          createdBy: lockedRole,
+          paused: false,
+          createdAt: serverTimestamp()
+        });
+      }
+
+      resetRecurringForm();
       await runRecurringCheck(latestRecurring, latestTasks);
     });
 
@@ -963,6 +1026,7 @@
             <div class="field-row"><span class="field-label">Sorumlu:</span> ${assigneeText}</div>
             <div class="meta">${endText}</div>
             <div class="actions">
+              <button type="button" class="edit" onclick="editRecurring('${r.id}')">Düzenle</button>
               <button type="button" class="pause" onclick="toggleRecurring('${r.id}', ${paused})">${paused ? "Devam Et" : "Duraklat"}</button>
               <button type="button" class="delete" onclick="deleteRecurring('${r.id}')">Sil</button>
             </div>
@@ -981,6 +1045,35 @@
       await updateDoc(doc(db, "gorevler", id), { status: "tamamlandi" });
     };
 
+    window.editRecurring = (id) => {
+      if (!isAdmin) return;
+      const rule = latestRecurring.find((item) => item.id === id);
+      if (!rule) return;
+
+      editingRecurringId = id;
+      recFormTitle.textContent = "Tekrarlanan Görevi Düzenle";
+      addRecBtn.textContent = "Güncelle";
+      cancelEditRecBtn.classList.remove("hidden");
+
+      recTitleInput.value = rule.title || "";
+      recDetailInput.value = rule.detail || "";
+      recAssigneeInput.value = validRoles.includes(rule.assignee) ? rule.assignee : "gokhan";
+      recFrequencyInput.value = rule.frequency || "daily";
+
+      selectedDays.clear();
+      const ruleDays = Array.isArray(rule.days) && rule.days.length ? rule.days : [1];
+      ruleDays.forEach((d) => selectedDays.add(Number(d)));
+      syncDayChips();
+
+      recMonthDayInput.value = rule.monthDay || 1;
+      recTimeInput.value = rule.time || "09:00";
+      recEndlessInput.checked = Boolean(rule.endless);
+      recEndDateInput.value = rule.endless ? "" : (rule.endDate || "");
+      syncRecurringForm();
+
+      recFormCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
     window.toggleRecurring = async (id, currentPaused) => {
       if (!isAdmin) return;
       await updateDoc(doc(db, "tekrarlanan_gorevler", id), { paused: !currentPaused });
@@ -988,6 +1081,9 @@
 
     window.deleteRecurring = async (id) => {
       if (!isAdmin) return;
+      if (editingRecurringId === id) {
+        resetRecurringForm();
+      }
       await deleteDoc(doc(db, "tekrarlanan_gorevler", id));
     };
   </script>
