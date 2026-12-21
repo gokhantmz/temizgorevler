@@ -75,6 +75,34 @@
       border-color: var(--primary);
     }
 
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+      background: #e5e7eb;
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .sub-tab-btn {
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #374151;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0;
+    }
+
+    .sub-tab-btn.active {
+      background: var(--card);
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
     .card {
       background: var(--card);
       border: 1px solid #e5e7eb;
@@ -218,6 +246,10 @@
     </div>
 
     <section id="myTasksView">
+      <div class="sub-tabs" role="tablist">
+        <button type="button" class="sub-tab-btn active" id="subTabActive" data-subtab="active">Aktif Görevler</button>
+        <button type="button" class="sub-tab-btn" id="subTabCompleted" data-subtab="completed">Tamamlanan Görevler</button>
+      </div>
       <div id="taskList"></div>
     </section>
 
@@ -299,6 +331,10 @@
     const myTasksView = document.getElementById("myTasksView");
     const assignView = document.getElementById("assignView");
 
+    const subTabActive = document.getElementById("subTabActive");
+    const subTabCompleted = document.getElementById("subTabCompleted");
+    let currentSubTab = "active";
+
     function switchTab(tabName) {
       const isMyTasks = tabName === "myTasks";
       myTasksView.classList.toggle("hidden", !isMyTasks);
@@ -307,8 +343,18 @@
       tabAssign.classList.toggle("active", !isMyTasks);
     }
 
+    function switchSubTab(subTabName) {
+      currentSubTab = subTabName;
+      const isActive = subTabName === "active";
+      subTabActive.classList.toggle("active", isActive);
+      subTabCompleted.classList.toggle("active", !isActive);
+      renderTasks(latestTasks);
+    }
+
     tabMyTasks.addEventListener("click", () => switchTab("myTasks"));
     tabAssign.addEventListener("click", () => switchTab("assign"));
+    subTabActive.addEventListener("click", () => switchSubTab("active"));
+    subTabCompleted.addEventListener("click", () => switchSubTab("completed"));
 
     const taskList = document.getElementById("taskList");
     let latestTasks = [];
@@ -331,6 +377,7 @@
       document.getElementById("titleInput").value = "";
       document.getElementById("detailInput").value = "";
       switchTab("myTasks");
+      switchSubTab("active");
     });
 
     const q = query(tasksRef, orderBy("createdAt", "desc"));
@@ -341,12 +388,19 @@
 
     function renderTasks(tasks) {
       const myTasks = tasks.filter((t) => t.assignee === lockedRole);
-      if (!myTasks.length) {
-        taskList.innerHTML = `<div class="card empty-state">Size atanmış görev bulunmuyor.</div>`;
+      const filteredTasks = myTasks.filter((t) =>
+        currentSubTab === "completed" ? t.status === "tamamlandi" : t.status !== "tamamlandi"
+      );
+
+      if (!filteredTasks.length) {
+        const emptyText = currentSubTab === "completed"
+          ? "Tamamlanmış görev bulunmuyor."
+          : "Aktif görev bulunmuyor.";
+        taskList.innerHTML = `<div class="card empty-state">${emptyText}</div>`;
         return;
       }
 
-      taskList.innerHTML = myTasks.map((t) => {
+      taskList.innerHTML = filteredTasks.map((t) => {
         const isDone = t.status === "tamamlandi";
         const assigneeText = roleLabels[t.assignee] || t.assignee || "-";
         const creatorText = roleLabels[t.createdBy] || t.createdBy || "Gökhan Temiz";
