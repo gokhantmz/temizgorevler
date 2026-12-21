@@ -60,6 +60,19 @@
       white-space: nowrap;
     }
 
+    .view-select {
+      width: auto;
+      margin-top: 0;
+      padding: 6px 12px;
+      font-size: 13px;
+      border-radius: 999px;
+      border: 1px solid #93c5fd;
+      background: var(--primary-soft);
+      color: #1e40af;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     .notify-btn {
       width: auto;
       margin-top: 0;
@@ -358,16 +371,22 @@
       <div class="topbar-right">
         <button type="button" class="notify-btn" id="notifyBtn">Bildirimler gelecek</button>
         <div class="active-user" id="activeUserBadge">Görünüm: Gökhan Temiz</div>
+        <select class="view-select hidden" id="viewRoleSelect" aria-label="Görünüm seç">
+          <option value="gokhan">Görünüm: Gökhan Temiz</option>
+          <option value="gamze">Görünüm: Gamze Temiz</option>
+          <option value="toprak">Görünüm: Toprak Temiz</option>
+          <option value="tugra">Görünüm: Tuğra Temiz</option>
+        </select>
       </div>
     </div>
 
     <div class="nav-tabs" role="tablist">
-      <button type="button" class="tab-btn active" id="tabAssign" data-tab="assign">Görev Atama</button>
-      <button type="button" class="tab-btn" id="tabMyTasks" data-tab="myTasks">Görevlerim</button>
+      <button type="button" class="tab-btn" id="tabAssign" data-tab="assign">Görev Atama</button>
+      <button type="button" class="tab-btn active" id="tabMyTasks" data-tab="myTasks">Görevlerim</button>
       <button type="button" class="tab-btn" id="tabPending" data-tab="pending">Beklediğim görevler</button>
     </div>
 
-    <section id="assignView">
+    <section id="assignView" class="hidden">
       <div class="sub-tabs hidden" id="assignSubTabs" role="tablist">
         <button type="button" class="sub-tab-btn active" id="assignSubOneTime" data-assign-sub="oneTime">Görev atama</button>
         <button type="button" class="sub-tab-btn" id="assignSubRecurring" data-assign-sub="recurring">Tekrarlanan görev atama</button>
@@ -461,10 +480,10 @@
       </div>
     </section>
 
-    <section id="myTasksView" class="hidden">
+    <section id="myTasksView">
       <div class="sub-tabs" role="tablist">
-        <button type="button" class="sub-tab-btn active" id="subTabActive" data-subtab="active">Yapılacak görevler</button>
-        <button type="button" class="sub-tab-btn" id="subTabCompleted" data-subtab="completed">Tamamlanan Görevler</button>
+        <button type="button" class="sub-tab-btn active" id="subTabActive" data-subtab="active">Yapılacak görevlerim</button>
+        <button type="button" class="sub-tab-btn" id="subTabCompleted" data-subtab="completed">Tamamladığım görevlerim</button>
       </div>
       <div id="taskList"></div>
     </section>
@@ -534,18 +553,40 @@
     }
 
     const isAdmin = lockedRole === "gokhan";
+    let viewedRole = lockedRole;
+
     const activeUserBadge = document.getElementById("activeUserBadge");
+    const viewRoleSelect = document.getElementById("viewRoleSelect");
     const assigneeInput = document.getElementById("assigneeInput");
     const recAssigneeInput = document.getElementById("recAssigneeInput");
     const notifyBtn = document.getElementById("notifyBtn");
     const assignSubTabs = document.getElementById("assignSubTabs");
 
-    activeUserBadge.textContent = `Görünüm: ${roleLabels[lockedRole]}`;
-    assigneeInput.value = lockedRole;
-    recAssigneeInput.value = lockedRole;
-    if (isAdmin) {
-      assignSubTabs.classList.remove("hidden");
+    function syncRoleUI() {
+      if (isAdmin) {
+        activeUserBadge.classList.add("hidden");
+        viewRoleSelect.classList.remove("hidden");
+        viewRoleSelect.value = viewedRole;
+        assignSubTabs.classList.remove("hidden");
+      } else {
+        activeUserBadge.classList.remove("hidden");
+        activeUserBadge.textContent = `Görünüm: ${roleLabels[lockedRole]}`;
+        viewRoleSelect.classList.add("hidden");
+        assignSubTabs.classList.add("hidden");
+      }
+      assigneeInput.value = viewedRole;
+      recAssigneeInput.value = viewedRole;
     }
+
+    syncRoleUI();
+
+    viewRoleSelect.addEventListener("change", () => {
+      if (!isAdmin) return;
+      viewedRole = validRoles.includes(viewRoleSelect.value) ? viewRoleSelect.value : "gokhan";
+      syncRoleUI();
+      updateBadgeCount(latestTasks);
+      renderAll(latestTasks, latestRecurring);
+    });
 
     const baseTitle = "Temiz Görevler";
     let isInitialSnapshot = true;
@@ -743,7 +784,7 @@
 
       recTitleInput.value = "";
       recDetailInput.value = "";
-      recAssigneeInput.value = lockedRole;
+      recAssigneeInput.value = viewedRole;
       recFrequencyInput.value = "daily";
       selectedDays.clear();
       selectedDays.add(1);
@@ -891,6 +932,14 @@
       }
     }
 
+    function updateBadgeCount(tasks) {
+      const activeCount = tasks.filter(
+        (t) => t.assignee === viewedRole && t.status !== "tamamlandi"
+      ).length;
+      tabMyTasks.textContent = activeCount > 0 ? `Görevlerim (${activeCount})` : "Görevlerim";
+      document.title = activeCount > 0 ? `(${activeCount}) ${baseTitle}` : baseTitle;
+    }
+
     const q = query(tasksRef, orderBy("createdAt", "desc"));
     onSnapshot(q, (snap) => {
       latestTasks = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -912,12 +961,7 @@
         });
       }
 
-      const activeMyCount = latestTasks.filter(
-        (t) => t.assignee === lockedRole && t.status !== "tamamlandi"
-      ).length;
-      tabMyTasks.textContent = activeMyCount > 0 ? `Görevlerim (${activeMyCount})` : "Görevlerim";
-      document.title = activeMyCount > 0 ? `(${activeMyCount}) ${baseTitle}` : baseTitle;
-
+      updateBadgeCount(latestTasks);
       renderAll(latestTasks, latestRecurring);
       runRecurringCheck(latestRecurring, latestTasks);
     });
@@ -956,14 +1000,14 @@
     }
 
     function renderMyTasks(tasks) {
-      const myTasks = tasks.filter((t) => t.assignee === lockedRole);
+      const myTasks = tasks.filter((t) => t.assignee === viewedRole);
       const filteredTasks = myTasks.filter((t) =>
         currentSubTab === "completed" ? t.status === "tamamlandi" : t.status !== "tamamlandi"
       );
 
       if (!filteredTasks.length) {
         const emptyText = currentSubTab === "completed"
-          ? "Tamamlanmış görev bulunmuyor."
+          ? "Tamamladığınız görev bulunmuyor."
           : "Yapılacak görev bulunmuyor.";
         taskList.innerHTML = `<div class="card empty-state">${emptyText}</div>`;
         return;
@@ -973,8 +1017,8 @@
     }
 
     function renderPendingTasks(tasks) {
-      const assignedByMe = tasks.filter((t) => t.createdBy === lockedRole);
-      const filteredTasks = assignedByMe.filter((t) =>
+      const assignedByRole = tasks.filter((t) => t.createdBy === viewedRole);
+      const filteredTasks = assignedByRole.filter((t) =>
         currentPendingSubTab === "completed" ? t.status === "tamamlandi" : t.status !== "tamamlandi"
       );
 
