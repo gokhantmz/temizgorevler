@@ -224,6 +224,27 @@
     .sidebar-close { min-width:112px; }
     @media (max-width:600px) { .brand-mark { width:40px;height:40px;flex-basis:40px; } .brand-mark svg { width:30px;height:30px; } .brand-copy div { font-size:10px; } }
 
+
+    /* GGTT Görevler marka bağlantısı ve kompakt görev formları */
+    .brand-lockup { cursor:pointer; border-radius:14px; padding:5px 9px; margin-left:-9px; transition:background .18s ease, box-shadow .18s ease, transform .18s ease; }
+    .brand-lockup:hover, .brand-lockup:focus-visible { background:#fff7ed; box-shadow:0 0 0 3px rgba(249,115,22,.13); transform:translateY(-1px); outline:none; }
+    .brand-lockup { position:relative; }
+    .brand-lockup:hover::after, .brand-lockup:focus-visible::after { content:"Ana Sayfaya Git"; position:absolute; left:10px; top:calc(100% + 7px); z-index:30; white-space:nowrap; padding:6px 10px; border-radius:7px; background:#102344; color:#fff; font-size:11px; font-weight:700; box-shadow:0 5px 16px rgba(15,23,42,.18); }
+    #assignView { max-width:720px; margin-left:0; }
+    #assignView > .card:first-child { max-width:680px; margin:0 0 12px; }
+    #oneTimeAssignPanel, #recurringAssignPanel { max-width:680px; }
+    #createBox, #recFormCard { width:100%; box-sizing:border-box; padding:20px; border:1px solid #e2e8f0; border-radius:16px; box-shadow:0 8px 24px rgba(15,35,68,.06); }
+    #createBox .section-title, #recFormCard .section-title { color:#102344; font-size:20px; margin:0 0 16px; padding:12px 14px; border-radius:11px; background:linear-gradient(100deg,#eaf2ff,#f8fbff); border-left:4px solid #f97316; }
+    #createBox .sub-title, #recFormCard .sub-title { color:#2563eb; font-weight:800; text-transform:uppercase; letter-spacing:.45px; margin-bottom:14px; }
+    #createBox textarea, #recFormCard textarea { min-height:112px; }
+    #createBox .assignee-grid, #recFormCard .assignee-grid { gap:9px; }
+    #createBox .assignee-chip, #recFormCard .assignee-chip { border-radius:10px; padding:11px 12px; }
+    #createBox .submit-btn, #recFormCard .submit-btn { margin-top:18px; min-height:46px; border-radius:10px; font-weight:800; }
+    #recurringReportView { max-width:900px; }
+    #recurringReportView .card { border-radius:14px; }
+    .recurring-report-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    @media (max-width:720px) { #assignView, #oneTimeAssignPanel, #recurringAssignPanel { max-width:100%; } #createBox,#recFormCard { padding:14px; } }
+
     .menu-btn {
       width: auto;
       margin: 0;
@@ -1330,8 +1351,8 @@
       <div class="sidebar-head">
         <div class="sidebar-title">Menü</div>
         <div class="sidebar-head-actions">
-          <button type="button" class="sidebar-pin" id="pinSidebarBtn" onclick="toggleSidebarPin()" aria-pressed="false"><span class="switch-track"><span class="switch-thumb"></span></span><span>Menüyü Sabitle</span></button>
-          <button type="button" class="sidebar-close" id="closeSidebarBtn" onclick="toggleSidebar(false)" aria-label="Menüyü gizle">Menüyü Göster</button>
+          <button type="button" class="sidebar-pin" id="pinSidebarBtn" onclick="toggleSidebarPin()" aria-label="Menüyü sabitle" title="Menüyü sabitle" aria-pressed="false"><span class="switch-track"><span class="switch-thumb"></span></span></button>
+          <button type="button" class="sidebar-close" id="closeSidebarBtn" onclick="toggleSidebar(false)" aria-label="Menüyü gizle" title="Menüyü gizle">×</button>
         </div>
       </div>
 
@@ -1357,6 +1378,7 @@
           <button type="button" class="side-btn" id="navCompletedTasksBtn">Benim Tamamladığım Görevler</button>
           <button type="button" class="side-btn" id="navRequestedCompletedTasksBtn">Talep Ettiğim ve Tamamlanan Görevler</button>
           <button type="button" class="side-btn" id="navScoreReportBtn">Puanlama Raporu</button>
+          <button type="button" class="side-btn" id="navRecurringReportBtn">Tekrarlanan Görevler Raporu</button>
         </div>
       </div>
     </aside>
@@ -1366,10 +1388,10 @@
         <div class="topbar">
           <div class="topbar-left">
             <button type="button" class="menu-btn" id="menuToggleBtn" onclick="toggleSidebar()">☰ Menü</button>
-            <div class="brand-lockup" aria-label="GGTT Görevler">
+            <button type="button" class="brand-lockup" id="brandHomeBtn" aria-label="Ana Sayfaya Git" title="Ana Sayfaya Git" style="border:0;background:transparent;text-align:left;color:inherit;">
               <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M17 5h20a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H17a6 6 0 0 1-6-6V11a6 6 0 0 1 6-6Z"/><path d="m9 24 10 10L42 10"/></svg></div>
               <div class="brand-copy"><h2>GGTT <span>Görevler</span></h2><div>Görev Yönetim ve Takip Sistemi</div></div>
-            </div>
+            </button>
             <button type="button" class="new-alert-badge hidden" id="newTaskAlertBtn" onclick="clearNewTaskAlert()">Yeni görev (0)</button>
           </div>
           <div class="topbar-right">
@@ -1490,11 +1512,19 @@
           </div>
         </section>
 
+        <!-- Tekrarlanan görevlerin ayrı yönetim/rapor ekranı -->
+        <section id="recurringReportView" class="hidden">
+          <div class="card recurring-report-toolbar">
+            <div><h3 class="section-title" style="margin:0;">Tekrarlanan Görevler</h3><div class="meta" style="margin:4px 0 0;">Tekrarlama planlarını görüntüleyin, düzenleyin, duraklatın veya silin.</div></div>
+            <button type="button" class="edit" id="newRecurringFromReportBtn">Yeni Tekrarlanan Görev</button>
+          </div>
+          <div id="recurringReportList"></div>
+        </section>
+
         <!-- Sol menüden açılan Görev Atama ekranları -->
         <section id="assignView" class="hidden">
-          <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div class="card" style="max-width:680px;margin:0 0 12px;padding:12px 16px;">
             <strong id="assignHeaderText">Görev Atama</strong>
-            <button type="button" class="cancel-btn" style="width:auto;margin:0;padding:8px 14px;" id="backToHomeBtn">Ana Sayfaya Dön</button>
           </div>
 
           <div id="oneTimeAssignPanel">
@@ -1617,7 +1647,6 @@
               <button type="button" class="cancel-btn hidden" id="cancelEditRecBtn">Düzenlemeden Vazgeç</button>
             </div>
 
-            <div id="recurringList"></div>
           </div>
         </section>
       </div>
@@ -2292,6 +2321,9 @@
     const navCompletedTasksBtn = document.getElementById("navCompletedTasksBtn");
     const navRequestedCompletedTasksBtn = document.getElementById("navRequestedCompletedTasksBtn");
     const navScoreReportBtn = document.getElementById("navScoreReportBtn");
+    const navRecurringReportBtn = document.getElementById("navRecurringReportBtn");
+    const recurringReportView = document.getElementById("recurringReportView");
+    const recurringReportList = document.getElementById("recurringReportList");
     const navOneTimeBtn = document.getElementById("navOneTimeBtn");
     const navRecurringBtn = document.getElementById("navRecurringBtn");
     const homeView = document.getElementById("homeView");
@@ -2322,7 +2354,7 @@
     };
 
     function setActiveNavButton(btn) {
-      [navHomeBtn, navCompletedTasksBtn, navRequestedCompletedTasksBtn, navScoreReportBtn, navOneTimeBtn, navRecurringBtn].forEach((b) => b.classList.remove("active"));
+      [navHomeBtn, navCompletedTasksBtn, navRequestedCompletedTasksBtn, navScoreReportBtn, navRecurringReportBtn, navOneTimeBtn, navRecurringBtn].forEach((b) => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
     }
 
@@ -2347,6 +2379,7 @@
       completedTasksView.classList.add("hidden");
       requestedCompletedTasksView.classList.add("hidden");
       assignView.classList.add("hidden");
+      recurringReportView.classList.add("hidden");
     }
 
     function showHomeView(defaultSubTab = "myTasks") {
@@ -2362,6 +2395,15 @@
       reportsView.classList.remove("hidden");
       setActiveNavButton(navScoreReportBtn);
       renderReports(latestTasks);
+      if (window.innerWidth < 901) toggleSidebar(false);
+    }
+
+    function showRecurringReportView() {
+      hideMainViews();
+      recurringReportView.classList.remove("hidden");
+      setActiveNavButton(navRecurringReportBtn);
+      renderRecurringTasks(latestRecurring);
+      recurringReportList.innerHTML = recurringList.innerHTML;
       if (window.innerWidth < 901) toggleSidebar(false);
     }
 
@@ -2397,9 +2439,11 @@
     navCompletedTasksBtn.addEventListener("click", showCompletedTasksView);
     navRequestedCompletedTasksBtn.addEventListener("click", showRequestedCompletedTasksView);
     navScoreReportBtn.addEventListener("click", showReportsView);
+    navRecurringReportBtn.addEventListener("click", showRecurringReportView);
+    document.getElementById("brandHomeBtn").addEventListener("click", () => showHomeView("myTasks"));
+    document.getElementById("newRecurringFromReportBtn").addEventListener("click", () => showAssignMode("recurring"));
     navOneTimeBtn.addEventListener("click", () => showAssignMode("oneTime"));
     navRecurringBtn.addEventListener("click", () => showAssignMode("recurring"));
-    document.getElementById("backToHomeBtn").addEventListener("click", () => showHomeView("myTasks"));
     document.getElementById("backFromReportsBtn").addEventListener("click", () => showHomeView("myTasks"));
     document.getElementById("backFromCompletedTasksBtn").addEventListener("click", () => showHomeView("myTasks"));
     document.getElementById("backFromRequestedCompletedTasksBtn").addEventListener("click", () => showHomeView("pending"));
@@ -2764,7 +2808,7 @@
     const requestedCompletedTasksList = document.getElementById("requestedCompletedTasksList");
     const pendingList = document.getElementById("pendingList");
     const pendingSummary = document.getElementById("pendingSummary");
-    const recurringList = document.getElementById("recurringList");
+    const recurringList = document.getElementById("recurringReportList");
     let isSyncingRecurring = false;
 
     const openChatTaskIds = new Set();
