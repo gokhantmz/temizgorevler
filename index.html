@@ -24,7 +24,7 @@
       --badge-bg: #e5e7eb;
       --sidebar-bg: #1f2937;
       --sidebar-text: #e5e7eb;
-      --sidebar-w: 260px;
+      --sidebar-w: 270px;
     }
 
     body {
@@ -108,13 +108,37 @@
       border-color: var(--primary);
     }
 
-    .sidebar-section {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #9ca3af;
-      margin: 14px 4px 6px;
+    .folder-group {
+      margin-top: 8px;
+    }
+
+    .folder-btn {
+      width: 100%;
+      margin: 2px 0;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #d1d5db;
+      font-size: 13px;
       font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-sizing: border-box;
+    }
+
+    .folder-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+    }
+
+    .folder-items {
+      padding-left: 10px;
+      margin-left: 6px;
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
     }
 
     .side-btn {
@@ -298,8 +322,14 @@
       border-radius: 10px;
     }
 
-    .sub-tabs.three-col {
-      grid-template-columns: repeat(3, 1fr);
+    .sub-tabs.four-col {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    @media (max-width: 600px) {
+      .sub-tabs.four-col {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
 
     .sub-tab-btn {
@@ -438,7 +468,7 @@
       line-height: 1.5;
     }
 
-    /* Raporlar tablosu */
+    /* Raporlar tablosu & grafik */
     .report-table {
       width: 100%;
       border-collapse: collapse;
@@ -481,6 +511,40 @@
       border-radius: 999px;
       font-size: 13px;
       white-space: nowrap;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .chart-svg {
+      width: 100%;
+      min-width: 520px;
+      height: 270px;
+      display: block;
     }
 
     /* Görsel yapıştırma ve önizleme */
@@ -996,13 +1060,28 @@
         </div>
       </div>
 
-      <div class="sidebar-section">Ekranlar</div>
       <button type="button" class="side-btn active" id="navHomeBtn">Görevlerim &amp; Beklediğim</button>
-      <button type="button" class="side-btn" id="navReportsBtn">Raporlar</button>
 
-      <div class="sidebar-section">Görev Atama</div>
-      <button type="button" class="side-btn" id="navOneTimeBtn">Görev Atama</button>
-      <button type="button" class="side-btn" id="navRecurringBtn">Tekrarlanan Görev Atama</button>
+      <div class="folder-group">
+        <button type="button" class="folder-btn" onclick="toggleFolder('folderTasks', 'arrowTasks')">
+          <span>📁 Görevler</span>
+          <span id="arrowTasks">▾</span>
+        </button>
+        <div class="folder-items" id="folderTasks">
+          <button type="button" class="side-btn" id="navOneTimeBtn">Görev Atama</button>
+          <button type="button" class="side-btn" id="navRecurringBtn">Tekrarlanan Görev Atama</button>
+        </div>
+      </div>
+
+      <div class="folder-group">
+        <button type="button" class="folder-btn" onclick="toggleFolder('folderReports', 'arrowReports')">
+          <span>📁 Raporlar</span>
+          <span id="arrowReports">▾</span>
+        </button>
+        <div class="folder-items" id="folderReports">
+          <button type="button" class="side-btn" id="navScoreReportBtn">Puanlama Raporu</button>
+        </div>
+      </div>
     </aside>
 
     <div class="main-area">
@@ -1051,19 +1130,20 @@
           </div>
         </section>
 
-        <!-- Raporlar ekranı -->
+        <!-- Raporlar / Puanlama Raporu ekranı -->
         <section id="reportsView" class="hidden">
           <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
             <div>
-              <h3 class="section-title" style="margin:0;">Puan Raporları</h3>
+              <h3 class="section-title" style="margin:0;">Puanlama Raporu</h3>
               <div class="meta" style="margin:4px 0 0;">Tamamlanan her görev <strong>1 puan</strong>. Kullanıcının kendine atadığı görevler puana dahil edilmez.</div>
             </div>
             <button type="button" class="cancel-btn" style="width:auto;margin:0;padding:8px 14px;" id="backFromReportsBtn">2 Ekrana Dön</button>
           </div>
 
           <div class="card">
-            <div class="sub-tabs three-col" role="tablist">
+            <div class="sub-tabs four-col" role="tablist">
               <button type="button" class="sub-tab-btn active" data-period="daily" id="repDailyBtn">Günlük</button>
+              <button type="button" class="sub-tab-btn" data-period="weekly" id="repWeeklyBtn">Haftalık</button>
               <button type="button" class="sub-tab-btn" data-period="monthly" id="repMonthlyBtn">Aylık</button>
               <button type="button" class="sub-tab-btn" data-period="yearly" id="repYearlyBtn">Yıllık</button>
             </div>
@@ -1080,6 +1160,14 @@
                 </thead>
                 <tbody id="reportTableBody"></tbody>
               </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="section-title">Puan Trendi (Çizgi Grafik)</h3>
+            <div id="chartLegend" class="chart-legend"></div>
+            <div class="chart-wrap">
+              <svg id="scoreLineChart" class="chart-svg" viewBox="0 0 760 270" role="img" aria-label="Puanlama çizgi grafiği"></svg>
             </div>
           </div>
         </section>
@@ -1247,6 +1335,13 @@
       tugra: "Tuğra Temiz"
     };
 
+    const roleColors = {
+      gokhan: "#2563eb",
+      gamze: "#db2777",
+      toprak: "#16a34a",
+      tugra: "#d97706"
+    };
+
     const dayLabels = {
       1: "Pzt",
       2: "Sal",
@@ -1279,6 +1374,14 @@
     let editingRecurringId = null;
     let selectedPendingAssignee = "all";
     let currentReportPeriod = "daily";
+
+    // Klasör aç/kapat
+    window.toggleFolder = (folderId, arrowId) => {
+      const folder = document.getElementById(folderId);
+      const arrow = document.getElementById(arrowId);
+      const isHidden = folder.classList.toggle("hidden");
+      if (arrow) arrow.textContent = isHidden ? "▸" : "▾";
+    };
 
     // Sol menü sabitleme / gizleme
     const PIN_STORAGE_KEY = "tg_sidebar_pinned";
@@ -1436,7 +1539,7 @@
     const sidebar = document.getElementById("sidebar");
     const sidebarBackdrop = document.getElementById("sidebarBackdrop");
     const navHomeBtn = document.getElementById("navHomeBtn");
-    const navReportsBtn = document.getElementById("navReportsBtn");
+    const navScoreReportBtn = document.getElementById("navScoreReportBtn");
     const navOneTimeBtn = document.getElementById("navOneTimeBtn");
     const navRecurringBtn = document.getElementById("navRecurringBtn");
     const homeSplitView = document.getElementById("homeSplitView");
@@ -1460,7 +1563,7 @@
     };
 
     function setActiveNavButton(btn) {
-      [navHomeBtn, navReportsBtn, navOneTimeBtn, navRecurringBtn].forEach((b) => b.classList.remove("active"));
+      [navHomeBtn, navScoreReportBtn, navOneTimeBtn, navRecurringBtn].forEach((b) => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
     }
 
@@ -1476,7 +1579,7 @@
       homeSplitView.classList.add("hidden");
       reportsView.classList.remove("hidden");
       assignView.classList.add("hidden");
-      setActiveNavButton(navReportsBtn);
+      setActiveNavButton(navScoreReportBtn);
       renderReports(latestTasks);
       if (window.innerWidth < 901) toggleSidebar(false);
     }
@@ -1497,7 +1600,7 @@
     }
 
     navHomeBtn.addEventListener("click", showHomeSplit);
-    navReportsBtn.addEventListener("click", showReportsView);
+    navScoreReportBtn.addEventListener("click", showReportsView);
     navOneTimeBtn.addEventListener("click", () => showAssignMode("oneTime"));
     navRecurringBtn.addEventListener("click", () => showAssignMode("recurring"));
     document.getElementById("backToHomeBtn").addEventListener("click", showHomeSplit);
@@ -1506,7 +1609,10 @@
     // Rapor periyot butonları
     const reportMeta = document.getElementById("reportMeta");
     const reportTableBody = document.getElementById("reportTableBody");
-    ["repDailyBtn", "repMonthlyBtn", "repYearlyBtn"].forEach((id) => {
+    const chartLegend = document.getElementById("chartLegend");
+    const scoreLineChart = document.getElementById("scoreLineChart");
+
+    ["repDailyBtn", "repWeeklyBtn", "repMonthlyBtn", "repYearlyBtn"].forEach((id) => {
       const btn = document.getElementById(id);
       btn.addEventListener("click", () => {
         currentReportPeriod = btn.dataset.period;
@@ -1517,6 +1623,14 @@
       });
     });
 
+    function getStartOfWeek(date) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const day = d.getDay();
+      const diff = day === 0 ? -6 : 1 - day; // Pazartesi başlangıç
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
     function isInPeriod(date, period, now) {
       if (!date) return false;
       if (period === "daily") {
@@ -1525,6 +1639,12 @@
           date.getMonth() === now.getMonth() &&
           date.getDate() === now.getDate()
         );
+      }
+      if (period === "weekly") {
+        const weekStart = getStartOfWeek(now);
+        const weekEnd = new Date(weekStart);
+        weekEnd.setDate(weekStart.getDate() + 7);
+        return date >= weekStart && date < weekEnd;
       }
       if (period === "monthly") {
         return (
@@ -1535,12 +1655,135 @@
       return date.getFullYear() === now.getFullYear();
     }
 
+    function buildTrendBuckets(tasks, period, now) {
+      const buckets = [];
+      if (period === "daily") {
+        // Son 7 gün
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+          buckets.push({
+            label: d.toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit" }),
+            match: (dt) =>
+              dt.getFullYear() === d.getFullYear() &&
+              dt.getMonth() === d.getMonth() &&
+              dt.getDate() === d.getDate()
+          });
+        }
+      } else if (period === "weekly") {
+        // Son 6 hafta
+        const currentWeekStart = getStartOfWeek(now);
+        for (let i = 5; i >= 0; i--) {
+          const start = new Date(currentWeekStart);
+          start.setDate(currentWeekStart.getDate() - i * 7);
+          const end = new Date(start);
+          end.setDate(start.getDate() + 7);
+          buckets.push({
+            label: `${start.getDate()}.${start.getMonth() + 1}`,
+            match: (dt) => dt >= start && dt < end
+          });
+        }
+      } else if (period === "monthly") {
+        // Son 6 ay
+        for (let i = 5; i >= 0; i--) {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          buckets.push({
+            label: d.toLocaleDateString("tr-TR", { month: "short" }),
+            match: (dt) => dt.getFullYear() === d.getFullYear() && dt.getMonth() === d.getMonth()
+          });
+        }
+      } else {
+        // Son 4 yıl
+        for (let i = 3; i >= 0; i--) {
+          const y = now.getFullYear() - i;
+          buckets.push({
+            label: String(y),
+            match: (dt) => dt.getFullYear() === y
+          });
+        }
+      }
+
+      const series = {};
+      validRoles.forEach((r) => { series[r] = buckets.map(() => 0); });
+
+      tasks.forEach((t) => {
+        if (t.status !== "tamamlandi") return;
+        const assignee = t.assignee;
+        const creator = t.createdBy;
+        if (!validRoles.includes(assignee)) return;
+        if (creator && creator === assignee) return;
+        const dt = toDateSafe(t.completedAt) || toDateSafe(t.createdAt);
+        if (!dt) return;
+        const idx = buckets.findIndex((b) => b.match(dt));
+        if (idx !== -1) series[assignee][idx] += 1;
+      });
+
+      return { buckets, series };
+    }
+
+    function renderLineChart(tasks, period, now) {
+      const { buckets, series } = buildTrendBuckets(tasks, period, now);
+
+      chartLegend.innerHTML = validRoles.map((r) => `
+        <span class="legend-item">
+          <span class="legend-dot" style="background:${roleColors[r]}"></span>
+          ${escapeHtml(roleLabels[r])}
+        </span>
+      `).join("");
+
+      const width = 760;
+      const height = 270;
+      const padLeft = 42;
+      const padRight = 24;
+      const padTop = 20;
+      const padBottom = 38;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      let maxVal = 1;
+      validRoles.forEach((r) => {
+        series[r].forEach((v) => { if (v > maxVal) maxVal = v; });
+      });
+
+      const gridLines = 4;
+      const parts = [];
+
+      for (let i = 0; i <= gridLines; i++) {
+        const val = Math.round((maxVal * i) / gridLines);
+        const y = padTop + plotH - (i / gridLines) * plotH;
+        parts.push(`<line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" stroke="#e5e7eb" stroke-width="1" />`);
+        parts.push(`<text x="${padLeft - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#6b7280">${val}</text>`);
+      }
+
+      const stepX = buckets.length > 1 ? plotW / (buckets.length - 1) : 0;
+      buckets.forEach((b, i) => {
+        const x = padLeft + i * stepX;
+        parts.push(`<text x="${x}" y="${height - 12}" text-anchor="middle" font-size="11" fill="#374151">${escapeHtml(b.label)}</text>`);
+      });
+
+      validRoles.forEach((r) => {
+        const color = roleColors[r];
+        const pts = series[r].map((val, i) => {
+          const x = padLeft + i * stepX;
+          const y = padTop + plotH - (val / maxVal) * plotH;
+          return { x, y, val };
+        });
+        const pathD = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+        parts.push(`<path d="${pathD}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />`);
+        pts.forEach((p) => {
+          parts.push(`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="${color}" />`);
+        });
+      });
+
+      scoreLineChart.innerHTML = parts.join("");
+    }
+
     function renderReports(tasks) {
       const now = new Date();
       const periodLabels = {
-        daily: `Günlük rapor (${now.toLocaleDateString("tr-TR")})`,
-        monthly: `Aylık rapor (${now.toLocaleDateString("tr-TR", { month: "long", year: "numeric" })})`,
-        yearly: `Yıllık rapor (${now.getFullYear()})`
+        daily: `Günlük rapor (${now.toLocaleDateString("tr-TR")}) • Grafik: Son 7 gün`,
+        weekly: "Haftalık rapor (Bu hafta) • Grafik: Son 6 hafta",
+        monthly: `Aylık rapor (${now.toLocaleDateString("tr-TR", { month: "long", year: "numeric" })}) • Grafik: Son 6 ay`,
+        yearly: `Yıllık rapor (${now.getFullYear()}) • Grafik: Son 4 yıl`
       };
       reportMeta.textContent = periodLabels[currentReportPeriod] || "";
 
@@ -1552,7 +1795,6 @@
         const assignee = t.assignee;
         const creator = t.createdBy;
         if (!validRoles.includes(assignee)) return;
-        // Kullanıcının kendine atadığı görevler puana dahil edilmez
         if (creator && creator === assignee) return;
 
         const completedDate = toDateSafe(t.completedAt) || toDateSafe(t.createdAt);
@@ -1576,6 +1818,8 @@
           </tr>
         `;
       }).join("");
+
+      renderLineChart(tasks, currentReportPeriod, now);
     }
 
     const activeUserBadge = document.getElementById("activeUserBadge");
