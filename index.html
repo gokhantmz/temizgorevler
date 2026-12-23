@@ -1259,35 +1259,44 @@
     #createBox .submit-btn:hover, #recFormCard .submit-btn:hover { filter:brightness(1.05); }
     #recFormCard .days-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }
     #recFormCard .day-chip { border-radius:7px; }
-    .sidebar { transform:translateX(0); width:var(--sidebar-w); transition:width .22s ease, transform .22s ease; }
-    .main-area { margin-left:var(--sidebar-w); width:calc(100% - var(--sidebar-w)); transition:margin-left .22s ease,width .22s ease; }
+    /* Otomatik daralan GGTT sol menüsü */
+    @media (min-width:901px) { .menu-btn { display:none !important; } }
+    .sidebar { transform:translateX(0); width:var(--sidebar-w); transition:width .24s ease, transform .24s ease, padding .24s ease; box-shadow:5px 0 22px rgba(15,23,42,.12); background:linear-gradient(180deg,#17283f 0%,#1f2937 100%); }
+    .main-area { margin-left:var(--sidebar-w); width:calc(100% - var(--sidebar-w)); transition:margin-left .24s ease,width .24s ease; }
+    .sidebar-head { min-height:42px; }
+    .sidebar-title { letter-spacing:.2px; }
+    .sidebar-close { width:38px; height:38px; padding:0; display:grid; place-items:center; border-radius:12px; font-size:23px; line-height:1; background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.18); transition:background .18s, transform .18s; }
+    .sidebar-close:hover { background:#2563eb; transform:scale(1.05); }
+    .folder-btn { justify-content:flex-start; gap:10px; min-height:44px; }
+    .folder-btn .nav-icon { width:23px; height:23px; flex:0 0 23px; color:#ff941f; }
+    .folder-btn .folder-label { flex:1; }
+    .folder-btn .folder-chevron { margin-left:auto; }
+    .side-btn { position:relative; display:flex; align-items:center; gap:11px; min-height:43px; }
+    .side-btn .nav-icon { width:21px; height:21px; flex:0 0 21px; color:#dbeafe; }
+    .side-btn .nav-label { display:block; white-space:normal; }
+    .sidebar-icon-tip { position:absolute; left:calc(100% + 12px); top:50%; transform:translateY(-50%); z-index:10000; display:none; white-space:nowrap; padding:8px 11px; border-radius:8px; background:#17283f; color:#fff; font-size:12px; font-weight:700; box-shadow:0 6px 18px rgba(15,23,42,.22); pointer-events:none; }
     body.sidebar-collapsed .sidebar { width:72px; padding:14px 9px; }
     body.sidebar-collapsed .main-area { margin-left:72px; width:calc(100% - 72px); }
-    body.sidebar-collapsed .sidebar-title, body.sidebar-collapsed .sidebar-close { display:none !important; }
-    body.sidebar-collapsed .sidebar-head { justify-content:center; }
+    body.sidebar-collapsed .sidebar-head { justify-content:center; padding-bottom:12px; }
+    body.sidebar-collapsed .sidebar-title, body.sidebar-collapsed .folder-label, body.sidebar-collapsed .folder-chevron, body.sidebar-collapsed .side-btn .nav-label, body.sidebar-collapsed .folder-items { display:none !important; }
     body.sidebar-collapsed .sidebar-head-actions { width:100%; justify-content:center; }
-    body.sidebar-collapsed .sidebar-pin { padding:6px; }
-    body.sidebar-collapsed .sidebar-pin::after { content:"›"; color:#fff; font-size:20px; line-height:12px; }
-    body.sidebar-collapsed .switch-track { display:none; }
-    body.sidebar-collapsed .folder-btn { justify-content:center; font-size:0; padding:12px 4px; }
-    body.sidebar-collapsed .folder-btn span:first-child { font-size:0; }
-    body.sidebar-collapsed .folder-btn span:first-child::first-letter { font-size:18px; }
-    body.sidebar-collapsed .folder-btn span:last-child, body.sidebar-collapsed .folder-items { display:none !important; }
-    body.sidebar-collapsed .side-btn { font-size:0; min-height:40px; padding:8px 4px; text-align:center; overflow:hidden; }
-    body.sidebar-collapsed .side-btn::before { display:block; font-size:18px; line-height:22px; }
-    body.sidebar-collapsed #navHomeBtn::before { content:"⌂"; }
-    body.sidebar-collapsed #navOneTimeBtn::before { content:"＋"; }
-    body.sidebar-collapsed #navRecurringBtn::before { content:"↻"; }
-    body.sidebar-collapsed #navCompletedTasksBtn::before { content:"✓"; }
-    body.sidebar-collapsed #navRequestedCompletedTasksBtn::before { content:"▤"; }
-    body.sidebar-collapsed #navScoreReportBtn::before { content:"★"; }
-    body.sidebar-collapsed #navRecurringReportBtn::before { content:"⟳"; }
+    body.sidebar-collapsed .sidebar-close { width:40px; height:40px; font-size:0; }
+    body.sidebar-collapsed .sidebar-close::before { content:"›"; font-size:25px; }
+    body.sidebar-collapsed .folder-btn, body.sidebar-collapsed .side-btn { justify-content:center; width:52px; height:48px; min-height:48px; margin:6px auto; padding:0; border-radius:12px; }
+    body.sidebar-collapsed .folder-btn .nav-icon, body.sidebar-collapsed .side-btn .nav-icon { width:23px; height:23px; flex:0 0 23px; }
+    body.sidebar-collapsed .folder-btn:hover .sidebar-icon-tip, body.sidebar-collapsed .side-btn:hover .sidebar-icon-tip { display:block; }
+    body.sidebar-collapsed .folder-group { margin-top:12px; }
+    body.sidebar-collapsed .side-btn.active { box-shadow:inset 3px 0 #ff941f,0 4px 12px rgba(37,99,235,.22); }
     @media (max-width:900px) {
       .sidebar { transform:translateX(-100%); width:var(--sidebar-w); }
       .sidebar.open { transform:translateX(0); }
       .main-area { margin-left:0 !important; width:100% !important; }
-      body.sidebar-collapsed .sidebar { width:var(--sidebar-w); }
-      body.sidebar-collapsed .main-area { margin-left:0 !important; width:100% !important; }
+      body.sidebar-collapsed .sidebar { width:var(--sidebar-w); padding:16px 14px; }
+      body.sidebar-collapsed .sidebar-title, body.sidebar-collapsed .folder-label, body.sidebar-collapsed .folder-chevron, body.sidebar-collapsed .side-btn .nav-label, body.sidebar-collapsed .folder-items { display:initial !important; }
+      body.sidebar-collapsed .sidebar-close::before { content:none; }
+      body.sidebar-collapsed .sidebar-close { font-size:23px; }
+      body.sidebar-collapsed .folder-btn, body.sidebar-collapsed .side-btn { width:100%; height:auto; min-height:43px; margin:4px 0; padding:9px 10px; justify-content:flex-start; }
+      body.sidebar-collapsed .sidebar-icon-tip { display:none !important; }
       #assignView > .card:first-child, #oneTimeAssignPanel, #recurringAssignPanel { width:100%; }
     }
     @media (max-width:520px) { #createBox,#recFormCard { padding:13px !important; } #createBox .assignee-grid,#recFormCard .assignee-grid { grid-template-columns:1fr; } }
@@ -1411,34 +1420,33 @@
       <div class="sidebar-head">
         <div class="sidebar-title">Menü</div>
         <div class="sidebar-head-actions">
-          <button type="button" class="sidebar-pin" id="pinSidebarBtn" onclick="toggleSidebarPin()" aria-label="Menüyü sabitle" title="Menüyü sabitle" aria-pressed="false"><span class="switch-track"><span class="switch-thumb"></span></span></button>
-          <button type="button" class="sidebar-close" id="closeSidebarBtn" onclick="toggleSidebar(false)" aria-label="Menüyü gizle" title="Menüyü gizle">‹</button>
+          <button type="button" class="sidebar-close" id="closeSidebarBtn" onclick="toggleSidebar()" aria-label="Menüyü daralt" title="Menüyü daralt">‹</button>
         </div>
       </div>
 
-      <button type="button" class="side-btn active" id="navHomeBtn">Ana Sayfa</button>
+      <button type="button" class="side-btn active" id="navHomeBtn" title="Ana Sayfa">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9M9 21v-7h6v7"/></svg><span class="nav-label">Ana Sayfa</span><span class="sidebar-icon-tip">Ana Sayfa</span>
+      </button>
 
       <div class="folder-group">
-        <button type="button" class="folder-btn" onclick="toggleFolder('folderTasks', 'arrowTasks')">
-          <span>📁 Görevler</span>
-          <span id="arrowTasks">▾</span>
+        <button type="button" class="folder-btn" onclick="toggleFolder('folderTasks', 'arrowTasks')" title="Süreçler">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg><span class="folder-label">Süreçler</span><span id="arrowTasks" class="folder-chevron">⌄</span><span class="sidebar-icon-tip">Süreçler</span>
         </button>
         <div class="folder-items" id="folderTasks">
-          <button type="button" class="side-btn" id="navOneTimeBtn">Görev Atama</button>
-          <button type="button" class="side-btn" id="navRecurringBtn">Tekrarlanan Görev Atama</button>
+          <button type="button" class="side-btn" id="navOneTimeBtn" title="Görev Atama"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg><span class="nav-label">Görev Atama</span><span class="sidebar-icon-tip">Görev Atama</span></button>
+          <button type="button" class="side-btn" id="navRecurringBtn" title="Tekrarlanan Görev Atama"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-5l2-2M4 17h5l-2 2"/><path d="M5 9a7 7 0 0 1 12-3l2 2M19 15a7 7 0 0 1-12 3l-2-2"/></svg><span class="nav-label">Tekrarlanan Görev Atama</span><span class="sidebar-icon-tip">Tekrarlanan Görev Atama</span></button>
         </div>
       </div>
 
       <div class="folder-group">
-        <button type="button" class="folder-btn" onclick="toggleFolder('folderReports', 'arrowReports')">
-          <span>📁 Raporlar</span>
-          <span id="arrowReports">▾</span>
+        <button type="button" class="folder-btn" onclick="toggleFolder('folderReports', 'arrowReports')" title="Raporlar">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="folder-label">Raporlar</span><span id="arrowReports" class="folder-chevron">⌄</span><span class="sidebar-icon-tip">Raporlar</span>
         </button>
         <div class="folder-items" id="folderReports">
-          <button type="button" class="side-btn" id="navCompletedTasksBtn">Benim Tamamladığım Görevler</button>
-          <button type="button" class="side-btn" id="navRequestedCompletedTasksBtn">Talep Ettiğim ve Tamamlanan Görevler</button>
-          <button type="button" class="side-btn" id="navScoreReportBtn">Puanlama Raporu</button>
-          <button type="button" class="side-btn" id="navRecurringReportBtn">Tekrarlanan Görevler Raporu</button>
+          <button type="button" class="side-btn" id="navCompletedTasksBtn" title="Benim Tamamladığım Görevler"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m7 12 3 3 7-7"/></svg><span class="nav-label">Benim Tamamladığım Görevler</span><span class="sidebar-icon-tip">Benim Tamamladığım Görevler</span></button>
+          <button type="button" class="side-btn" id="navRequestedCompletedTasksBtn" title="Talep Ettiğim ve Tamamlanan Görevler"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/><path d="m15 17 2 2 4-4"/></svg><span class="nav-label">Talep Ettiğim ve Tamamlanan Görevler</span><span class="sidebar-icon-tip">Talep Ettiğim ve Tamamlanan Görevler</span></button>
+          <button type="button" class="side-btn" id="navScoreReportBtn" title="Puanlama Raporu"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg><span class="nav-label">Puanlama Raporu</span><span class="sidebar-icon-tip">Puanlama Raporu</span></button>
+          <button type="button" class="side-btn" id="navRecurringReportBtn" title="Tekrarlanan Görevler Raporu"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18M8 13h3M8 17h7"/></svg><span class="nav-label">Tekrarlanan Görevler Raporu</span><span class="sidebar-icon-tip">Tekrarlanan Görevler Raporu</span></button>
         </div>
       </div>
     </aside>
@@ -1447,7 +1455,7 @@
       <div class="container">
         <div class="topbar">
           <div class="topbar-left">
-            <button type="button" class="menu-btn" id="menuToggleBtn" onclick="toggleSidebar()">☰ Menü</button>
+            <button type="button" class="menu-btn" id="menuToggleBtn" onclick="toggleSidebar()">☰</button>
             <button type="button" class="brand-lockup" id="brandHomeBtn" aria-label="Ana Sayfaya Git" title="Ana Sayfaya Git" style="border:0;background:transparent;text-align:left;color:inherit;">
               <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M17 5h20a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H17a6 6 0 0 1-6-6V11a6 6 0 0 1 6-6Z"/><path d="m9 24 10 10L42 10"/></svg></div>
               <div class="brand-copy"><h2>GGTT <span>Görevler</span></h2><div>Görev Yönetim ve Takip Sistemi</div></div>
@@ -2223,36 +2231,17 @@
       if (arrow) arrow.textContent = isHidden ? "▸" : "▾";
     };
 
-    const PIN_STORAGE_KEY = "tg_sidebar_pinned";
-    const pinSidebarBtn = document.getElementById("pinSidebarBtn");
     const closeSidebarBtn = document.getElementById("closeSidebarBtn");
     const sidebar = document.getElementById("sidebar");
     const sidebarBackdrop = document.getElementById("sidebarBackdrop");
-    let isSidebarPinned = localStorage.getItem(PIN_STORAGE_KEY) === "1";
-
     const SIDEBAR_COLLAPSED_KEY = "tg_sidebar_collapsed";
     let isSidebarCollapsed = localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1";
     function applySidebarPinState() {
-      document.body.classList.toggle("sidebar-pinned", isSidebarPinned);
       document.body.classList.toggle("sidebar-collapsed", isSidebarCollapsed);
-      pinSidebarBtn.classList.toggle("active", isSidebarPinned);
-      pinSidebarBtn.setAttribute("aria-pressed", String(isSidebarPinned));
-      pinSidebarBtn.title = isSidebarPinned ? "Menü sabit" : "Menüyü sabitle";
-      closeSidebarBtn.textContent = isSidebarCollapsed ? "›" : "‹";
+      closeSidebarBtn.textContent = isSidebarCollapsed ? "" : "‹";
       closeSidebarBtn.title = isSidebarCollapsed ? "Menüyü genişlet" : "Menüyü daralt";
       closeSidebarBtn.setAttribute("aria-label", closeSidebarBtn.title);
     }
-
-    window.toggleSidebarPin = () => {
-      isSidebarPinned = !isSidebarPinned;
-      localStorage.setItem(PIN_STORAGE_KEY, isSidebarPinned ? "1" : "0");
-      applySidebarPinState();
-      if (isSidebarPinned) {
-        sidebar.classList.add("open");
-        sidebarBackdrop.classList.add("hidden");
-      }
-    };
-
     applySidebarPinState();
 
     // Yapıştırılan görsel verileri
@@ -2409,12 +2398,9 @@
     window.toggleSidebar = (forceState) => {
       const isDesktop = window.innerWidth >= 901;
       if (isDesktop) {
-        if (typeof forceState === "boolean") isSidebarCollapsed = !forceState;
-        else isSidebarCollapsed = !isSidebarCollapsed;
+        isSidebarCollapsed = typeof forceState === "boolean" ? !forceState : !isSidebarCollapsed;
         localStorage.setItem(SIDEBAR_COLLAPSED_KEY, isSidebarCollapsed ? "1" : "0");
-        sidebar.classList.add("open");
         applySidebarPinState();
-        sidebarBackdrop.classList.add("hidden");
         return;
       }
       const nextState = typeof forceState === "boolean" ? forceState : !sidebar.classList.contains("open");
