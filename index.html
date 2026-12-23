@@ -162,16 +162,25 @@
     }
 
     .summary-chip {
+      width: auto;
+      margin-top: 0;
       font-size: 12px;
       font-weight: 600;
-      padding: 6px 10px;
+      padding: 6px 12px;
       border-radius: 999px;
       background: var(--card);
       border: 1px solid var(--border);
       color: var(--text);
+      cursor: pointer;
     }
 
-    .summary-chip.total {
+    .summary-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .summary-chip.total:not(.active) {
       background: var(--primary-soft);
       border-color: #93c5fd;
       color: #1e40af;
@@ -891,6 +900,7 @@
     const isAdmin = lockedRole === "gokhan";
     let viewedRole = lockedRole;
     let editingRecurringId = null;
+    let selectedPendingAssignee = "all";
 
     const activeUserBadge = document.getElementById("activeUserBadge");
     const viewRoleSelect = document.getElementById("viewRoleSelect");
@@ -964,6 +974,7 @@
     viewRoleSelect.addEventListener("change", () => {
       if (!isAdmin) return;
       viewedRole = validRoles.includes(viewRoleSelect.value) ? viewRoleSelect.value : "gokhan";
+      selectedPendingAssignee = "all";
       syncRoleUI();
       updateBadgeCount(latestTasks);
       renderAll(latestTasks, latestRecurring);
@@ -1091,6 +1102,7 @@
 
     function switchPendingSubTab(subTabName) {
       currentPendingSubTab = subTabName;
+      selectedPendingAssignee = "all";
       const isWaiting = subTabName === "waiting";
       pendingSubWaiting.classList.toggle("active", isWaiting);
       pendingSubCompleted.classList.toggle("active", !isWaiting);
@@ -1598,26 +1610,8 @@
       );
 
       if (!summarySource.length) {
-        pendingSummary.innerHTML = `<span class="summary-chip">${isCompletedTab ? "Tamamlanan görev yok" : "Beklenen görev yok"}</span>`;
-      } else {
-        const counts = {};
-        summarySource.forEach((t) => {
-          const key = t.assignee || "gokhan";
-          counts[key] = (counts[key] || 0) + 1;
-        });
-
-        const chips = Object.entries(counts)
-          .sort((a, b) => b[1] - a[1])
-          .map(([key, count]) => {
-            const name = escapeHtml(roleLabels[key] || key);
-            return `<span class="summary-chip">${name}: ${count}</span>`;
-          });
-
-        chips.unshift(`<span class="summary-chip total">Toplam: ${summarySource.length}</span>`);
-        pendingSummary.innerHTML = chips.join("");
-      }
-
-      if (!summarySource.length) {
+        selectedPendingAssignee = "all";
+        pendingSummary.innerHTML = `<button type="button" class="summary-chip active">${isCompletedTab ? "Tamamlanan görev yok" : "Beklenen görev yok"}</button>`;
         const emptyText = isCompletedTab
           ? "Beklenen tamamlanmış görev bulunmuyor."
           : "Beklenen görev bulunmuyor.";
@@ -1625,8 +1619,46 @@
         return;
       }
 
-      pendingList.innerHTML = summarySource.map((t) => buildTaskCard(t, false, !isCompletedTab)).join("");
+      const counts = {};
+      summarySource.forEach((t) => {
+        const key = t.assignee || "gokhan";
+        counts[key] = (counts[key] || 0) + 1;
+      });
+
+      if (selectedPendingAssignee !== "all" && !counts[selectedPendingAssignee]) {
+        selectedPendingAssignee = "all";
+      }
+
+      const chips = Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .map(([key, count]) => {
+          const name = escapeHtml(roleLabels[key] || key);
+          const isActive = selectedPendingAssignee === key;
+          return `<button type="button" class="summary-chip ${isActive ? "active" : ""}" onclick="selectPendingAssignee('${key}')">${name}: ${count}</button>`;
+        });
+
+      const totalActive = selectedPendingAssignee === "all";
+      chips.unshift(
+        `<button type="button" class="summary-chip total ${totalActive ? "active" : ""}" onclick="selectPendingAssignee('all')">Toplam: ${summarySource.length}</button>`
+      );
+      pendingSummary.innerHTML = chips.join("");
+
+      const filteredTasks = selectedPendingAssignee === "all"
+        ? summarySource
+        : summarySource.filter((t) => (t.assignee || "gokhan") === selectedPendingAssignee);
+
+      if (!filteredTasks.length) {
+        pendingList.innerHTML = `<div class="card empty-state">Bu kişiye ait görev bulunmuyor.</div>`;
+        return;
+      }
+
+      pendingList.innerHTML = filteredTasks.map((t) => buildTaskCard(t, false, !isCompletedTab)).join("");
     }
+
+    window.selectPendingAssignee = (assigneeKey) => {
+      selectedPendingAssignee = assigneeKey;
+      renderPendingTasks(latestTasks);
+    };
 
     function describeFrequency(r) {
       if (r.frequency === "weekly") {
