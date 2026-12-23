@@ -177,6 +177,41 @@
       color: #1e40af;
     }
 
+    .assignee-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .assignee-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      margin-top: 0;
+    }
+
+    .assignee-chip input[type="checkbox"] {
+      width: auto;
+      margin-top: 0;
+      transform: scale(1.15);
+    }
+
+    .assignee-chip.all-chip {
+      grid-column: 1 / -1;
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1e40af;
+    }
+
     .card {
       background: var(--card);
       border: 1px solid #e5e7eb;
@@ -652,13 +687,29 @@
           <label for="detailInput">Görev açıklama</label>
           <textarea id="detailInput" placeholder="Görev açıklamasını detaylı olarak buraya yazabilirsin..."></textarea>
 
-          <label for="assigneeInput">Sorumlu</label>
-          <select id="assigneeInput">
-            <option value="gokhan">Gökhan Temiz</option>
-            <option value="gamze">Gamze Temiz</option>
-            <option value="toprak">Toprak Temiz</option>
-            <option value="tugra">Tuğra Temiz</option>
-          </select>
+          <label>Sorumlular (bir veya birden fazla seçebilirsin)</label>
+          <div class="assignee-grid" id="assigneeCheckboxGroup">
+            <label class="assignee-chip all-chip">
+              <input type="checkbox" id="assigneeAll" />
+              Tümü (Herkese aynı görevi ata)
+            </label>
+            <label class="assignee-chip">
+              <input type="checkbox" class="assignee-cb" value="gokhan" />
+              Gökhan Temiz
+            </label>
+            <label class="assignee-chip">
+              <input type="checkbox" class="assignee-cb" value="gamze" />
+              Gamze Temiz
+            </label>
+            <label class="assignee-chip">
+              <input type="checkbox" class="assignee-cb" value="toprak" />
+              Toprak Temiz
+            </label>
+            <label class="assignee-chip">
+              <input type="checkbox" class="assignee-cb" value="tugra" />
+              Tuğra Temiz
+            </label>
+          </div>
 
           <button type="button" class="submit-btn" id="addBtn">Gönder</button>
         </div>
@@ -675,13 +726,29 @@
           <label for="recDetailInput">Görev açıklama</label>
           <textarea id="recDetailInput" placeholder="Tekrarlanan görevin detayları..."></textarea>
 
-          <label for="recAssigneeInput">Sorumlu</label>
-          <select id="recAssigneeInput">
-            <option value="gokhan">Gökhan Temiz</option>
-            <option value="gamze">Gamze Temiz</option>
-            <option value="toprak">Toprak Temiz</option>
-            <option value="tugra">Tuğra Temiz</option>
-          </select>
+          <label>Sorumlular (bir veya birden fazla seçebilirsin)</label>
+          <div class="assignee-grid" id="recAssigneeCheckboxGroup">
+            <label class="assignee-chip all-chip">
+              <input type="checkbox" id="recAssigneeAll" />
+              Tümü (Herkese aynı tekrarlanan görevi ata)
+            </label>
+            <label class="assignee-chip">
+              <input type="checkbox" class="rec-assignee-cb" value="gokhan" />
+              Gökhan Temiz
+            </label>
+            <label class="assignee-chip">
+              <input type="checkbox" class="rec-assignee-cb" value="gamze" />
+              Gamze Temiz
+            </label>
+            <label class="assignee-chip">
+              <input type="checkbox" class="rec-assignee-cb" value="toprak" />
+              Toprak Temiz
+            </label>
+            <label class="assignee-chip">
+              <input type="checkbox" class="rec-assignee-cb" value="tugra" />
+              Tuğra Temiz
+            </label>
+          </div>
 
           <label for="recFrequencyInput">Tekrar tipi</label>
           <select id="recFrequencyInput">
@@ -808,8 +875,10 @@
 
     const activeUserBadge = document.getElementById("activeUserBadge");
     const viewRoleSelect = document.getElementById("viewRoleSelect");
-    const assigneeInput = document.getElementById("assigneeInput");
-    const recAssigneeInput = document.getElementById("recAssigneeInput");
+    const assigneeAllCb = document.getElementById("assigneeAll");
+    const assigneeCbs = Array.from(document.querySelectorAll(".assignee-cb"));
+    const recAssigneeAllCb = document.getElementById("recAssigneeAll");
+    const recAssigneeCbs = Array.from(document.querySelectorAll(".rec-assignee-cb"));
     const notifyBtn = document.getElementById("notifyBtn");
     const assignSubTabs = document.getElementById("assignSubTabs");
 
@@ -821,6 +890,35 @@
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
     }
+
+    function setupMultiAssigneeGroup(allCb, itemCbs) {
+      allCb.addEventListener("change", () => {
+        itemCbs.forEach((cb) => {
+          cb.checked = allCb.checked;
+        });
+      });
+
+      itemCbs.forEach((cb) => {
+        cb.addEventListener("change", () => {
+          allCb.checked = itemCbs.every((item) => item.checked);
+        });
+      });
+    }
+
+    function setMultiAssignees(allCb, itemCbs, roles) {
+      const normalized = Array.isArray(roles) && roles.length ? roles : [viewedRole];
+      itemCbs.forEach((cb) => {
+        cb.checked = normalized.includes(cb.value);
+      });
+      allCb.checked = itemCbs.every((cb) => cb.checked);
+    }
+
+    function getSelectedAssignees(itemCbs) {
+      return itemCbs.filter((cb) => cb.checked).map((cb) => cb.value);
+    }
+
+    setupMultiAssigneeGroup(assigneeAllCb, assigneeCbs);
+    setupMultiAssigneeGroup(recAssigneeAllCb, recAssigneeCbs);
 
     function syncRoleUI() {
       if (isAdmin) {
@@ -834,8 +932,10 @@
         viewRoleSelect.classList.add("hidden");
         assignSubTabs.classList.add("hidden");
       }
-      assigneeInput.value = viewedRole;
-      recAssigneeInput.value = viewedRole;
+      setMultiAssignees(assigneeAllCb, assigneeCbs, [viewedRole]);
+      if (!editingRecurringId) {
+        setMultiAssignees(recAssigneeAllCb, recAssigneeCbs, [viewedRole]);
+      }
     }
 
     syncRoleUI();
@@ -1044,7 +1144,7 @@
 
       recTitleInput.value = "";
       recDetailInput.value = "";
-      recAssigneeInput.value = viewedRole;
+      setMultiAssignees(recAssigneeAllCb, recAssigneeCbs, [viewedRole]);
       recFrequencyInput.value = "daily";
       selectedDays.clear();
       selectedDays.add(1);
@@ -1205,21 +1305,26 @@
     document.getElementById("addBtn").addEventListener("click", async () => {
       const title = document.getElementById("titleInput").value.trim();
       const detail = document.getElementById("detailInput").value.trim();
-      const assignee = assigneeInput.value;
-      if (!title) return;
+      const assignees = getSelectedAssignees(assigneeCbs);
+      if (!title || !assignees.length) return;
 
-      await addDoc(tasksRef, {
-        title,
-        detail,
-        assignee,
-        createdBy: lockedRole,
-        status: "atandi",
-        createdAt: serverTimestamp(),
-        completedAt: null
-      });
+      await Promise.all(
+        assignees.map((assignee) =>
+          addDoc(tasksRef, {
+            title,
+            detail,
+            assignee,
+            createdBy: lockedRole,
+            status: "atandi",
+            createdAt: serverTimestamp(),
+            completedAt: null
+          })
+        )
+      );
 
       document.getElementById("titleInput").value = "";
       document.getElementById("detailInput").value = "";
+      setMultiAssignees(assigneeAllCb, assigneeCbs, [viewedRole]);
       switchTab("pending");
       switchPendingSubTab("waiting");
     });
@@ -1228,7 +1333,7 @@
       if (!isAdmin) return;
       const title = recTitleInput.value.trim();
       const detail = recDetailInput.value.trim();
-      const assignee = recAssigneeInput.value;
+      const assignees = getSelectedAssignees(recAssigneeCbs);
       const frequency = recFrequencyInput.value;
       const time = recTimeInput.value || "09:00";
       const endless = recEndlessInput.checked;
@@ -1236,13 +1341,12 @@
       const monthDay = Math.min(31, Math.max(1, Number(recMonthDayInput.value || 1)));
       const days = Array.from(selectedDays).map(Number);
 
-      if (!title) return;
+      if (!title || !assignees.length) return;
       if (!endless && !endDate) return;
 
-      const payload = {
+      const basePayload = {
         title,
         detail,
-        assignee,
         frequency,
         days,
         monthDay,
@@ -1252,14 +1356,36 @@
       };
 
       if (editingRecurringId) {
-        await updateDoc(doc(db, "tekrarlanan_gorevler", editingRecurringId), payload);
-      } else {
-        await addDoc(recurringRef, {
-          ...payload,
-          createdBy: lockedRole,
-          paused: false,
-          createdAt: serverTimestamp()
+        const [firstAssignee, ...extraAssignees] = assignees;
+        await updateDoc(doc(db, "tekrarlanan_gorevler", editingRecurringId), {
+          ...basePayload,
+          assignee: firstAssignee
         });
+        if (extraAssignees.length) {
+          await Promise.all(
+            extraAssignees.map((assignee) =>
+              addDoc(recurringRef, {
+                ...basePayload,
+                assignee,
+                createdBy: lockedRole,
+                paused: false,
+                createdAt: serverTimestamp()
+              })
+            )
+          );
+        }
+      } else {
+        await Promise.all(
+          assignees.map((assignee) =>
+            addDoc(recurringRef, {
+              ...basePayload,
+              assignee,
+              createdBy: lockedRole,
+              paused: false,
+              createdAt: serverTimestamp()
+            })
+          )
+        );
       }
 
       resetRecurringForm();
@@ -1282,7 +1408,6 @@
       const nowMinutes = now.getHours() * 60 + now.getMinutes();
       const ruleMinutes = hh * 60 + mm;
 
-      // Sadece planlanan saat geldiyse veya geçtiyse (aynı gün içinde)
       if (nowMinutes < ruleMinutes) return false;
 
       if (rule.frequency === "daily") return true;
@@ -1311,7 +1436,6 @@
           const repeatKey = `${rule.id}_${todayKey}`;
           if (existingKeys.has(repeatKey)) continue;
 
-          // Kural bugün oluşturulduysa ve oluşturulduğu saat seçilen saatten SONRA ise hemen tetikleme
           const ruleCreated = toDateSafe(rule.createdAt);
           if (ruleCreated && formatDateKey(ruleCreated) === todayKey) {
             const [hh, mm] = rule.time.split(":").map(Number);
@@ -1450,15 +1574,17 @@
     }
 
     function renderPendingTasks(tasks) {
-      const waitingByRole = tasks.filter(
-        (t) => t.createdBy === viewedRole && t.status !== "tamamlandi"
+      const isCompletedTab = currentPendingSubTab === "completed";
+      const assignedByRole = tasks.filter((t) => t.createdBy === viewedRole);
+      const summarySource = assignedByRole.filter((t) =>
+        isCompletedTab ? t.status === "tamamlandi" : t.status !== "tamamlandi"
       );
 
-      if (!waitingByRole.length) {
-        pendingSummary.innerHTML = `<span class="summary-chip">Beklenen görev yok</span>`;
+      if (!summarySource.length) {
+        pendingSummary.innerHTML = `<span class="summary-chip">${isCompletedTab ? "Tamamlanan görev yok" : "Beklenen görev yok"}</span>`;
       } else {
         const counts = {};
-        waitingByRole.forEach((t) => {
+        summarySource.forEach((t) => {
           const key = t.assignee || "gokhan";
           counts[key] = (counts[key] || 0) + 1;
         });
@@ -1470,24 +1596,19 @@
             return `<span class="summary-chip">${name}: ${count}</span>`;
           });
 
-        chips.unshift(`<span class="summary-chip total">Toplam: ${waitingByRole.length}</span>`);
+        chips.unshift(`<span class="summary-chip total">Toplam: ${summarySource.length}</span>`);
         pendingSummary.innerHTML = chips.join("");
       }
 
-      const assignedByRole = tasks.filter((t) => t.createdBy === viewedRole);
-      const filteredTasks = assignedByRole.filter((t) =>
-        currentPendingSubTab === "completed" ? t.status === "tamamlandi" : t.status !== "tamamlandi"
-      );
-
-      if (!filteredTasks.length) {
-        const emptyText = currentPendingSubTab === "completed"
+      if (!summarySource.length) {
+        const emptyText = isCompletedTab
           ? "Beklenen tamamlanmış görev bulunmuyor."
           : "Beklenen görev bulunmuyor.";
         pendingList.innerHTML = `<div class="card empty-state">${emptyText}</div>`;
         return;
       }
 
-      pendingList.innerHTML = filteredTasks.map((t) => buildTaskCard(t, false, true)).join("");
+      pendingList.innerHTML = summarySource.map((t) => buildTaskCard(t, false, !isCompletedTab)).join("");
     }
 
     function describeFrequency(r) {
@@ -1657,7 +1778,11 @@
 
       recTitleInput.value = rule.title || "";
       recDetailInput.value = rule.detail || "";
-      recAssigneeInput.value = validRoles.includes(rule.assignee) ? rule.assignee : "gokhan";
+      setMultiAssignees(
+        recAssigneeAllCb,
+        recAssigneeCbs,
+        [validRoles.includes(rule.assignee) ? rule.assignee : "gokhan"]
+      );
       recFrequencyInput.value = rule.frequency || "daily";
 
       selectedDays.clear();
