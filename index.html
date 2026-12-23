@@ -686,7 +686,7 @@
     </div>
 
     <section id="assignView" class="hidden">
-      <div class="sub-tabs hidden" id="assignSubTabs" role="tablist">
+      <div class="sub-tabs" id="assignSubTabs" role="tablist">
         <button type="button" class="sub-tab-btn active" id="assignSubOneTime" data-assign-sub="oneTime">Görev atama</button>
         <button type="button" class="sub-tab-btn" id="assignSubRecurring" data-assign-sub="recurring">Tekrarlanan görev atama</button>
       </div>
@@ -944,13 +944,12 @@
         activeUserBadge.classList.add("hidden");
         viewRoleSelect.classList.remove("hidden");
         viewRoleSelect.value = viewedRole;
-        assignSubTabs.classList.remove("hidden");
       } else {
         activeUserBadge.classList.remove("hidden");
         activeUserBadge.textContent = `Görünüm: ${roleLabels[lockedRole]}`;
         viewRoleSelect.classList.add("hidden");
-        assignSubTabs.classList.add("hidden");
       }
+      assignSubTabs.classList.remove("hidden");
       setMultiAssignees(assigneeAllCb, assigneeCbs, [viewedRole]);
       if (!editingRecurringId) {
         setMultiAssignees(recAssigneeAllCb, recAssigneeCbs, [viewedRole]);
@@ -1052,7 +1051,7 @@
     let currentPendingSubTab = "waiting";
 
     function switchAssignSubTab(subName) {
-      currentAssignSubTab = (subName === "recurring" && isAdmin) ? "recurring" : "oneTime";
+      currentAssignSubTab = subName === "recurring" ? "recurring" : "oneTime";
       const isRecurring = currentAssignSubTab === "recurring";
       oneTimeAssignPanel.classList.toggle("hidden", isRecurring);
       recurringAssignPanel.classList.toggle("hidden", !isRecurring);
@@ -1346,7 +1345,6 @@
     });
 
     addRecBtn.addEventListener("click", async () => {
-      if (!isAdmin) return;
       const title = recTitleInput.value.trim();
       const detail = recDetailInput.value.trim();
       const assignees = getSelectedAssignees(recAssigneeCbs);
@@ -1639,10 +1637,6 @@
     }
 
     function renderRecurringTasks(rules) {
-      if (!isAdmin) {
-        recurringList.innerHTML = "";
-        return;
-      }
       if (!rules.length) {
         recurringList.innerHTML = `<div class="card empty-state">Kayıtlı tekrarlanan görev bulunmuyor.</div>`;
         return;
@@ -1651,6 +1645,7 @@
       recurringList.innerHTML = rules.map((r) => {
         const paused = Boolean(r.paused);
         const assigneeText = roleLabels[r.assignee] || r.assignee || "-";
+        const creatorText = roleLabels[r.createdBy] || r.createdBy || "-";
         const endText = r.endless ? "Süresiz" : `Bitiş: ${r.endDate || "-"}`;
 
         return `
@@ -1662,7 +1657,7 @@
             <div class="field-row"><span class="field-label">Görev başlığı:</span> <strong>${escapeHtml(r.title || "-")}</strong></div>
             <div class="field-row"><span class="field-label">Görev açıklama:</span> ${escapeHtml(r.detail || "-")}</div>
             <div class="field-row"><span class="field-label">Sorumlu:</span> ${escapeHtml(assigneeText)}</div>
-            <div class="meta">${escapeHtml(endText)}</div>
+            <div class="meta">Oluşturan: ${escapeHtml(creatorText)} • ${escapeHtml(endText)}</div>
             <div class="actions">
               <button type="button" class="edit" onclick="editRecurring('${r.id}')">Düzenle</button>
               <button type="button" class="pause" onclick="toggleRecurring('${r.id}', ${paused})">${paused ? "Devam Et" : "Duraklat"}</button>
@@ -1809,7 +1804,6 @@
     };
 
     window.editRecurring = (id) => {
-      if (!isAdmin) return;
       const rule = latestRecurring.find((item) => item.id === id);
       if (!rule) return;
 
@@ -1842,12 +1836,10 @@
     };
 
     window.toggleRecurring = async (id, currentPaused) => {
-      if (!isAdmin) return;
       await updateDoc(doc(db, "tekrarlanan_gorevler", id), { paused: !currentPaused });
     };
 
     window.deleteRecurring = async (id) => {
-      if (!isAdmin) return;
       if (editingRecurringId === id) {
         resetRecurringForm();
       }
