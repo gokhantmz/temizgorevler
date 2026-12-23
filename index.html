@@ -673,6 +673,48 @@
       font-weight: 700;
     }
 
+    /* Görevler ve tamamlanan işler için RIVER benzeri liste görünümü */
+    .task-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .task-list-table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .task-list-table th,
+    .task-list-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+      vertical-align: middle;
+    }
+    .task-list-table th {
+      background: #f3f4f6;
+      color: #4b5563;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .task-list-table tbody tr:last-child td { border-bottom: 0; }
+    .task-list-table tbody tr:hover { background: #f9fafb; }
+    .task-list-table .task-name { font-weight: 700; color: #111827; }
+    .task-list-table .task-detail { color: var(--muted); font-size: 12px; margin-top: 4px; max-width: 360px; white-space: normal; }
+    .task-list-table .task-actions { display: flex; align-items: center; gap: 6px; min-width: 150px; }
+    .task-list-table .task-actions button { width: auto; margin: 0; padding: 7px 10px; font-size: 12px; white-space: nowrap; }
+    .task-list-table .task-chat-cell { padding-top: 0; background: #fcfcfd; }
+    .task-list-table .task-chat-cell .chat-box { margin: 0; }
+    .task-status { display: inline-block; padding: 4px 8px; border-radius: 999px; background: #e5e7eb; color: #374151; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .task-status.done { background: #dcfce7; color: #166534; }
+    @media (max-width: 700px) {
+      .task-list-table { min-width: 700px; }
+    }
+
     .rank-badge {
       display: inline-block;
       min-width: 24px;
@@ -1280,8 +1322,8 @@
           <span id="arrowTasks">▾</span>
         </button>
         <div class="folder-items" id="folderTasks">
-          <button type="button" class="side-btn" id="navOneTimeBtn">Görev Atama</button>
-          <button type="button" class="side-btn" id="navRecurringBtn">Tekrarlanan Görev Atama</button>
+          <button type="button" class="side-btn" id="navOneTimeBtn">Görev Atama Süreci</button>
+          <button type="button" class="side-btn" id="navRecurringBtn">Tekrarlanan Görev Atama Süreci</button>
         </div>
       </div>
 
@@ -1291,6 +1333,7 @@
           <span id="arrowReports">▾</span>
         </button>
         <div class="folder-items" id="folderReports">
+          <button type="button" class="side-btn" id="navCompletedTasksBtn">Tamamladığım Görevler</button>
           <button type="button" class="side-btn" id="navScoreReportBtn">Puanlama Raporu</button>
         </div>
       </div>
@@ -1348,10 +1391,6 @@
           </div>
 
           <div id="myTasksView">
-            <div class="sub-tabs" role="tablist">
-              <button type="button" class="sub-tab-btn active" id="subTabActive" data-subtab="active">Yapılacak görevlerim</button>
-              <button type="button" class="sub-tab-btn" id="subTabCompleted" data-subtab="completed">Tamamladığım görevlerim</button>
-            </div>
             <div id="taskList"></div>
           </div>
 
@@ -1363,6 +1402,18 @@
             <div id="pendingSummary" class="summary-bar"></div>
             <div id="pendingList"></div>
           </div>
+        </section>
+
+        <!-- Raporlar / Tamamladığım Görevler ekranı -->
+        <section id="completedTasksView" class="hidden">
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <h3 class="section-title" style="margin:0;">Tamamladığım Görevler</h3>
+              <div class="meta" style="margin:4px 0 0;">Tamamladığınız görevlerin listesi.</div>
+            </div>
+            <button type="button" class="cancel-btn" style="width:auto;margin:0;padding:8px 14px;" id="backFromCompletedTasksBtn">Ana Sayfaya Dön</button>
+          </div>
+          <div id="completedTasksList"></div>
         </section>
 
         <!-- Raporlar / Puanlama Raporu ekranı -->
@@ -2205,6 +2256,7 @@
     });
 
     const navHomeBtn = document.getElementById("navHomeBtn");
+    const navCompletedTasksBtn = document.getElementById("navCompletedTasksBtn");
     const navScoreReportBtn = document.getElementById("navScoreReportBtn");
     const navOneTimeBtn = document.getElementById("navOneTimeBtn");
     const navRecurringBtn = document.getElementById("navRecurringBtn");
@@ -2214,6 +2266,7 @@
     const myTasksView = document.getElementById("myTasksView");
     const pendingView = document.getElementById("pendingView");
     const reportsView = document.getElementById("reportsView");
+    const completedTasksView = document.getElementById("completedTasksView");
     const assignView = document.getElementById("assignView");
     const assignHeaderText = document.getElementById("assignHeaderText");
     const oneTimeAssignPanel = document.getElementById("oneTimeAssignPanel");
@@ -2233,7 +2286,7 @@
     };
 
     function setActiveNavButton(btn) {
-      [navHomeBtn, navScoreReportBtn, navOneTimeBtn, navRecurringBtn].forEach((b) => b.classList.remove("active"));
+      [navHomeBtn, navCompletedTasksBtn, navScoreReportBtn, navOneTimeBtn, navRecurringBtn].forEach((b) => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
     }
 
@@ -2255,6 +2308,7 @@
     function showHomeView(defaultSubTab = "myTasks") {
       homeView.classList.remove("hidden");
       reportsView.classList.add("hidden");
+      completedTasksView.classList.add("hidden");
       assignView.classList.add("hidden");
       setActiveNavButton(navHomeBtn);
       showHomeTab(defaultSubTab);
@@ -2263,6 +2317,7 @@
 
     function showReportsView() {
       homeView.classList.add("hidden");
+      completedTasksView.classList.add("hidden");
       reportsView.classList.remove("hidden");
       assignView.classList.add("hidden");
       setActiveNavButton(navScoreReportBtn);
@@ -2270,14 +2325,25 @@
       if (window.innerWidth < 901) toggleSidebar(false);
     }
 
+    function showCompletedTasksView() {
+      homeView.classList.add("hidden");
+      reportsView.classList.add("hidden");
+      completedTasksView.classList.remove("hidden");
+      assignView.classList.add("hidden");
+      setActiveNavButton(navCompletedTasksBtn);
+      renderCompletedTasks(latestTasks);
+      if (window.innerWidth < 901) toggleSidebar(false);
+    }
+
     function showAssignMode(mode) {
       const isRec = mode === "recurring";
       homeView.classList.add("hidden");
       reportsView.classList.add("hidden");
+      completedTasksView.classList.add("hidden");
       assignView.classList.remove("hidden");
       oneTimeAssignPanel.classList.toggle("hidden", isRec);
       recurringAssignPanel.classList.toggle("hidden", !isRec);
-      assignHeaderText.textContent = isRec ? "Tekrarlanan Görev Atama" : "Görev Atama";
+      assignHeaderText.textContent = isRec ? "Tekrarlanan Görev Atama Süreci" : "Görev Atama Süreci";
       setActiveNavButton(isRec ? navRecurringBtn : navOneTimeBtn);
       if (isRec) {
         renderRecurringTasks(latestRecurring);
@@ -2286,11 +2352,13 @@
     }
 
     navHomeBtn.addEventListener("click", () => showHomeView("myTasks"));
+    navCompletedTasksBtn.addEventListener("click", showCompletedTasksView);
     navScoreReportBtn.addEventListener("click", showReportsView);
     navOneTimeBtn.addEventListener("click", () => showAssignMode("oneTime"));
     navRecurringBtn.addEventListener("click", () => showAssignMode("recurring"));
     document.getElementById("backToHomeBtn").addEventListener("click", () => showHomeView("myTasks"));
     document.getElementById("backFromReportsBtn").addEventListener("click", () => showHomeView("myTasks"));
+    document.getElementById("backFromCompletedTasksBtn").addEventListener("click", () => showHomeView("myTasks"));
 
     const reportMeta = document.getElementById("reportMeta");
     const reportTableBody = document.getElementById("reportTableBody");
@@ -2575,21 +2643,9 @@
       }
     }
 
-    const subTabActive = document.getElementById("subTabActive");
-    const subTabCompleted = document.getElementById("subTabCompleted");
-    let currentSubTab = "active";
-
     const pendingSubWaiting = document.getElementById("pendingSubWaiting");
     const pendingSubCompleted = document.getElementById("pendingSubCompleted");
     let currentPendingSubTab = "waiting";
-
-    function switchSubTab(subTabName) {
-      currentSubTab = subTabName;
-      const isActive = subTabName === "active";
-      subTabActive.classList.toggle("active", isActive);
-      subTabCompleted.classList.toggle("active", !isActive);
-      renderMyTasks(latestTasks);
-    }
 
     function switchPendingSubTab(subTabName) {
       currentPendingSubTab = subTabName;
@@ -2600,8 +2656,6 @@
       renderPendingTasks(latestTasks);
     }
 
-    subTabActive.addEventListener("click", () => switchSubTab("active"));
-    subTabCompleted.addEventListener("click", () => switchSubTab("completed"));
     pendingSubWaiting.addEventListener("click", () => switchPendingSubTab("waiting"));
     pendingSubCompleted.addEventListener("click", () => switchPendingSubTab("completed"));
 
@@ -2678,6 +2732,7 @@
     syncRecurringForm();
 
     const taskList = document.getElementById("taskList");
+    const completedTasksList = document.getElementById("completedTasksList");
     const pendingList = document.getElementById("pendingList");
     const pendingSummary = document.getElementById("pendingSummary");
     const recurringList = document.getElementById("recurringList");
@@ -3001,6 +3056,7 @@
       runRecurringCheck(latestRecurring, latestTasks);
       renderMyTasks(latestTasks);
       renderPendingTasks(latestTasks);
+      renderCompletedTasks(latestTasks);
       renderReports(latestTasks);
     }, 60000);
 
@@ -3047,21 +3103,76 @@
       `;
     }
 
-    function renderMyTasks(tasks) {
-      const myTasks = tasks.filter((t) => t.assignee === viewedRole);
-      const filteredTasks = myTasks.filter((t) =>
-        currentSubTab === "completed" ? t.status === "tamamlandi" : t.status !== "tamamlandi"
-      );
-
-      if (!filteredTasks.length) {
-        const emptyText = currentSubTab === "completed"
-          ? "Tamamladığınız görev bulunmuyor."
-          : "Yapılacak görev bulunmuyor.";
-        taskList.innerHTML = `<div class="card empty-state">${emptyText}</div>`;
-        return;
+    function buildTaskListTable(tasks, mode) {
+      if (!tasks.length) {
+        const emptyMessages = {
+          mine: "Yapılacak göreviniz bulunmuyor.",
+          pending: "Beklediğiniz görev bulunmuyor.",
+          completed: "Tamamladığınız görev bulunmuyor."
+        };
+        return `<div class="card empty-state">${emptyMessages[mode] || "Görev bulunmuyor."}</div>`;
       }
 
-      taskList.innerHTML = filteredTasks.map((t) => buildTaskCard(t, true)).join("");
+      const rows = tasks.map((t) => {
+        const isDone = t.status === "tamamlandi";
+        const assigneeText = escapeHtml(getRoleLabel(t.assignee));
+        const creatorText = escapeHtml(getRoleLabel(t.createdBy || "gokhan"));
+        const createdText = escapeHtml(formatDateTime(t.createdAt));
+        const statusText = isDone ? "Tamamlandı" : "Atandı";
+        const statusClass = isDone ? "done" : "";
+        const imageHtml = t.imageData
+          ? `<img src="${t.imageData}" class="task-img-thumb" alt="Görev görseli" onclick="openImageLightbox(this.src)" />`
+          : "";
+
+        const actions = [];
+        if (mode === "mine" && !isDone) {
+          actions.push(`<button type="button" class="done" onclick="completeTask('${t.id}')">Tamamla</button>`);
+        }
+        if (mode === "pending" && !isDone && t.createdBy === lockedRole) {
+          actions.push(`<button type="button" class="edit" onclick="openEditTask('${t.id}')">Düzenle</button>`);
+        }
+        const actionHtml = actions.length ? actions.join("") : "";
+
+        return `
+          <tr>
+            <td>
+              <div class="task-name">${escapeHtml(t.title || "-")}</div>
+              <div class="task-detail">${escapeHtml(t.detail || "-")}</div>
+              ${imageHtml}
+            </td>
+            <td>${assigneeText}</td>
+            <td>${creatorText}</td>
+            <td>${createdText}</td>
+            <td><span class="task-status ${statusClass}">${statusText}</span></td>
+            <td><div class="task-actions">${actionHtml}${buildTaskChatBlock(t)}</div></td>
+          </tr>`;
+      }).join("");
+
+      return `
+        <div class="task-table-wrap">
+          <table class="task-list-table">
+            <thead><tr>
+              <th>Görev</th><th>Sorumlu</th><th>Gönderen</th><th>Atama Tarihi</th><th>Durum</th><th>Eylemler</th>
+            </tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+    }
+
+    function renderMyTasks(tasks) {
+      const myTasks = tasks.filter((t) => t.assignee === viewedRole && t.status !== "tamamlandi");
+      taskList.innerHTML = buildTaskListTable(myTasks, "mine");
+    }
+
+    function renderCompletedTasks(tasks) {
+      const completed = tasks
+        .filter((t) => t.assignee === viewedRole && t.status === "tamamlandi")
+        .sort((a, b) => {
+          const da = toDateSafe(a.completedAt);
+          const db = toDateSafe(b.completedAt);
+          return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
+        });
+      completedTasksList.innerHTML = buildTaskListTable(completed, "completed");
     }
 
     function renderPendingTasks(tasks) {
@@ -3074,10 +3185,7 @@
       if (!summarySource.length) {
         selectedPendingAssignee = "all";
         pendingSummary.innerHTML = `<button type="button" class="summary-chip active">${isCompletedTab ? "Tamamlanan görev yok" : "Beklenen görev yok"}</button>`;
-        const emptyText = isCompletedTab
-          ? "Beklenen tamamlanmış görev bulunmuyor."
-          : "Beklenen görev bulunmuyor.";
-        pendingList.innerHTML = `<div class="card empty-state">${emptyText}</div>`;
+        pendingList.innerHTML = `<div class="card empty-state">${isCompletedTab ? "Beklediğiniz tamamlanmış görev bulunmuyor." : "Beklediğiniz görev bulunmuyor."}</div>`;
         return;
       }
 
@@ -3100,21 +3208,14 @@
         });
 
       const totalActive = selectedPendingAssignee === "all";
-      chips.unshift(
-        `<button type="button" class="summary-chip total ${totalActive ? "active" : ""}" onclick="selectPendingAssignee('all')">Toplam: ${summarySource.length}</button>`
-      );
+      chips.unshift(`<button type="button" class="summary-chip total ${totalActive ? "active" : ""}" onclick="selectPendingAssignee('all')">Toplam: ${summarySource.length}</button>`);
       pendingSummary.innerHTML = chips.join("");
 
       const filteredTasks = selectedPendingAssignee === "all"
         ? summarySource
         : summarySource.filter((t) => (t.assignee || "gokhan") === selectedPendingAssignee);
 
-      if (!filteredTasks.length) {
-        pendingList.innerHTML = `<div class="card empty-state">Bu kişiye ait görev bulunmuyor.</div>`;
-        return;
-      }
-
-      pendingList.innerHTML = filteredTasks.map((t) => buildTaskCard(t, false, !isCompletedTab)).join("");
+      pendingList.innerHTML = buildTaskListTable(filteredTasks, "pending");
     }
 
     window.selectPendingAssignee = (assigneeKey) => {
@@ -3172,6 +3273,7 @@
     function renderAll(tasks, rules) {
       renderMyTasks(tasks);
       renderPendingTasks(tasks);
+      renderCompletedTasks(tasks);
       renderRecurringTasks(rules);
       renderReports(tasks);
     }
