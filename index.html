@@ -2389,20 +2389,45 @@
       };
       reportMeta.textContent = periodLabels[currentReportPeriod] || "";
 
+      // Her kullanıcı için tamamlanan görev sayısını tutarız.
+      // 1 tamamlanan görev = 1 puan.
       const scores = {};
-      validRoles.forEach((r) => { scores[r] = 0; });
+      validRoles.forEach((role) => {
+        scores[role] = 0;
+      });
 
-      tasks.forEach((t) => {
-        if (t.status !== "tamamlandi") return;
-        const assignee = t.assignee;
-        const creator = t.createdBy;
+      // Aynı görev kaydı herhangi bir nedenle listeye birden fazla kez gelirse
+      // aynı görev ikinci kez puanlanmasın.
+      const countedTaskIds = new Set();
+
+      tasks.forEach((task) => {
+        const status = String(task.status || "").trim().toLocaleLowerCase("tr-TR");
+        if (status !== "tamamlandi") return;
+
+        const assignee = String(task.assignee || "").trim().toLocaleLowerCase("tr-TR");
+        const creator = String(task.createdBy || "").trim().toLocaleLowerCase("tr-TR");
+
+        // Sorumlusu tanımlı olmayan veya uygulamadaki kullanıcılar arasında
+        // bulunmayan görevler hiçbir kullanıcının puanına eklenmez.
         if (!validRoles.includes(assignee)) return;
+
+        // Kullanıcının kendisine atadığı ve tamamladığı görev puanlanmaz.
         if (creator && creator === assignee) return;
 
-        const completedDate = toDateSafe(t.completedAt) || toDateSafe(t.createdAt);
+        // Rapor dönemi, görevin tamamlandığı tarihe göre belirlenir.
+        // completedAt yoksa createdAt kullanmayız; çünkü atanma tarihi,
+        // tamamlanma tarihini temsil etmez ve raporu yanlış döneme taşıyabilir.
+        const completedDate = toDateSafe(task.completedAt);
+        if (!completedDate) return;
         if (!isInPeriod(completedDate, currentReportPeriod, now)) return;
 
-        scores[assignee] = (scores[assignee] || 0) + 1;
+        // Firestore belge kimliği üzerinden aynı görevi yalnızca bir kez say.
+        if (task.id) {
+          if (countedTaskIds.has(task.id)) return;
+          countedTaskIds.add(task.id);
+        }
+
+        scores[assignee] += 1;
       });
 
       const rows = Object.entries(scores)
