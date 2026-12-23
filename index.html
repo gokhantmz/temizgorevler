@@ -22,18 +22,115 @@
       --warn: #d97706;
       --danger: #dc2626;
       --badge-bg: #e5e7eb;
+      --sidebar-bg: #1f2937;
+      --sidebar-text: #e5e7eb;
     }
 
     body {
       font-family: system-ui, -apple-system, sans-serif;
       margin: 0;
-      padding: 16px;
       background: var(--bg);
       color: var(--text);
     }
 
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sol Menü (River tarzı çekmece) */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 260px;
+      height: 100vh;
+      background: var(--sidebar-bg);
+      color: var(--sidebar-text);
+      padding: 16px 14px;
+      box-sizing: border-box;
+      z-index: 9000;
+      transform: translateX(-100%);
+      transition: transform 0.2s ease;
+      overflow-y: auto;
+    }
+
+    .sidebar.open {
+      transform: translateX(0);
+    }
+
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.55);
+      z-index: 8999;
+    }
+
+    .sidebar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .sidebar-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .sidebar-close {
+      width: auto;
+      margin: 0;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: transparent;
+      color: #ffffff;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .sidebar-section {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #9ca3af;
+      margin: 14px 4px 6px;
+      font-weight: 700;
+    }
+
+    .side-btn {
+      width: 100%;
+      margin: 4px 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.06);
+      color: #f3f4f6;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      box-sizing: border-box;
+    }
+
+    .side-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .main-area {
+      flex: 1;
+      width: 100%;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+
     .container {
-      max-width: 720px;
+      max-width: 1240px;
       margin: 0 auto;
     }
 
@@ -42,8 +139,27 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .menu-btn {
+      width: auto;
+      margin: 0;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .topbar-right {
@@ -102,28 +218,37 @@
       color: #991b1b;
     }
 
-    .nav-tabs {
+    /* 2 ayrı ekran: Görevlerim + Beklediğim Görevler */
+    .split-screens {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
     }
 
-    .tab-btn {
-      padding: 11px 8px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
+    @media (max-width: 900px) {
+      .split-screens {
+        grid-template-columns: 1fr;
+      }
     }
 
-    .tab-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
+    .pane {
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .pane-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .pane-title {
+      margin: 0;
+      font-size: 18px;
     }
 
     .sub-tabs {
@@ -675,170 +800,197 @@
     </div>
   </div>
 
-  <div class="container">
-    <div class="topbar">
-      <h2 style="margin: 0;">Temiz Görevler</h2>
-      <div class="topbar-right">
-        <button type="button" class="notify-btn" id="notifyBtn">Bildirimler gelecek</button>
-        <div class="active-user" id="activeUserBadge">Görünüm: Gökhan Temiz</div>
-        <select class="view-select hidden" id="viewRoleSelect" aria-label="Görünüm seç">
-          <option value="gokhan">Görünüm: Gökhan Temiz</option>
-          <option value="gamze">Görünüm: Gamze Temiz</option>
-          <option value="toprak">Görünüm: Toprak Temiz</option>
-          <option value="tugra">Görünüm: Tuğra Temiz</option>
-        </select>
-        <button type="button" class="logout-btn" onclick="tgLogout()">Çıkış</button>
-      </div>
-    </div>
+  <div id="sidebarBackdrop" class="sidebar-backdrop hidden" onclick="toggleSidebar(false)"></div>
 
-    <div class="nav-tabs" role="tablist">
-      <button type="button" class="tab-btn" id="tabAssign" data-tab="assign">Görev Atama</button>
-      <button type="button" class="tab-btn active" id="tabMyTasks" data-tab="myTasks">Görevlerim</button>
-      <button type="button" class="tab-btn" id="tabPending" data-tab="pending">Beklediğim görevler</button>
-    </div>
-
-    <section id="assignView" class="hidden">
-      <div class="sub-tabs" id="assignSubTabs" role="tablist">
-        <button type="button" class="sub-tab-btn active" id="assignSubOneTime" data-assign-sub="oneTime">Görev atama</button>
-        <button type="button" class="sub-tab-btn" id="assignSubRecurring" data-assign-sub="recurring">Tekrarlanan görev atama</button>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="Sol menü">
+      <div class="sidebar-head">
+        <div class="sidebar-title">Menü</div>
+        <button type="button" class="sidebar-close" onclick="toggleSidebar(false)">✕</button>
       </div>
 
-      <div id="oneTimeAssignPanel">
-        <div class="card" id="createBox">
-          <h3 class="section-title">Yeni Görev Ata</h3>
-          <div class="sub-title">Görev bilgileri</div>
+      <div class="sidebar-section">Ekranlar</div>
+      <button type="button" class="side-btn active" id="navHomeBtn">Görevlerim &amp; Beklediğim</button>
 
-          <label for="titleInput">Görev başlığı</label>
-          <input id="titleInput" placeholder="Görev başlığı" />
+      <div class="sidebar-section">Görev Atama</div>
+      <button type="button" class="side-btn" id="navOneTimeBtn">Görev Atama</button>
+      <button type="button" class="side-btn" id="navRecurringBtn">Tekrarlanan Görev Atama</button>
+    </aside>
 
-          <label for="detailInput">Görev açıklama</label>
-          <textarea id="detailInput" placeholder="Görev açıklamasını detaylı olarak buraya yazabilirsin..."></textarea>
-
-          <label>Sorumlular (bir veya birden fazla seçebilirsin)</label>
-          <div class="assignee-grid" id="assigneeCheckboxGroup">
-            <label class="assignee-chip all-chip">
-              <input type="checkbox" id="assigneeAll" />
-              Tümü (Herkese aynı görevi ata)
-            </label>
-            <label class="assignee-chip">
-              <input type="checkbox" class="assignee-cb" value="gokhan" />
-              Gökhan Temiz
-            </label>
-            <label class="assignee-chip">
-              <input type="checkbox" class="assignee-cb" value="gamze" />
-              Gamze Temiz
-            </label>
-            <label class="assignee-chip">
-              <input type="checkbox" class="assignee-cb" value="toprak" />
-              Toprak Temiz
-            </label>
-            <label class="assignee-chip">
-              <input type="checkbox" class="assignee-cb" value="tugra" />
-              Tuğra Temiz
-            </label>
+    <div class="main-area">
+      <div class="container">
+        <div class="topbar">
+          <div class="topbar-left">
+            <button type="button" class="menu-btn" id="menuToggleBtn" onclick="toggleSidebar()">☰ Menü</button>
+            <h2 style="margin: 0;">Temiz Görevler</h2>
           </div>
-
-          <button type="button" class="submit-btn" id="addBtn">Gönder</button>
+          <div class="topbar-right">
+            <button type="button" class="notify-btn" id="notifyBtn">Bildirimler gelecek</button>
+            <div class="active-user" id="activeUserBadge">Görünüm: Gökhan Temiz</div>
+            <select class="view-select hidden" id="viewRoleSelect" aria-label="Görünüm seç">
+              <option value="gokhan">Görünüm: Gökhan Temiz</option>
+              <option value="gamze">Görünüm: Gamze Temiz</option>
+              <option value="toprak">Görünüm: Toprak Temiz</option>
+              <option value="tugra">Görünüm: Tuğra Temiz</option>
+            </select>
+            <button type="button" class="logout-btn" onclick="tgLogout()">Çıkış</button>
+          </div>
         </div>
-      </div>
 
-      <div id="recurringAssignPanel" class="hidden">
-        <div class="card" id="recFormCard">
-          <h3 class="section-title" id="recFormTitle">Tekrarlanan Görev Oluştur</h3>
-          <div class="sub-title">Kural ve hedef bilgiler</div>
-
-          <label for="recTitleInput">Görev başlığı</label>
-          <input id="recTitleInput" placeholder="Örn: Günlük kasa / kur kontrolü" />
-
-          <label for="recDetailInput">Görev açıklama</label>
-          <textarea id="recDetailInput" placeholder="Tekrarlanan görevin detayları..."></textarea>
-
-          <label>Sorumlular (bir veya birden fazla seçebilirsin)</label>
-          <div class="assignee-grid" id="recAssigneeCheckboxGroup">
-            <label class="assignee-chip all-chip">
-              <input type="checkbox" id="recAssigneeAll" />
-              Tümü (Herkese aynı tekrarlanan görevi ata)
-            </label>
-            <label class="assignee-chip">
-              <input type="checkbox" class="rec-assignee-cb" value="gokhan" />
-              Gökhan Temiz
-            </label>
-            <label class="assignee-chip">
-              <input type="checkbox" class="rec-assignee-cb" value="gamze" />
-              Gamze Temiz
-            </label>
-            <label class="assignee-chip">
-              <input type="checkbox" class="rec-assignee-cb" value="toprak" />
-              Toprak Temiz
-            </label>
-            <label class="assignee-chip">
-              <input type="checkbox" class="rec-assignee-cb" value="tugra" />
-              Tuğra Temiz
-            </label>
+        <!-- Varsayılan açılış: 2 ayrı ekran yan yana -->
+        <section id="homeSplitView" class="split-screens">
+          <div class="pane" id="myTasksView">
+            <div class="pane-header">
+              <h3 class="pane-title" id="myTasksTitle">Görevlerim</h3>
+            </div>
+            <div class="sub-tabs" role="tablist">
+              <button type="button" class="sub-tab-btn active" id="subTabActive" data-subtab="active">Yapılacak görevlerim</button>
+              <button type="button" class="sub-tab-btn" id="subTabCompleted" data-subtab="completed">Tamamladığım görevlerim</button>
+            </div>
+            <div id="taskList"></div>
           </div>
 
-          <label for="recFrequencyInput">Tekrar tipi</label>
-          <select id="recFrequencyInput">
-            <option value="daily">Her gün</option>
-            <option value="weekly">Haftanın günleri</option>
-            <option value="monthly">Ayın günü</option>
-          </select>
+          <div class="pane" id="pendingView">
+            <div class="pane-header">
+              <h3 class="pane-title">Beklediğim Görevler</h3>
+            </div>
+            <div class="sub-tabs" role="tablist">
+              <button type="button" class="sub-tab-btn active" id="pendingSubWaiting" data-pending="waiting">Beklenen</button>
+              <button type="button" class="sub-tab-btn" id="pendingSubCompleted" data-pending="completed">Tamamlanan</button>
+            </div>
+            <div id="pendingSummary" class="summary-bar"></div>
+            <div id="pendingList"></div>
+          </div>
+        </section>
 
-          <div id="weeklyDaysBox" class="hidden">
-            <label>Haftanın günleri</label>
-            <div class="days-grid" id="daysGrid">
-              <button type="button" class="day-chip" data-day="1">Pzt</button>
-              <button type="button" class="day-chip" data-day="2">Sal</button>
-              <button type="button" class="day-chip" data-day="3">Çar</button>
-              <button type="button" class="day-chip" data-day="4">Per</button>
-              <button type="button" class="day-chip" data-day="5">Cum</button>
-              <button type="button" class="day-chip" data-day="6">Cmt</button>
-              <button type="button" class="day-chip" data-day="0">Paz</button>
+        <!-- Sol menüden açılan Görev Atama ekranları -->
+        <section id="assignView" class="hidden">
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <strong id="assignHeaderText">Görev Atama</strong>
+            <button type="button" class="cancel-btn" style="width:auto;margin:0;padding:8px 14px;" id="backToHomeBtn">2 Ekrana Dön</button>
+          </div>
+
+          <div id="oneTimeAssignPanel">
+            <div class="card" id="createBox">
+              <h3 class="section-title">Yeni Görev Ata</h3>
+              <div class="sub-title">Görev bilgileri</div>
+
+              <label for="titleInput">Görev başlığı</label>
+              <input id="titleInput" placeholder="Görev başlığı" />
+
+              <label for="detailInput">Görev açıklama</label>
+              <textarea id="detailInput" placeholder="Görev açıklamasını detaylı olarak buraya yazabilirsin..."></textarea>
+
+              <label>Sorumlular (bir veya birden fazla seçebilirsin)</label>
+              <div class="assignee-grid" id="assigneeCheckboxGroup">
+                <label class="assignee-chip all-chip">
+                  <input type="checkbox" id="assigneeAll" />
+                  Tümü (Herkese aynı görevi ata)
+                </label>
+                <label class="assignee-chip">
+                  <input type="checkbox" class="assignee-cb" value="gokhan" />
+                  Gökhan Temiz
+                </label>
+                <label class="assignee-chip">
+                  <input type="checkbox" class="assignee-cb" value="gamze" />
+                  Gamze Temiz
+                </label>
+                <label class="assignee-chip">
+                  <input type="checkbox" class="assignee-cb" value="toprak" />
+                  Toprak Temiz
+                </label>
+                <label class="assignee-chip">
+                  <input type="checkbox" class="assignee-cb" value="tugra" />
+                  Tuğra Temiz
+                </label>
+              </div>
+
+              <button type="button" class="submit-btn" id="addBtn">Gönder</button>
             </div>
           </div>
 
-          <div id="monthlyDayBox" class="hidden">
-            <label for="recMonthDayInput">Ayın günü (1–31)</label>
-            <input id="recMonthDayInput" type="number" min="1" max="31" value="1" />
+          <div id="recurringAssignPanel" class="hidden">
+            <div class="card" id="recFormCard">
+              <h3 class="section-title" id="recFormTitle">Tekrarlanan Görev Oluştur</h3>
+              <div class="sub-title">Kural ve hedef bilgiler</div>
+
+              <label for="recTitleInput">Görev başlığı</label>
+              <input id="recTitleInput" placeholder="Örn: Günlük kasa / kur kontrolü" />
+
+              <label for="recDetailInput">Görev açıklama</label>
+              <textarea id="recDetailInput" placeholder="Tekrarlanan görevin detayları..."></textarea>
+
+              <label>Sorumlular (bir veya birden fazla seçebilirsin)</label>
+              <div class="assignee-grid" id="recAssigneeCheckboxGroup">
+                <label class="assignee-chip all-chip">
+                  <input type="checkbox" id="recAssigneeAll" />
+                  Tümü (Herkese aynı tekrarlanan görevi ata)
+                </label>
+                <label class="assignee-chip">
+                  <input type="checkbox" class="rec-assignee-cb" value="gokhan" />
+                  Gökhan Temiz
+                </label>
+                <label class="assignee-chip">
+                  <input type="checkbox" class="rec-assignee-cb" value="gamze" />
+                  Gamze Temiz
+                </label>
+                <label class="assignee-chip">
+                  <input type="checkbox" class="rec-assignee-cb" value="toprak" />
+                  Toprak Temiz
+                </label>
+                <label class="assignee-chip">
+                  <input type="checkbox" class="rec-assignee-cb" value="tugra" />
+                  Tuğra Temiz
+                </label>
+              </div>
+
+              <label for="recFrequencyInput">Tekrar tipi</label>
+              <select id="recFrequencyInput">
+                <option value="daily">Her gün</option>
+                <option value="weekly">Haftanın günleri</option>
+                <option value="monthly">Ayın günü</option>
+              </select>
+
+              <div id="weeklyDaysBox" class="hidden">
+                <label>Haftanın günleri</label>
+                <div class="days-grid" id="daysGrid">
+                  <button type="button" class="day-chip" data-day="1">Pzt</button>
+                  <button type="button" class="day-chip" data-day="2">Sal</button>
+                  <button type="button" class="day-chip" data-day="3">Çar</button>
+                  <button type="button" class="day-chip" data-day="4">Per</button>
+                  <button type="button" class="day-chip" data-day="5">Cum</button>
+                  <button type="button" class="day-chip" data-day="6">Cmt</button>
+                  <button type="button" class="day-chip" data-day="0">Paz</button>
+                </div>
+              </div>
+
+              <div id="monthlyDayBox" class="hidden">
+                <label for="recMonthDayInput">Ayın günü (1–31)</label>
+                <input id="recMonthDayInput" type="number" min="1" max="31" value="1" />
+              </div>
+
+              <label for="recTimeInput">Saat</label>
+              <input id="recTimeInput" type="time" value="09:00" />
+
+              <label class="check-row" for="recEndlessInput">
+                <input id="recEndlessInput" type="checkbox" checked />
+                Süresiz tekrarlanacak
+              </label>
+
+              <div id="recEndDateBox" class="hidden">
+                <label for="recEndDateInput">Bitiş tarihi</label>
+                <input id="recEndDateInput" type="date" />
+              </div>
+
+              <button type="button" class="submit-btn" id="addRecBtn">Tekrarlanan Görev Kaydet</button>
+              <button type="button" class="cancel-btn hidden" id="cancelEditRecBtn">Düzenlemeden Vazgeç</button>
+            </div>
+
+            <div id="recurringList"></div>
           </div>
-
-          <label for="recTimeInput">Saat</label>
-          <input id="recTimeInput" type="time" value="09:00" />
-
-          <label class="check-row" for="recEndlessInput">
-            <input id="recEndlessInput" type="checkbox" checked />
-            Süresiz tekrarlanacak
-          </label>
-
-          <div id="recEndDateBox" class="hidden">
-            <label for="recEndDateInput">Bitiş tarihi</label>
-            <input id="recEndDateInput" type="date" />
-          </div>
-
-          <button type="button" class="submit-btn" id="addRecBtn">Tekrarlanan Görev Kaydet</button>
-          <button type="button" class="cancel-btn hidden" id="cancelEditRecBtn">Düzenlemeden Vazgeç</button>
-        </div>
-
-        <div id="recurringList"></div>
+        </section>
       </div>
-    </section>
-
-    <section id="myTasksView">
-      <div class="sub-tabs" role="tablist">
-        <button type="button" class="sub-tab-btn active" id="subTabActive" data-subtab="active">Yapılacak görevlerim</button>
-        <button type="button" class="sub-tab-btn" id="subTabCompleted" data-subtab="completed">Tamamladığım görevlerim</button>
-      </div>
-      <div id="taskList"></div>
-    </section>
-
-    <section id="pendingView" class="hidden">
-      <div class="sub-tabs" role="tablist">
-        <button type="button" class="sub-tab-btn active" id="pendingSubWaiting" data-pending="waiting">Beklenen</button>
-        <button type="button" class="sub-tab-btn" id="pendingSubCompleted" data-pending="completed">Tamamlanan</button>
-      </div>
-      <div id="pendingSummary" class="summary-bar"></div>
-      <div id="pendingList"></div>
-    </section>
+    </div>
   </div>
 
   <script type="module">
@@ -902,6 +1054,54 @@
     let editingRecurringId = null;
     let selectedPendingAssignee = "all";
 
+    const sidebar = document.getElementById("sidebar");
+    const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+    const navHomeBtn = document.getElementById("navHomeBtn");
+    const navOneTimeBtn = document.getElementById("navOneTimeBtn");
+    const navRecurringBtn = document.getElementById("navRecurringBtn");
+    const homeSplitView = document.getElementById("homeSplitView");
+    const assignView = document.getElementById("assignView");
+    const assignHeaderText = document.getElementById("assignHeaderText");
+    const oneTimeAssignPanel = document.getElementById("oneTimeAssignPanel");
+    const recurringAssignPanel = document.getElementById("recurringAssignPanel");
+    const myTasksTitle = document.getElementById("myTasksTitle");
+
+    window.toggleSidebar = (forceState) => {
+      const nextState = typeof forceState === "boolean" ? forceState : !sidebar.classList.contains("open");
+      sidebar.classList.toggle("open", nextState);
+      sidebarBackdrop.classList.toggle("hidden", !nextState);
+    };
+
+    function showHomeSplit() {
+      homeSplitView.classList.remove("hidden");
+      assignView.classList.add("hidden");
+      navHomeBtn.classList.add("active");
+      navOneTimeBtn.classList.remove("active");
+      navRecurringBtn.classList.remove("active");
+      toggleSidebar(false);
+    }
+
+    function showAssignMode(mode) {
+      const isRec = mode === "recurring";
+      homeSplitView.classList.add("hidden");
+      assignView.classList.remove("hidden");
+      oneTimeAssignPanel.classList.toggle("hidden", isRec);
+      recurringAssignPanel.classList.toggle("hidden", !isRec);
+      assignHeaderText.textContent = isRec ? "Tekrarlanan Görev Atama" : "Görev Atama";
+      navHomeBtn.classList.remove("active");
+      navOneTimeBtn.classList.toggle("active", !isRec);
+      navRecurringBtn.classList.toggle("active", isRec);
+      if (isRec) {
+        renderRecurringTasks(latestRecurring);
+      }
+      toggleSidebar(false);
+    }
+
+    navHomeBtn.addEventListener("click", showHomeSplit);
+    navOneTimeBtn.addEventListener("click", () => showAssignMode("oneTime"));
+    navRecurringBtn.addEventListener("click", () => showAssignMode("recurring"));
+    document.getElementById("backToHomeBtn").addEventListener("click", showHomeSplit);
+
     const activeUserBadge = document.getElementById("activeUserBadge");
     const viewRoleSelect = document.getElementById("viewRoleSelect");
     const assigneeAllCb = document.getElementById("assigneeAll");
@@ -911,7 +1111,6 @@
     const editAssigneeAllCb = document.getElementById("editAssigneeAll");
     const editAssigneeCbs = Array.from(document.querySelectorAll(".edit-assignee-cb"));
     const notifyBtn = document.getElementById("notifyBtn");
-    const assignSubTabs = document.getElementById("assignSubTabs");
 
     function escapeHtml(str) {
       return String(str || "")
@@ -962,7 +1161,6 @@
         activeUserBadge.textContent = `Görünüm: ${roleLabels[lockedRole]}`;
         viewRoleSelect.classList.add("hidden");
       }
-      assignSubTabs.classList.remove("hidden");
       setMultiAssignees(assigneeAllCb, assigneeCbs, [viewedRole]);
       if (!editingRecurringId) {
         setMultiAssignees(recAssigneeAllCb, recAssigneeCbs, [viewedRole]);
@@ -1042,20 +1240,6 @@
       }
     }
 
-    const tabMyTasks = document.getElementById("tabMyTasks");
-    const tabAssign = document.getElementById("tabAssign");
-    const tabPending = document.getElementById("tabPending");
-
-    const myTasksView = document.getElementById("myTasksView");
-    const assignView = document.getElementById("assignView");
-    const pendingView = document.getElementById("pendingView");
-
-    const assignSubOneTime = document.getElementById("assignSubOneTime");
-    const assignSubRecurring = document.getElementById("assignSubRecurring");
-    const oneTimeAssignPanel = document.getElementById("oneTimeAssignPanel");
-    const recurringAssignPanel = document.getElementById("recurringAssignPanel");
-    let currentAssignSubTab = "oneTime";
-
     const subTabActive = document.getElementById("subTabActive");
     const subTabCompleted = document.getElementById("subTabCompleted");
     let currentSubTab = "active";
@@ -1063,34 +1247,6 @@
     const pendingSubWaiting = document.getElementById("pendingSubWaiting");
     const pendingSubCompleted = document.getElementById("pendingSubCompleted");
     let currentPendingSubTab = "waiting";
-
-    function switchAssignSubTab(subName) {
-      currentAssignSubTab = subName === "recurring" ? "recurring" : "oneTime";
-      const isRecurring = currentAssignSubTab === "recurring";
-      oneTimeAssignPanel.classList.toggle("hidden", isRecurring);
-      recurringAssignPanel.classList.toggle("hidden", !isRecurring);
-      assignSubOneTime.classList.toggle("active", !isRecurring);
-      assignSubRecurring.classList.toggle("active", isRecurring);
-      if (isRecurring) {
-        renderRecurringTasks(latestRecurring);
-      }
-    }
-
-    function switchTab(tabName) {
-      myTasksView.classList.toggle("hidden", tabName !== "myTasks");
-      assignView.classList.toggle("hidden", tabName !== "assign");
-      pendingView.classList.toggle("hidden", tabName !== "pending");
-
-      tabMyTasks.classList.toggle("active", tabName === "myTasks");
-      tabAssign.classList.toggle("active", tabName === "assign");
-      tabPending.classList.toggle("active", tabName === "pending");
-
-      if (tabName === "assign") {
-        switchAssignSubTab("oneTime");
-      }
-
-      renderAll(latestTasks, latestRecurring);
-    }
 
     function switchSubTab(subTabName) {
       currentSubTab = subTabName;
@@ -1108,13 +1264,6 @@
       pendingSubCompleted.classList.toggle("active", !isWaiting);
       renderPendingTasks(latestTasks);
     }
-
-    tabMyTasks.addEventListener("click", () => switchTab("myTasks"));
-    tabAssign.addEventListener("click", () => switchTab("assign"));
-    tabPending.addEventListener("click", () => switchTab("pending"));
-
-    assignSubOneTime.addEventListener("click", () => switchAssignSubTab("oneTime"));
-    assignSubRecurring.addEventListener("click", () => switchAssignSubTab("recurring"));
 
     subTabActive.addEventListener("click", () => switchSubTab("active"));
     subTabCompleted.addEventListener("click", () => switchSubTab("completed"));
@@ -1355,8 +1504,8 @@
       document.getElementById("titleInput").value = "";
       document.getElementById("detailInput").value = "";
       setMultiAssignees(assigneeAllCb, assigneeCbs, [viewedRole]);
-      switchTab("pending");
       switchPendingSubTab("waiting");
+      showHomeSplit();
     });
 
     addRecBtn.addEventListener("click", async () => {
@@ -1497,7 +1646,7 @@
       const activeCount = tasks.filter(
         (t) => t.assignee === viewedRole && t.status !== "tamamlandi"
       ).length;
-      tabMyTasks.textContent = activeCount > 0 ? `Görevlerim (${activeCount})` : "Görevlerim";
+      myTasksTitle.textContent = activeCount > 0 ? `Görevlerim (${activeCount})` : "Görevlerim";
       document.title = activeCount > 0 ? `(${activeCount}) ${baseTitle}` : baseTitle;
     }
 
@@ -1785,8 +1934,9 @@
     });
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && editingTaskId) {
-        closeEditTaskModal();
+      if (e.key === "Escape") {
+        if (editingTaskId) closeEditTaskModal();
+        toggleSidebar(false);
       }
     });
 
@@ -1867,6 +2017,7 @@
       recEndDateInput.value = rule.endless ? "" : (rule.endDate || "");
       syncRecurringForm();
 
+      showAssignMode("recurring");
       recFormCard.scrollIntoView({ behavior: "smooth", block: "start" });
     };
 
