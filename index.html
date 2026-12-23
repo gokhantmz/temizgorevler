@@ -428,6 +428,23 @@
   </style>
 </head>
 <body>
+  <div id="pinOverlay" style="display:none;">
+  <div class="pin-card">
+    <h2>Temiz Görevler Giriş</h2>
+    <select id="pinUserSelect">
+      <option value="gokhan">Gökhan Temiz</option>
+      <option value="gamze">Gamze Temiz</option>
+      <option value="toprak">Toprak Temiz</option>
+      <option value="tugra">Tuğra Temiz</option>
+    </select>
+    <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="4 haneli PIN" />
+    <label style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;margin-top:4px;">
+      <input id="pinRemember" type="checkbox" style="width:auto;margin:0;" checked /> Beni hatırla
+    </label>
+    <button id="pinSubmitBtn" type="button">Giriş Yap</button>
+    <div id="pinError"></div>
+  </div>
+</div>
   <div class="container">
     <div class="topbar">
       <h2 style="margin: 0;">Temiz Görevler</h2>
@@ -1244,5 +1261,59 @@
       await deleteDoc(doc(db, "tekrarlanan_gorevler", id));
     };
   </script>
+  <script>
+  const USER_PINS = {
+    gokhan: "1234",
+    gamze: "2345",
+    toprak: "3456",
+    tugra: "4567"
+  };
+
+  function checkPinAuth() {
+    const savedUser = localStorage.getItem("tg_auth_user");
+    const overlay = document.getElementById("pinOverlay");
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlRol = urlParams.get("rol");
+
+    if (urlRol && USER_PINS[urlRol]) {
+      document.getElementById("pinUserSelect").value = urlRol;
+    }
+
+    if (savedUser && (!urlRol || savedUser === urlRol)) {
+      overlay.style.display = "none";
+      return;
+    }
+
+    overlay.style.display = "flex";
+  }
+
+  document.getElementById("pinSubmitBtn").addEventListener("click", () => {
+    const user = document.getElementById("pinUserSelect").value;
+    const pin = document.getElementById("pinInput").value.trim();
+    const remember = document.getElementById("pinRemember").checked;
+    const errorEl = document.getElementById("pinError");
+
+    if (USER_PINS[user] === pin) {
+      errorEl.textContent = "";
+      if (remember) localStorage.setItem("tg_auth_user", user);
+      document.getElementById("pinOverlay").style.display = "none";
+      const targetUrl = new URL(window.location.href);
+      targetUrl.searchParams.set("rol", user);
+      if (window.location.href !== targetUrl.href) {
+        window.location.href = targetUrl.href;
+      }
+    } else {
+      errorEl.textContent = "Hatalı PIN kodu!";
+    }
+  });
+
+  window.tgLogout = function () {
+    localStorage.removeItem("tg_auth_user");
+    document.getElementById("pinInput").value = "";
+    document.getElementById("pinOverlay").style.display = "flex";
+  };
+
+  checkPinAuth();
+</script>
 </body>
 </html>
