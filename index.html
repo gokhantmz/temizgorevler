@@ -429,7 +429,6 @@
       margin-top: 12px;
     }
 
-    /* Görev bazlı özel sohbet */
     .chat-box {
       margin-top: 12px;
       padding-top: 10px;
@@ -872,6 +871,7 @@
 
     const isAdmin = lockedRole === "gokhan";
     let viewedRole = lockedRole;
+    let editingRecurringId = null;
 
     const activeUserBadge = document.getElementById("activeUserBadge");
     const viewRoleSelect = document.getElementById("viewRoleSelect");
@@ -1088,7 +1088,6 @@
     pendingSubWaiting.addEventListener("click", () => switchPendingSubTab("waiting"));
     pendingSubCompleted.addEventListener("click", () => switchPendingSubTab("completed"));
 
-    // Tekrarlanan form kontrolleri
     const recFormCard = document.getElementById("recFormCard");
     const recFormTitle = document.getElementById("recFormTitle");
     const recTitleInput = document.getElementById("recTitleInput");
@@ -1104,7 +1103,6 @@
     const addRecBtn = document.getElementById("addRecBtn");
     const cancelEditRecBtn = document.getElementById("cancelEditRecBtn");
 
-    let editingRecurringId = null;
     const selectedDays = new Set([1]);
 
     function syncDayChips() {
@@ -1169,7 +1167,6 @@
     let latestRecurring = [];
     let isSyncingRecurring = false;
 
-    // Görev bazlı sohbet durumu
     const openChatTaskIds = new Set();
     const chatDrafts = new Map();
     const chatMessagesByTask = new Map();
