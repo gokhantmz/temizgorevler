@@ -284,17 +284,6 @@
       background: #16a34a;
     }
 
-    .active-user {
-      font-size: 13px;
-      background: var(--primary-soft);
-      color: #1e40af;
-      border: 1px solid #93c5fd;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
     .view-select {
       width: auto;
       margin-top: 0;
@@ -308,7 +297,7 @@
       cursor: pointer;
     }
 
-    .notify-btn, .logout-btn {
+    .notify-btn {
       width: auto;
       margin-top: 0;
       padding: 6px 12px;
@@ -331,6 +320,137 @@
       background: #fee2e2;
       border-color: #fca5a5;
       color: #991b1b;
+    }
+
+    /* Sağ üst Profil dropdown */
+    .profile-menu-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .profile-trigger {
+      width: auto;
+      margin: 0;
+      padding: 4px 12px 4px 6px;
+      border-radius: 999px;
+      border: 1px solid #93c5fd;
+      background: var(--primary-soft);
+      color: #1e40af;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .profile-avatar-sm {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      object-fit: cover;
+      background: #2563eb;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      overflow: hidden;
+    }
+
+    .profile-dropdown {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: 240px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 12px 24px rgba(17, 24, 39, 0.14);
+      padding: 10px;
+      z-index: 9500;
+    }
+
+    .profile-dd-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 6px 10px;
+      border-bottom: 1px solid #e5e7eb;
+      margin-bottom: 8px;
+    }
+
+    .profile-avatar-md {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      object-fit: cover;
+      background: #2563eb;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .profile-dd-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .profile-dd-sub {
+      font-size: 12px;
+      color: var(--muted);
+      word-break: break-all;
+    }
+
+    .profile-dd-btn {
+      width: 100%;
+      margin: 4px 0 0;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .profile-dd-btn:hover {
+      background: #e5e7eb;
+    }
+
+    .profile-dd-btn.logout {
+      color: var(--danger);
+      background: #fef2f2;
+    }
+
+    .profile-dd-btn.logout:hover {
+      background: #fee2e2;
+    }
+
+    .profile-photo-preview {
+      width: 84px;
+      height: 84px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 2px solid #bfdbfe;
+      background: #2563eb;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 700;
+      overflow: hidden;
     }
 
     /* Ana Sayfa 2 Sekme */
@@ -952,6 +1072,7 @@
       font-size: 14px;
     }
 
+    /* Kullanıcı Giriş Paneli */
     #pinOverlay {
       position: fixed;
       inset: 0;
@@ -968,28 +1089,29 @@
       background: #ffffff;
       color: #111827;
       width: 100%;
-      max-width: 340px;
+      max-width: 360px;
       border-radius: 16px;
-      padding: 18px 20px;
+      padding: 20px 22px;
       margin: auto 0;
       text-align: center;
       box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
     }
-    .pin-card h2 { margin: 0 0 10px; font-size: 19px; }
-    .pin-card select, .pin-card input {
+    .pin-card h2 { margin: 0 0 6px; font-size: 20px; }
+    .pin-sub { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+    .pin-card input {
       width: 100%;
-      padding: 10px 12px;
+      padding: 11px 12px;
       margin: 6px 0;
       border: 1px solid #d1d5db;
       border-radius: 10px;
-      font-size: 16px;
+      font-size: 15px;
       box-sizing: border-box;
-      text-align: center;
+      text-align: left;
     }
     .pin-card button {
       width: 100%;
       padding: 11px;
-      margin-top: 8px;
+      margin-top: 10px;
       background: #2563eb;
       color: #fff;
       border: none;
@@ -1029,17 +1151,14 @@
   </style>
 </head>
 <body>
+  <!-- Giriş Ekranı: Kullanıcı Adı veya E-posta + Şifre -->
   <div id="pinOverlay" style="display:none;">
     <div class="pin-card">
-      <h2>Temiz Görevler Giriş</h2>
-      <select id="pinUserSelect">
-        <option value="gokhan">Gökhan Temiz</option>
-        <option value="gamze">Gamze Temiz</option>
-        <option value="toprak">Toprak Temiz</option>
-        <option value="tugra">Tuğra Temiz</option>
-      </select>
-      <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="4 haneli PIN" />
-      <label style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;margin-top:4px;">
+      <h2>Temiz Görevler</h2>
+      <p class="pin-sub">Kullanıcı adı veya e-posta adresinle giriş yap</p>
+      <input id="loginIdentifierInput" type="text" placeholder="Kullanıcı adı veya e-posta" autocomplete="username" />
+      <input id="pinInput" type="password" placeholder="Şifre" autocomplete="current-password" />
+      <label style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;margin-top:6px;">
         <input id="pinRemember" type="checkbox" style="width:auto;margin:0;" checked /> Beni hatırla
       </label>
       <button id="pinSubmitBtn" type="button">Giriş Yap</button>
@@ -1047,11 +1166,13 @@
     </div>
   </div>
 
+  <!-- Büyük görsel görüntüleyici -->
   <div id="imageLightbox" class="lightbox-backdrop hidden" onclick="closeImageLightbox()">
     <button type="button" class="lightbox-close" onclick="closeImageLightbox()">Kapat ✕</button>
     <img id="lightboxImg" src="" alt="Görev görseli" onclick="event.stopPropagation()" />
   </div>
 
+  <!-- Görev Düzenle Modalı -->
   <div id="editTaskModal" class="modal-backdrop hidden" style="display:none;">
     <div class="modal-card">
       <h3 class="section-title">Görevi Düzenle</h3>
@@ -1087,6 +1208,39 @@
       <div class="actions">
         <button type="button" class="edit" id="saveEditTaskBtn">Kaydet</button>
         <button type="button" class="cancel-btn" style="margin-top:0;" id="cancelEditTaskBtn">İptal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kullanıcı Bilgilerini Düzenle Modalı -->
+  <div id="profileModal" class="modal-backdrop hidden" style="display:none;">
+    <div class="modal-card">
+      <h3 class="section-title">Kullanıcı Bilgilerini Düzenle</h3>
+      <div style="text-align:center;margin:10px 0;">
+        <div id="profPhotoPreviewWrap" class="profile-photo-preview">G</div>
+        <div style="margin-top:8px;">
+          <input id="profPhotoInput" type="file" accept="image/*" style="font-size:13px;padding:6px;" />
+          <button type="button" class="img-remove-btn hidden" id="profPhotoRemoveBtn">Fotoğrafı Kaldır</button>
+        </div>
+      </div>
+
+      <label for="profFullNameInput">Adı Soyadı</label>
+      <input id="profFullNameInput" placeholder="Ad Soyad" />
+
+      <label for="profUsernameInput">Kullanıcı Adı</label>
+      <input id="profUsernameInput" placeholder="ornek_kullanici" />
+
+      <label for="profEmailInput">E-posta Adresi</label>
+      <input id="profEmailInput" type="email" placeholder="ornek@temizgorevler.com" />
+
+      <label for="profPasswordInput">Şifre</label>
+      <input id="profPasswordInput" type="password" placeholder="Yeni şifre (boş bırakırsan değişmez)" />
+
+      <div id="profileSaveMsg" class="meta" style="color:#166534;font-weight:600;"></div>
+
+      <div class="actions">
+        <button type="button" class="edit" id="saveProfileBtn">Kaydet</button>
+        <button type="button" class="cancel-btn" style="margin-top:0;" id="cancelProfileBtn">Kapat</button>
       </div>
     </div>
   </div>
@@ -1138,18 +1292,35 @@
           <div class="topbar-right">
             <div class="presence-bar" id="presenceBar" aria-label="Aile çevrim içi durumu"></div>
             <button type="button" class="notify-btn" id="notifyBtn">Bildirimler gelecek</button>
-            <div class="active-user" id="activeUserBadge">Görünüm: Gökhan Temiz</div>
             <select class="view-select hidden" id="viewRoleSelect" aria-label="Görünüm seç">
               <option value="gokhan">Görünüm: Gökhan Temiz</option>
               <option value="gamze">Görünüm: Gamze Temiz</option>
               <option value="toprak">Görünüm: Toprak Temiz</option>
               <option value="tugra">Görünüm: Tuğra Temiz</option>
             </select>
-            <button type="button" class="logout-btn" onclick="tgLogout()">Çıkış</button>
+
+            <!-- Sağ Üst Profil Açılır Menüsü -->
+            <div class="profile-menu-wrap" id="profileMenuWrap">
+              <button type="button" class="profile-trigger" id="profileTriggerBtn">
+                <span class="profile-avatar-sm" id="topProfileAvatar">G</span>
+                <span>Profil ▾</span>
+              </button>
+              <div class="profile-dropdown hidden" id="profileDropdown">
+                <div class="profile-dd-head">
+                  <div class="profile-avatar-md" id="ddProfileAvatar">G</div>
+                  <div>
+                    <div class="profile-dd-name" id="ddProfileName">Gökhan Temiz</div>
+                    <div class="profile-dd-sub" id="ddProfileEmail">@gokhan</div>
+                  </div>
+                </div>
+                <button type="button" class="profile-dd-btn" id="openProfileEditBtn">Kullanıcı Bilgilerini Düzenle</button>
+                <button type="button" class="profile-dd-btn logout" onclick="tgLogout()">Çıkış</button>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- Ana Sayfa: 2 sekme (Görevlerim sabit ilk ekran, Beklediğim Görevler tıklanınca) -->
+        <!-- Ana Sayfa: 2 sekme -->
         <section id="homeView">
           <div class="home-tabs" role="tablist">
             <button type="button" class="home-tab-btn active" id="homeTabMyTasks">
@@ -1376,13 +1547,16 @@
     const tasksRef = collection(db, "gorevler");
     const recurringRef = collection(db, "tekrarlanan_gorevler");
     const presenceRef = collection(db, "kullanici_durumlari");
+    const profilesRef = collection(db, "kullanici_profilleri");
 
-    const roleLabels = {
-      gokhan: "Gökhan Temiz",
-      gamze: "Gamze Temiz",
-      toprak: "Toprak Temiz",
-      tugra: "Tuğra Temiz"
+    const defaultProfiles = {
+      gokhan: { role: "gokhan", username: "gokhan", fullName: "Gökhan Temiz", email: "gokhan@temizgorevler.com", password: "1234", photo: "" },
+      gamze:  { role: "gamze",  username: "gamze",  fullName: "Gamze Temiz",  email: "gamze@temizgorevler.com",  password: "2345", photo: "" },
+      toprak: { role: "toprak", username: "toprak", fullName: "Toprak Temiz", email: "toprak@temizgorevler.com", password: "3456", photo: "" },
+      tugra:  { role: "tugra",  username: "tugra",  fullName: "Tuğra Temiz",  email: "tugra@temizgorevler.com",  password: "4567", photo: "" }
     };
+
+    let userProfiles = JSON.parse(JSON.stringify(defaultProfiles));
 
     const roleColors = {
       gokhan: "#2563eb",
@@ -1401,7 +1575,18 @@
       0: "Paz"
     };
 
-    const validRoles = Object.keys(roleLabels);
+    const validRoles = Object.keys(defaultProfiles);
+
+    function getRoleLabel(role) {
+      return (userProfiles[role] && userProfiles[role].fullName) || (defaultProfiles[role] && defaultProfiles[role].fullName) || role;
+    }
+
+    function getInitials(name) {
+      const clean = String(name || "").trim();
+      if (!clean) return "?";
+      return clean.split(/\s+/).slice(0, 2).map((p) => p[0].toUpperCase()).join("");
+    }
+
     const params = new URLSearchParams(location.search);
     const storageKey = "temizgorevler_kilitli_rol";
 
@@ -1424,6 +1609,252 @@
     let selectedPendingAssignee = "all";
     let currentReportPeriod = "daily";
     let unreadNewTaskCount = 0;
+
+    // Profil UI
+    const profileMenuWrap = document.getElementById("profileMenuWrap");
+    const profileTriggerBtn = document.getElementById("profileTriggerBtn");
+    const profileDropdown = document.getElementById("profileDropdown");
+    const topProfileAvatar = document.getElementById("topProfileAvatar");
+    const ddProfileAvatar = document.getElementById("ddProfileAvatar");
+    const ddProfileName = document.getElementById("ddProfileName");
+    const ddProfileEmail = document.getElementById("ddProfileEmail");
+    const profileModal = document.getElementById("profileModal");
+    const profPhotoPreviewWrap = document.getElementById("profPhotoPreviewWrap");
+    const profPhotoInput = document.getElementById("profPhotoInput");
+    const profPhotoRemoveBtn = document.getElementById("profPhotoRemoveBtn");
+    const profFullNameInput = document.getElementById("profFullNameInput");
+    const profUsernameInput = document.getElementById("profUsernameInput");
+    const profEmailInput = document.getElementById("profEmailInput");
+    const profPasswordInput = document.getElementById("profPasswordInput");
+    const profileSaveMsg = document.getElementById("profileSaveMsg");
+    let draftProfilePhoto = "";
+
+    function renderAvatarEl(el, profile) {
+      if (!el) return;
+      if (profile && profile.photo) {
+        el.innerHTML = `<img src="${profile.photo}" alt="Profil" style="width:100%;height:100%;object-fit:cover;display:block;" />`;
+      } else {
+        el.textContent = getInitials((profile && profile.fullName) || "");
+      }
+    }
+
+    function renderProfileUI() {
+      const p = userProfiles[lockedRole] || defaultProfiles[lockedRole];
+      renderAvatarEl(topProfileAvatar, p);
+      renderAvatarEl(ddProfileAvatar, p);
+      ddProfileName.textContent = p.fullName || p.role;
+      ddProfileEmail.textContent = p.email || `@${p.username}`;
+    }
+
+    profileTriggerBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      profileDropdown.classList.toggle("hidden");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!profileMenuWrap.contains(e.target)) {
+        profileDropdown.classList.add("hidden");
+      }
+    });
+
+    function openProfileEditModal() {
+      profileDropdown.classList.add("hidden");
+      const p = userProfiles[lockedRole] || defaultProfiles[lockedRole];
+      profFullNameInput.value = p.fullName || "";
+      profUsernameInput.value = p.username || "";
+      profEmailInput.value = p.email || "";
+      profPasswordInput.value = "";
+      draftProfilePhoto = p.photo || "";
+      renderAvatarEl(profPhotoPreviewWrap, { fullName: p.fullName, photo: draftProfilePhoto });
+      profPhotoRemoveBtn.classList.toggle("hidden", !draftProfilePhoto);
+      profileSaveMsg.textContent = "";
+      profileModal.classList.remove("hidden");
+      profileModal.style.display = "flex";
+    }
+
+    function closeProfileEditModal() {
+      profileModal.classList.add("hidden");
+      profileModal.style.display = "none";
+      profPhotoInput.value = "";
+    }
+
+    document.getElementById("openProfileEditBtn").addEventListener("click", openProfileEditModal);
+    document.getElementById("cancelProfileBtn").addEventListener("click", closeProfileEditModal);
+    profileModal.addEventListener("click", (e) => {
+      if (e.target === profileModal) closeProfileEditModal();
+    });
+
+    function compressProfilePhoto(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Fotoğraf okunamadı"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Fotoğraf işlenemedi"));
+          img.onload = () => {
+            const size = 256;
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            resolve(canvas.toDataURL("image/jpeg", 0.82));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    profPhotoInput.addEventListener("change", async () => {
+      const file = profPhotoInput.files && profPhotoInput.files[0];
+      if (!file) return;
+      try {
+        draftProfilePhoto = await compressProfilePhoto(file);
+        renderAvatarEl(profPhotoPreviewWrap, { fullName: profFullNameInput.value, photo: draftProfilePhoto });
+        profPhotoRemoveBtn.classList.remove("hidden");
+      } catch (err) {
+        alert("Fotoğraf işlenemedi.");
+      }
+    });
+
+    profPhotoRemoveBtn.addEventListener("click", () => {
+      draftProfilePhoto = "";
+      profPhotoInput.value = "";
+      renderAvatarEl(profPhotoPreviewWrap, { fullName: profFullNameInput.value, photo: "" });
+      profPhotoRemoveBtn.classList.add("hidden");
+    });
+
+    document.getElementById("saveProfileBtn").addEventListener("click", async () => {
+      const fullName = profFullNameInput.value.trim();
+      const username = profUsernameInput.value.trim().toLowerCase();
+      const email = profEmailInput.value.trim().toLowerCase();
+      const newPassword = profPasswordInput.value.trim();
+
+      if (!fullName || !username || !email) {
+        profileSaveMsg.style.color = "#dc2626";
+        profileSaveMsg.textContent = "Ad soyad, kullanıcı adı ve e-posta boş bırakılamaz.";
+        return;
+      }
+
+      const current = userProfiles[lockedRole] || defaultProfiles[lockedRole];
+      const payload = {
+        role: lockedRole,
+        fullName,
+        username,
+        email,
+        photo: draftProfilePhoto || "",
+        password: newPassword ? newPassword : (current.password || defaultProfiles[lockedRole].password),
+        updatedAt: serverTimestamp()
+      };
+
+      try {
+        await setDoc(doc(db, "kullanici_profilleri", lockedRole), payload, { merge: true });
+        userProfiles[lockedRole] = { ...current, ...payload };
+        renderProfileUI();
+        renderPresenceBar();
+        renderAll(latestTasks, latestRecurring);
+        profileSaveMsg.style.color = "#166534";
+        profileSaveMsg.textContent = "Profil bilgileri kaydedildi.";
+        profPasswordInput.value = "";
+      } catch (err) {
+        profileSaveMsg.style.color = "#dc2626";
+        profileSaveMsg.textContent = "Kaydedilirken bir hata oluştu.";
+      }
+    });
+
+    onSnapshot(profilesRef, (snap) => {
+      snap.docs.forEach((d) => {
+        if (validRoles.includes(d.id)) {
+          userProfiles[d.id] = { ...defaultProfiles[d.id], ...d.data() };
+        }
+      });
+      renderProfileUI();
+      renderPresenceBar();
+      renderAll(latestTasks, latestRecurring);
+    });
+
+    // Giriş kontrolü (kullanıcı adı veya e-posta + şifre)
+    function checkPinAuth() {
+      const savedUser = localStorage.getItem("tg_auth_user");
+      const overlay = document.getElementById("pinOverlay");
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlRol = urlParams.get("rol");
+
+      if (urlRol && defaultProfiles[urlRol]) {
+        document.getElementById("loginIdentifierInput").value = userProfiles[urlRol].username || urlRol;
+      }
+
+      if (savedUser && validRoles.includes(savedUser) && (!urlRol || savedUser === urlRol)) {
+        overlay.style.display = "none";
+        return;
+      }
+
+      overlay.style.display = "flex";
+    }
+
+    document.getElementById("pinSubmitBtn").addEventListener("click", () => {
+      const identifier = document.getElementById("loginIdentifierInput").value.trim().toLowerCase();
+      const pass = document.getElementById("pinInput").value.trim();
+      const remember = document.getElementById("pinRemember").checked;
+      const errorEl = document.getElementById("pinError");
+
+      const matchedRole = validRoles.find((r) => {
+        const p = userProfiles[r] || defaultProfiles[r];
+        return (
+          identifier === (p.username || "").toLowerCase() ||
+          identifier === (p.email || "").toLowerCase() ||
+          identifier === r
+        );
+      });
+
+      if (!matchedRole) {
+        errorEl.textContent = "Kullanıcı adı veya e-posta bulunamadı.";
+        return;
+      }
+
+      const expectedPass = (userProfiles[matchedRole] && userProfiles[matchedRole].password) || defaultProfiles[matchedRole].password;
+      if (expectedPass !== pass) {
+        errorEl.textContent = "Hatalı şifre!";
+        return;
+      }
+
+      errorEl.textContent = "";
+      if (remember) localStorage.setItem("tg_auth_user", matchedRole);
+      localStorage.setItem("temizgorevler_kilitli_rol", matchedRole);
+      document.getElementById("pinOverlay").style.display = "none";
+      const targetUrl = new URL(window.location.href);
+      targetUrl.searchParams.set("rol", matchedRole);
+      if (window.location.href !== targetUrl.href) {
+        window.location.href = targetUrl.href;
+      } else {
+        window.location.reload();
+      }
+    });
+
+    window.tgLogout = function () {
+      writePresence(false);
+      profileDropdown.classList.add("hidden");
+      localStorage.removeItem("tg_auth_user");
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinOverlay").style.display = "flex";
+    };
+
+    if (window.visualViewport) {
+      const syncPinViewport = () => {
+        const kb = Math.max(
+          0,
+          window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop
+        );
+        document.documentElement.style.setProperty("--kb-offset", `${Math.round(kb)}px`);
+      };
+      window.visualViewport.addEventListener("resize", syncPinViewport);
+      window.visualViewport.addEventListener("scroll", syncPinViewport);
+      syncPinViewport();
+    }
 
     // Çevrim içi durumu (Seçenek 2: Üst bar)
     const presenceBar = document.getElementById("presenceBar");
@@ -1463,10 +1894,11 @@
         const entry = latestPresenceMap[role];
         const lastSeenDt = entry ? toDateSafe(entry.lastSeen) : null;
         const isOnline = Boolean(entry && entry.online && lastSeenDt && (nowMs - lastSeenDt.getTime()) <= onlineThresholdMs);
-        const firstName = (roleLabels[role] || role).split(" ")[0];
+        const fullName = getRoleLabel(role);
+        const firstName = fullName.split(" ")[0];
         const title = isOnline
-          ? `${roleLabels[role]} • Çevrim içi`
-          : `${roleLabels[role]} • Son görülme: ${formatLastSeenShort(entry && entry.lastSeen)}`;
+          ? `${fullName} • Çevrim içi`
+          : `${fullName} • Son görülme: ${formatLastSeenShort(entry && entry.lastSeen)}`;
         return `
           <span class="presence-pill ${isOnline ? "online" : ""}" title="${escapeHtml(title)}">
             <span class="presence-dot"></span>
@@ -1508,12 +1940,6 @@
       writePresence(false);
     });
 
-    const origLogout = window.tgLogout;
-    window.tgLogout = function () {
-      writePresence(false);
-      if (typeof origLogout === "function") origLogout();
-    };
-
     const newTaskAlertBtn = document.getElementById("newTaskAlertBtn");
     const myTasksNewDot = document.getElementById("myTasksNewDot");
 
@@ -1534,7 +1960,6 @@
       showHomeTab("myTasks");
     };
 
-    // Klasör aç/kapat
     window.toggleFolder = (folderId, arrowId) => {
       const folder = document.getElementById(folderId);
       const arrow = document.getElementById(arrowId);
@@ -1542,7 +1967,6 @@
       if (arrow) arrow.textContent = isHidden ? "▸" : "▾";
     };
 
-    // Sol menü sabitleme / gizleme
     const PIN_STORAGE_KEY = "tg_sidebar_pinned";
     const pinSidebarBtn = document.getElementById("pinSidebarBtn");
     const closeSidebarBtn = document.getElementById("closeSidebarBtn");
@@ -1785,7 +2209,6 @@
     document.getElementById("backToHomeBtn").addEventListener("click", () => showHomeView("myTasks"));
     document.getElementById("backFromReportsBtn").addEventListener("click", () => showHomeView("myTasks"));
 
-    // Rapor periyot butonları
     const reportMeta = document.getElementById("reportMeta");
     const reportTableBody = document.getElementById("reportTableBody");
     const scoreBarChart = document.getElementById("scoreBarChart");
@@ -1863,7 +2286,7 @@
         const x = cx - barW / 2;
         const y = padTop + plotH - barH;
         const color = roleColors[roleKey] || "#2563eb";
-        const shortName = (roleLabels[roleKey] || roleKey).split(" ")[0];
+        const shortName = getRoleLabel(roleKey).split(" ")[0];
 
         parts.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, barH).toFixed(1)}" rx="6" fill="${color}" />`);
         parts.push(`<text x="${cx.toFixed(1)}" y="${(y - 7).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#111827">${points}</text>`);
@@ -1900,7 +2323,7 @@
       });
 
       const rows = Object.entries(scores)
-        .sort((a, b) => b[1] - a[1] || roleLabels[a[0]].localeCompare(roleLabels[b[0]], "tr"));
+        .sort((a, b) => b[1] - a[1] || getRoleLabel(a[0]).localeCompare(getRoleLabel(b[0]), "tr"));
 
       reportTableBody.innerHTML = rows.map(([roleKey, points], idx) => {
         const rank = idx + 1;
@@ -1908,7 +2331,7 @@
         return `
           <tr>
             <td><span class="rank-badge ${rankClass}">${rank}</span></td>
-            <td><strong>${escapeHtml(roleLabels[roleKey] || roleKey)}</strong></td>
+            <td><strong>${escapeHtml(getRoleLabel(roleKey))}</strong></td>
             <td><span class="score-pill">${points} puan</span></td>
             <td>${points} görev</td>
           </tr>
@@ -1918,7 +2341,6 @@
       renderBarChart(rows);
     }
 
-    const activeUserBadge = document.getElementById("activeUserBadge");
     const viewRoleSelect = document.getElementById("viewRoleSelect");
     const assigneeAllCb = document.getElementById("assigneeAll");
     const assigneeCbs = Array.from(document.querySelectorAll(".assignee-cb"));
@@ -1969,14 +2391,12 @@
 
     function syncRoleUI() {
       if (isAdmin) {
-        activeUserBadge.classList.add("hidden");
         viewRoleSelect.classList.remove("hidden");
         viewRoleSelect.value = viewedRole;
       } else {
-        activeUserBadge.classList.remove("hidden");
-        activeUserBadge.textContent = `Görünüm: ${roleLabels[lockedRole]}`;
         viewRoleSelect.classList.add("hidden");
       }
+      renderProfileUI();
       setMultiAssignees(assigneeAllCb, assigneeCbs, [viewedRole]);
       if (!editingRecurringId) {
         setMultiAssignees(recAssigneeAllCb, recAssigneeCbs, [viewedRole]);
@@ -2045,7 +2465,7 @@
     }
 
     function notifyNewTask(task) {
-      const senderText = roleLabels[task.createdBy] || task.createdBy || "Bir aile üyesi";
+      const senderText = getRoleLabel(task.createdBy || "");
       unreadNewTaskCount += 1;
       renderNewTaskAlert();
       playAlertSound();
@@ -2199,7 +2619,7 @@
       }
       return msgs.map((m) => {
         const isMine = m.sender === lockedRole;
-        const senderName = escapeHtml(roleLabels[m.sender] || m.senderName || m.sender || "Kullanıcı");
+        const senderName = escapeHtml(getRoleLabel(m.sender) || m.senderName || "Kullanıcı");
         const timeStr = escapeHtml(formatDateTime(m.createdAt));
         return `
           <div class="chat-msg ${isMine ? "mine" : ""}">
@@ -2224,8 +2644,8 @@
     function buildTaskChatBlock(t) {
       const creator = t.createdBy || "gokhan";
       const assignee = t.assignee || creator;
-      const creatorName = roleLabels[creator] || creator;
-      const assigneeName = roleLabels[assignee] || assignee;
+      const creatorName = getRoleLabel(creator);
+      const assigneeName = getRoleLabel(assignee);
       const allowed = canAccessTaskChat(t);
       const isOpen = openChatTaskIds.has(t.id);
       const count = (chatMessagesByTask.get(t.id) || []).length;
@@ -2523,8 +2943,8 @@
 
     function buildTaskCard(t, showCompleteButton, showEditButton = false) {
       const isDone = t.status === "tamamlandi";
-      const assigneeText = roleLabels[t.assignee] || t.assignee || "-";
-      const creatorText = roleLabels[t.createdBy] || t.createdBy || "Gökhan Temiz";
+      const assigneeText = getRoleLabel(t.assignee);
+      const creatorText = getRoleLabel(t.createdBy || "gokhan");
       const createdText = formatDateTime(t.createdAt);
       const completedText = isDone ? formatDateTime(t.completedAt) : "-";
       const diffText = isDone
@@ -2611,7 +3031,7 @@
       const chips = Object.entries(counts)
         .sort((a, b) => b[1] - a[1])
         .map(([key, count]) => {
-          const name = escapeHtml(roleLabels[key] || key);
+          const name = escapeHtml(getRoleLabel(key));
           const isActive = selectedPendingAssignee === key;
           return `<button type="button" class="summary-chip ${isActive ? "active" : ""}" onclick="selectPendingAssignee('${key}')">${name}: ${count}</button>`;
         });
@@ -2658,8 +3078,8 @@
 
       recurringList.innerHTML = rules.map((r) => {
         const paused = Boolean(r.paused);
-        const assigneeText = roleLabels[r.assignee] || r.assignee || "-";
-        const creatorText = roleLabels[r.createdBy] || r.createdBy || "-";
+        const assigneeText = getRoleLabel(r.assignee);
+        const creatorText = getRoleLabel(r.createdBy);
         const endText = r.endless ? "Süresiz" : `Bitiş: ${r.endDate || "-"}`;
         const imageHtml = r.imageData
           ? `<img src="${r.imageData}" class="task-img-thumb" alt="Tekrarlanan görev görseli" onclick="openImageLightbox(this.src)" />`
@@ -2722,7 +3142,7 @@
 
       await addDoc(collection(db, "gorevler", taskId, "mesajlar"), {
         sender: lockedRole,
-        senderName: roleLabels[lockedRole] || lockedRole,
+        senderName: getRoleLabel(lockedRole),
         participants,
         text,
         createdAt: serverTimestamp()
@@ -2774,8 +3194,12 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         if (!imageLightbox.classList.contains("hidden")) closeImageLightbox();
+        else if (profileModal.style.display === "flex") closeProfileEditModal();
         else if (editingTaskId) closeEditTaskModal();
-        else toggleSidebar(false);
+        else {
+          profileDropdown.classList.add("hidden");
+          toggleSidebar(false);
+        }
       }
     });
 
@@ -2875,74 +3299,6 @@
       }
       await deleteDoc(doc(db, "tekrarlanan_gorevler", id));
     };
-  </script>
-  <script>
-    const USER_PINS = {
-      gokhan: "1234",
-      gamze: "2345",
-      toprak: "3456",
-      tugra: "4567"
-    };
-
-    function checkPinAuth() {
-      const savedUser = localStorage.getItem("tg_auth_user");
-      const overlay = document.getElementById("pinOverlay");
-      const urlParams = new URLSearchParams(window.location.search);
-      const urlRol = urlParams.get("rol");
-
-      if (urlRol && USER_PINS[urlRol]) {
-        document.getElementById("pinUserSelect").value = urlRol;
-      }
-
-      if (savedUser && (!urlRol || savedUser === urlRol)) {
-        overlay.style.display = "none";
-        return;
-      }
-
-      overlay.style.display = "flex";
-    }
-
-    document.getElementById("pinSubmitBtn").addEventListener("click", () => {
-      const user = document.getElementById("pinUserSelect").value;
-      const pin = document.getElementById("pinInput").value.trim();
-      const remember = document.getElementById("pinRemember").checked;
-      const errorEl = document.getElementById("pinError");
-
-      if (USER_PINS[user] === pin) {
-        errorEl.textContent = "";
-        if (remember) localStorage.setItem("tg_auth_user", user);
-        localStorage.setItem("temizgorevler_kilitli_rol", user);
-        document.getElementById("pinOverlay").style.display = "none";
-        const targetUrl = new URL(window.location.href);
-        targetUrl.searchParams.set("rol", user);
-        if (window.location.href !== targetUrl.href) {
-          window.location.href = targetUrl.href;
-        } else {
-          window.location.reload();
-        }
-      } else {
-        errorEl.textContent = "Hatalı PIN kodu!";
-      }
-    });
-
-    window.tgLogout = function () {
-      localStorage.removeItem("tg_auth_user");
-      document.getElementById("pinInput").value = "";
-      document.getElementById("pinOverlay").style.display = "flex";
-    };
-
-    if (window.visualViewport) {
-      const syncPinViewport = () => {
-        const kb = Math.max(
-          0,
-          window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop
-        );
-        document.documentElement.style.setProperty("--kb-offset", `${Math.round(kb)}px`);
-      };
-      window.visualViewport.addEventListener("resize", syncPinViewport);
-      window.visualViewport.addEventListener("scroll", syncPinViewport);
-      syncPinViewport();
-    }
 
     checkPinAuth();
   </script>
