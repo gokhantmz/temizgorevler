@@ -245,6 +245,30 @@
     .recurring-report-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
     @media (max-width:720px) { #assignView, #oneTimeAssignPanel, #recurringAssignPanel { max-width:100%; } #createBox,#recFormCard { padding:14px; } }
 
+    /* Yönetici paneli */
+    .admin-heading-card,.admin-panel{border:1px solid #e1e8f0;border-radius:16px;box-shadow:0 8px 24px rgba(15,35,68,.05)}
+    .admin-heading-card{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .admin-role-pill{background:#fff4df;color:#a85a00;border:1px solid #ffdfaa;border-radius:99px;padding:8px 13px;font-size:12px;font-weight:800}
+    .admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+    .admin-tab,.admin-period{width:auto;margin:0;padding:9px 14px;border:1px solid #d7e1ef;border-radius:10px;background:#fff;color:#334155;font-weight:700;cursor:pointer}
+    .admin-tab.active,.admin-period.active{background:#2563eb;color:#fff;border-color:#2563eb}
+    .admin-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+    .admin-search{max-width:260px;margin:0}
+    .admin-table-wrap{overflow-x:auto}
+    .admin-table{width:100%;border-collapse:collapse;min-width:720px}
+    .admin-table th,.admin-table td{padding:12px 11px;border-bottom:1px solid #e5eaf1;text-align:left;font-size:13px;white-space:nowrap}
+    .admin-table th{background:#f4f7fb;color:#334155;font-weight:800}
+    .admin-user-cell{display:flex;align-items:center;gap:9px;font-weight:750}
+    .admin-avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#e5efff;color:#1d4ed8;font-weight:800;overflow:hidden}
+    .admin-avatar img{width:100%;height:100%;object-fit:cover}
+    .admin-status{display:inline-block;padding:4px 9px;border-radius:99px;background:#dcfce7;color:#15803d;font-weight:800;font-size:11px}
+    .admin-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+    .admin-kpi{padding:14px;border:1px solid #e2e8f0;border-radius:12px;background:linear-gradient(135deg,#fff,#f5f8ff)}
+    .admin-kpi strong{display:block;font-size:24px;color:#102344}.admin-kpi span{font-size:12px;color:#64748b}
+    .admin-bar{height:9px;min-width:90px;background:#e5e7eb;border-radius:99px;overflow:hidden}.admin-bar i{display:block;height:100%;background:linear-gradient(90deg,#2563eb,#f97316);border-radius:99px}
+    .admin-note{margin-top:12px;padding:10px 12px;background:#fff8e8;border:1px solid #fde4b2;border-radius:10px;color:#80520b;font-size:12px;line-height:1.5}
+    @media(max-width:700px){.admin-kpis{grid-template-columns:1fr}.admin-toolbar{align-items:stretch}.admin-search{max-width:none}}
+
     .menu-btn {
       width: auto;
       margin: 0;
@@ -1467,6 +1491,11 @@
           <button type="button" class="side-btn" id="navRecurringReportBtn" title="Tekrarlanan Görevler Raporu"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18M8 13h3M8 17h7"/></svg><span class="nav-label">Tekrarlanan Görevler Raporu</span><span class="sidebar-icon-tip">Tekrarlanan Görevler Raporu</span></button>
         </div>
       </div>
+      <div class="folder-group" id="adminMenuGroup" style="display:none;">
+        <button type="button" class="side-btn" id="navAdminBtn" title="Yönetici Paneli">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3.5 7v5c0 5 3.5 8 8.5 9 5-1 8.5-4 8.5-9V7L12 3Z"/><path d="m8 12 2.5 2.5L16 9"/></svg><span class="nav-label">Yönetici Paneli</span><span class="sidebar-icon-tip">Yönetici Paneli</span>
+        </button>
+      </div>
     </aside>
 
     <div class="main-area">
@@ -1605,6 +1634,38 @@
             <button type="button" class="edit" id="newRecurringFromReportBtn">Yeni Tekrarlanan Görev</button>
           </div>
           <div id="recurringReportList"></div>
+        </section>
+
+        <!-- Yönetici Paneli -->
+        <section id="adminView" class="hidden">
+          <div class="card admin-heading-card">
+            <div><h3 class="section-title" style="margin:0;">Yönetici Paneli</h3><div class="meta">Kullanıcıları, görev geçmişini ve performansı görüntüleyin.</div></div>
+            <span class="admin-role-pill">Yönetici: Gökhan Temiz</span>
+          </div>
+          <div class="admin-tabs" role="tablist">
+            <button class="admin-tab active" type="button" data-admin-tab="users">Kullanıcı Yönetimi</button>
+            <button class="admin-tab" type="button" data-admin-tab="performance">Performans Karşılaştırması</button>
+            <button class="admin-tab" type="button" data-admin-tab="history">Görev Geçmişi</button>
+          </div>
+          <div id="adminUsersPanel" class="card admin-panel">
+            <div class="admin-toolbar"><div><h3 class="section-title" style="margin:0;">Kullanıcılar</h3><div class="meta">Mevcut aile kullanıcıları ve profil bilgileri.</div></div><input id="adminUserSearch" class="admin-search" placeholder="Kullanıcı ara..." /></div>
+            <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Kullanıcı</th><th>E-posta</th><th>Rol</th><th>Durum</th><th>Atanan Görev</th><th>Tamamlanan</th></tr></thead><tbody id="adminUsersBody"></tbody></table></div>
+            <div class="admin-note">Bu sürüm mevcut dört kullanıcı profilini yönetim görünümünde listeler. Yeni giriş hesabı oluşturma veya hesabı tamamen silme işlemi, mevcut yerel giriş altyapısında otomatik hesap açmaz.</div>
+          </div>
+          <div id="adminPerformancePanel" class="hidden">
+            <div class="card admin-panel">
+              <div class="admin-toolbar"><div><h3 class="section-title" style="margin:0;">Kullanıcı Performans Karşılaştırması</h3><div class="meta">Görev atanan kullanıcıların tamamlanan ve bekleyen işleri.</div></div>
+                <div class="admin-periods"><button class="admin-period active" data-admin-period="all">Tümü</button><button class="admin-period" data-admin-period="daily">Günlük</button><button class="admin-period" data-admin-period="weekly">Haftalık</button><button class="admin-period" data-admin-period="monthly">Aylık</button><button class="admin-period" data-admin-period="yearly">Yıllık</button></div>
+              </div>
+              <div class="admin-kpis" id="adminKpis"></div>
+              <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Kullanıcı</th><th>Tamamlanan</th><th>Bekleyen</th><th>Toplam</th><th>Tamamlanma Oranı</th><th>Grafik</th></tr></thead><tbody id="adminPerformanceBody"></tbody></table></div>
+              <div class="admin-note">Tamamlanma oranı = tamamlanan görev / (tamamlanan + bekleyen görev). Kendisine kendi atadığı görevler performans hesabına dahil edilmez. Tarih filtresi, tamamlanan görevlerde tamamlanma; bekleyen görevlerde atama tarihini esas alır.</div>
+            </div>
+          </div>
+          <div id="adminHistoryPanel" class="card admin-panel hidden">
+            <div class="admin-toolbar"><div><h3 class="section-title" style="margin:0;">Görev Geçmişi</h3><div class="meta">Tüm kullanıcıların görev kayıtları.</div></div><input id="adminHistorySearch" class="admin-search" placeholder="Görev veya kullanıcı ara..." /></div>
+            <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Görev</th><th>Sorumlu</th><th>Gönderen</th><th>Atama Tarihi</th><th>Tamamlanma Tarihi</th><th>Durum</th></tr></thead><tbody id="adminHistoryBody"></tbody></table></div>
+          </div>
         </section>
 
         <!-- Sol menüden açılan Görev Atama ekranları -->
@@ -1954,6 +2015,7 @@
       lockedRole = validRoles.includes(role) ? role : "gokhan";
       isAdmin = lockedRole === "gokhan";
       viewedRole = lockedRole;
+      const adminMenu = document.getElementById("adminMenuGroup"); if (adminMenu) adminMenu.style.display = isAdmin ? "block" : "none";
       selectedPendingAssignee = "all";
       localStorage.setItem(storageKey, lockedRole);
       if (persistRemember) {
@@ -2394,6 +2456,9 @@
     const navRequestedCompletedTasksBtn = document.getElementById("navRequestedCompletedTasksBtn");
     const navScoreReportBtn = document.getElementById("navScoreReportBtn");
     const navRecurringReportBtn = document.getElementById("navRecurringReportBtn");
+    const navAdminBtn = document.getElementById("navAdminBtn");
+    const adminView = document.getElementById("adminView");
+    let adminPeriod = "all";
     const recurringReportView = document.getElementById("recurringReportView");
     const recurringReportList = document.getElementById("recurringReportList");
     const navOneTimeBtn = document.getElementById("navOneTimeBtn");
@@ -2426,7 +2491,7 @@
     };
 
     function setActiveNavButton(btn) {
-      [navHomeBtn, navCompletedTasksBtn, navRequestedCompletedTasksBtn, navScoreReportBtn, navRecurringReportBtn, navOneTimeBtn, navRecurringBtn].forEach((b) => b.classList.remove("active"));
+      [navHomeBtn, navCompletedTasksBtn, navRequestedCompletedTasksBtn, navScoreReportBtn, navRecurringReportBtn, navOneTimeBtn, navRecurringBtn, navAdminBtn].forEach((b) => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
     }
 
@@ -2452,6 +2517,7 @@
       requestedCompletedTasksView.classList.add("hidden");
       assignView.classList.add("hidden");
       recurringReportView.classList.add("hidden");
+      adminView.classList.add("hidden");
     }
 
     function showHomeView(defaultSubTab = "myTasks") {
@@ -2506,6 +2572,70 @@
       if (isRec) renderRecurringTasks(latestRecurring);
       if (window.innerWidth < 901) toggleSidebar(false);
     }
+
+    function showAdminView(tab = "users") {
+      if (!isAdmin) { alert("Bu ekran yalnızca yönetici tarafından görüntülenebilir."); return; }
+      hideMainViews(); adminView.classList.remove("hidden"); setActiveNavButton(navAdminBtn);
+      selectAdminTab(tab); renderAdminPanel();
+      if (window.innerWidth < 901) toggleSidebar(false);
+    }
+
+    function selectAdminTab(tab) {
+      document.querySelectorAll(".admin-tab").forEach(b => b.classList.toggle("active", b.dataset.adminTab === tab));
+      document.getElementById("adminUsersPanel").classList.toggle("hidden", tab !== "users");
+      document.getElementById("adminPerformancePanel").classList.toggle("hidden", tab !== "performance");
+      document.getElementById("adminHistoryPanel").classList.toggle("hidden", tab !== "history");
+    }
+
+    function adminTaskDate(task) {
+      return task.completedAt || task.createdAt || task.assignedAt || task.created_at || null;
+    }
+    function isInAdminPeriod(task, period) {
+      if (period === "all") return true;
+      const dt = toDateSafe(adminTaskDate(task)); if (!dt) return false;
+      const now = new Date();
+      if (period === "daily") return dt.toDateString() === now.toDateString();
+      if (period === "weekly") { const start = new Date(now); start.setHours(0,0,0,0); start.setDate(start.getDate() - ((start.getDay()+6)%7)); return dt >= start; }
+      if (period === "monthly") return dt.getFullYear() === now.getFullYear() && dt.getMonth() === now.getMonth();
+      if (period === "yearly") return dt.getFullYear() === now.getFullYear();
+      return true;
+    }
+    function renderAdminPanel() {
+      if (!isAdmin) return;
+      const search = (document.getElementById("adminUserSearch")?.value || "").toLocaleLowerCase("tr-TR");
+      const userBody = document.getElementById("adminUsersBody");
+      userBody.innerHTML = validRoles.map(role => {
+        const p = userProfiles[role] || defaultProfiles[role];
+        const assigned = latestTasks.filter(t => t.assignee === role && t.createdBy !== role).length;
+        const completed = latestTasks.filter(t => t.assignee === role && t.createdBy !== role && (t.status === "completed" || t.status === "tamamlandi" || t.completedAt)).length;
+        const name = p.fullName || getRoleLabel(role);
+        if (search && !(name + " " + (p.email||"") + " " + role).toLocaleLowerCase("tr-TR").includes(search)) return "";
+        const avatar = p.photo ? `<span class="admin-avatar"><img src="${escapeHtml(p.photo)}" alt=""></span>` : `<span class="admin-avatar">${escapeHtml(getInitials(name))}</span>`;
+        return `<tr><td><div class="admin-user-cell">${avatar}<span>${escapeHtml(name)}</span></div></td><td>${escapeHtml(p.email || "-")}</td><td>${role === "gokhan" ? "Yönetici" : "Kullanıcı"}</td><td><span class="admin-status">Tanımlı</span></td><td>${assigned}</td><td>${completed}</td></tr>`;
+      }).join("") || `<tr><td colspan="6">Kullanıcı bulunamadı.</td></tr>`;
+
+      const scoped = latestTasks.filter(t => isInAdminPeriod(t, adminPeriod));
+      const rows = validRoles.map(role => {
+        const own = scoped.filter(t => t.assignee === role && t.createdBy !== role);
+        const done = own.filter(t => t.status === "completed" || t.status === "tamamlandi" || !!t.completedAt).length;
+        const pending = own.length - done;
+        const rate = own.length ? Math.round(done / own.length * 100) : 0;
+        return { role, name: getRoleLabel(role), done, pending, total: own.length, rate };
+      }).sort((a,b) => b.done-a.done);
+      document.getElementById("adminKpis").innerHTML = `<div class="admin-kpi"><strong>${rows.reduce((n,r)=>n+r.done,0)}</strong><span>Filtrede tamamlanan görev</span></div><div class="admin-kpi"><strong>${rows.reduce((n,r)=>n+r.pending,0)}</strong><span>Filtrede bekleyen görev</span></div><div class="admin-kpi"><strong>${rows.length ? Math.round(rows.reduce((n,r)=>n+r.rate,0)/rows.length) : 0}%</strong><span>Kullanıcıların ortalama tamamlanma oranı</span></div>`;
+      document.getElementById("adminPerformanceBody").innerHTML = rows.map(r => `<tr><td><strong>${escapeHtml(r.name)}</strong></td><td>${r.done}</td><td>${r.pending}</td><td>${r.total}</td><td><strong>${r.rate}%</strong></td><td><div class="admin-bar"><i style="width:${r.rate}%"></i></div></td></tr>`).join("");
+      const histSearch = (document.getElementById("adminHistorySearch")?.value || "").toLocaleLowerCase("tr-TR");
+      const history = [...latestTasks].sort((a,b)=>(toDateSafe(b.createdAt)?.getTime()||0)-(toDateSafe(a.createdAt)?.getTime()||0)).filter(t => {
+        const str = [t.title,t.assignee,getRoleLabel(t.assignee),t.createdBy,getRoleLabel(t.createdBy)].join(" ").toLocaleLowerCase("tr-TR"); return !histSearch || str.includes(histSearch);
+      });
+      document.getElementById("adminHistoryBody").innerHTML = history.map(t => `<tr><td>${escapeHtml(t.title || "Başlıksız görev")}</td><td>${escapeHtml(getRoleLabel(t.assignee))}</td><td>${escapeHtml(getRoleLabel(t.createdBy))}</td><td>${formatDateTime(t.createdAt)}</td><td>${formatDateTime(t.completedAt)}</td><td>${t.completedAt || t.status === "completed" || t.status === "tamamlandi" ? "Tamamlandı" : "Bekliyor"}</td></tr>`).join("") || `<tr><td colspan="6">Görev kaydı bulunamadı.</td></tr>`;
+    }
+    navAdminBtn?.addEventListener("click", () => showAdminView());
+    document.getElementById("adminMenuGroup").style.display = isAdmin ? "block" : "none";
+    document.querySelectorAll(".admin-tab").forEach(b => b.addEventListener("click", () => selectAdminTab(b.dataset.adminTab)));
+    document.querySelectorAll(".admin-period").forEach(b => b.addEventListener("click", () => { adminPeriod = b.dataset.adminPeriod; document.querySelectorAll(".admin-period").forEach(x=>x.classList.toggle("active",x===b)); renderAdminPanel(); }));
+    document.getElementById("adminUserSearch").addEventListener("input", renderAdminPanel);
+    document.getElementById("adminHistorySearch").addEventListener("input", renderAdminPanel);
 
     navHomeBtn.addEventListener("click", () => showHomeView("myTasks"));
     navCompletedTasksBtn.addEventListener("click", showCompletedTasksView);
@@ -3451,6 +3581,7 @@
       renderRequestedCompletedTasks(tasks);
       renderRecurringTasks(rules);
       renderReports(tasks);
+      if (isAdmin && !adminView.classList.contains("hidden")) renderAdminPanel();
     }
 
     window.toggleTaskChat = (taskId) => {
