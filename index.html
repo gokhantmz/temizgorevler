@@ -24,6 +24,7 @@
       --badge-bg: #e5e7eb;
       --sidebar-bg: #1f2937;
       --sidebar-text: #e5e7eb;
+      --sidebar-w: 260px;
     }
 
     body {
@@ -43,7 +44,7 @@
       position: fixed;
       top: 0;
       left: 0;
-      width: 260px;
+      width: var(--sidebar-w);
       height: 100vh;
       background: var(--sidebar-bg);
       color: var(--sidebar-text);
@@ -70,6 +71,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
       margin-bottom: 14px;
       padding-bottom: 10px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.12);
@@ -81,16 +83,29 @@
       color: #ffffff;
     }
 
+    .sidebar-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sidebar-pin,
     .sidebar-close {
       width: auto;
       margin: 0;
-      padding: 4px 10px;
+      padding: 5px 9px;
       border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
       color: #ffffff;
-      font-size: 13px;
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
+    }
+
+    .sidebar-pin.active {
+      background: var(--primary);
+      border-color: var(--primary);
     }
 
     .sidebar-section {
@@ -127,6 +142,26 @@
       width: 100%;
       padding: 16px;
       box-sizing: border-box;
+      transition: margin-left 0.2s ease, width 0.2s ease;
+    }
+
+    @media (min-width: 901px) {
+      body.sidebar-pinned .sidebar {
+        transform: translateX(0);
+      }
+
+      body.sidebar-pinned .main-area {
+        margin-left: var(--sidebar-w);
+        width: calc(100% - var(--sidebar-w));
+      }
+
+      body.sidebar-pinned .sidebar-backdrop {
+        display: none !important;
+      }
+
+      body.sidebar-pinned .menu-btn {
+        display: none;
+      }
     }
 
     .container {
@@ -218,7 +253,6 @@
       color: #991b1b;
     }
 
-    /* 2 ayrı ekran: Görevlerim + Beklediğim Görevler */
     .split-screens {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -229,6 +263,9 @@
     @media (max-width: 900px) {
       .split-screens {
         grid-template-columns: 1fr;
+      }
+      .sidebar-pin {
+        display: none;
       }
     }
 
@@ -259,6 +296,10 @@
       background: #e5e7eb;
       padding: 4px;
       border-radius: 10px;
+    }
+
+    .sub-tabs.three-col {
+      grid-template-columns: repeat(3, 1fr);
     }
 
     .sub-tab-btn {
@@ -395,6 +436,51 @@
       min-height: 120px;
       resize: vertical;
       line-height: 1.5;
+    }
+
+    /* Raporlar tablosu */
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .report-table th,
+    .report-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+    }
+
+    .report-table th {
+      background: var(--surface);
+      color: #374151;
+      font-weight: 700;
+    }
+
+    .rank-badge {
+      display: inline-block;
+      min-width: 24px;
+      text-align: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .rank-1 { background: #fef3c7; color: #92400e; }
+    .rank-2 { background: #e5e7eb; color: #1f2937; }
+    .rank-3 { background: #ffedd5; color: #9a3412; }
+
+    .score-pill {
+      font-weight: 700;
+      color: #1e40af;
+      background: var(--primary-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      white-space: nowrap;
     }
 
     /* Görsel yapıştırma ve önizleme */
@@ -854,7 +940,6 @@
     </div>
   </div>
 
-  <!-- Büyük görsel görüntüleyici -->
   <div id="imageLightbox" class="lightbox-backdrop hidden" onclick="closeImageLightbox()">
     <button type="button" class="lightbox-close" onclick="closeImageLightbox()">Kapat ✕</button>
     <img id="lightboxImg" src="" alt="Görev görseli" onclick="event.stopPropagation()" />
@@ -905,11 +990,15 @@
     <aside id="sidebar" class="sidebar" aria-label="Sol menü">
       <div class="sidebar-head">
         <div class="sidebar-title">Menü</div>
-        <button type="button" class="sidebar-close" onclick="toggleSidebar(false)">✕</button>
+        <div class="sidebar-head-actions">
+          <button type="button" class="sidebar-pin" id="pinSidebarBtn" onclick="toggleSidebarPin()">Sabitle</button>
+          <button type="button" class="sidebar-close" id="closeSidebarBtn" onclick="toggleSidebar(false)">Gizle</button>
+        </div>
       </div>
 
       <div class="sidebar-section">Ekranlar</div>
       <button type="button" class="side-btn active" id="navHomeBtn">Görevlerim &amp; Beklediğim</button>
+      <button type="button" class="side-btn" id="navReportsBtn">Raporlar</button>
 
       <div class="sidebar-section">Görev Atama</div>
       <button type="button" class="side-btn" id="navOneTimeBtn">Görev Atama</button>
@@ -959,6 +1048,39 @@
             </div>
             <div id="pendingSummary" class="summary-bar"></div>
             <div id="pendingList"></div>
+          </div>
+        </section>
+
+        <!-- Raporlar ekranı -->
+        <section id="reportsView" class="hidden">
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <h3 class="section-title" style="margin:0;">Puan Raporları</h3>
+              <div class="meta" style="margin:4px 0 0;">Tamamlanan her görev <strong>1 puan</strong>. Kullanıcının kendine atadığı görevler puana dahil edilmez.</div>
+            </div>
+            <button type="button" class="cancel-btn" style="width:auto;margin:0;padding:8px 14px;" id="backFromReportsBtn">2 Ekrana Dön</button>
+          </div>
+
+          <div class="card">
+            <div class="sub-tabs three-col" role="tablist">
+              <button type="button" class="sub-tab-btn active" data-period="daily" id="repDailyBtn">Günlük</button>
+              <button type="button" class="sub-tab-btn" data-period="monthly" id="repMonthlyBtn">Aylık</button>
+              <button type="button" class="sub-tab-btn" data-period="yearly" id="repYearlyBtn">Yıllık</button>
+            </div>
+            <div id="reportMeta" class="meta" style="margin-top:0;margin-bottom:10px;"></div>
+            <div style="overflow-x:auto;">
+              <table class="report-table">
+                <thead>
+                  <tr>
+                    <th>Sıra</th>
+                    <th>Kullanıcı</th>
+                    <th>Puan</th>
+                    <th>Sayılan Görev</th>
+                  </tr>
+                </thead>
+                <tbody id="reportTableBody"></tbody>
+              </table>
+            </div>
           </div>
         </section>
 
@@ -1156,8 +1278,34 @@
     let viewedRole = lockedRole;
     let editingRecurringId = null;
     let selectedPendingAssignee = "all";
+    let currentReportPeriod = "daily";
 
-    // Yapıştırılan görsel verileri (Firestore'da büyük önizleme için)
+    // Sol menü sabitleme / gizleme
+    const PIN_STORAGE_KEY = "tg_sidebar_pinned";
+    const pinSidebarBtn = document.getElementById("pinSidebarBtn");
+    const closeSidebarBtn = document.getElementById("closeSidebarBtn");
+    let isSidebarPinned = localStorage.getItem(PIN_STORAGE_KEY) === "1";
+
+    function applySidebarPinState() {
+      document.body.classList.toggle("sidebar-pinned", isSidebarPinned);
+      pinSidebarBtn.classList.toggle("active", isSidebarPinned);
+      pinSidebarBtn.textContent = isSidebarPinned ? "Sabit" : "Sabitle";
+      closeSidebarBtn.textContent = isSidebarPinned ? "Gizle" : "Kapat";
+    }
+
+    window.toggleSidebarPin = () => {
+      isSidebarPinned = !isSidebarPinned;
+      localStorage.setItem(PIN_STORAGE_KEY, isSidebarPinned ? "1" : "0");
+      applySidebarPinState();
+      if (isSidebarPinned) {
+        sidebar.classList.add("open");
+        sidebarBackdrop.classList.add("hidden");
+      }
+    };
+
+    applySidebarPinState();
+
+    // Yapıştırılan görsel verileri
     let createImageData = "";
     let recImageData = "";
     let editImageData = "";
@@ -1209,7 +1357,6 @@
       renderImagePreview(editImagePreview, "", "clearEditImage");
     };
 
-    // Görseli mümkün olduğunca büyük ve net tutup Firestore 1MB limitine sığdırır
     function compressPastedImage(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1237,7 +1384,6 @@
 
             let quality = 0.82;
             let dataUrl = canvas.toDataURL("image/jpeg", quality);
-            // Firestore 1MB (1,048,576 byte) sınırına güvenli pay bırak (~780KB altı)
             while (dataUrl.length > 780000 && quality > 0.4) {
               quality -= 0.1;
               dataUrl = canvas.toDataURL("image/jpeg", quality);
@@ -1290,9 +1436,11 @@
     const sidebar = document.getElementById("sidebar");
     const sidebarBackdrop = document.getElementById("sidebarBackdrop");
     const navHomeBtn = document.getElementById("navHomeBtn");
+    const navReportsBtn = document.getElementById("navReportsBtn");
     const navOneTimeBtn = document.getElementById("navOneTimeBtn");
     const navRecurringBtn = document.getElementById("navRecurringBtn");
     const homeSplitView = document.getElementById("homeSplitView");
+    const reportsView = document.getElementById("reportsView");
     const assignView = document.getElementById("assignView");
     const assignHeaderText = document.getElementById("assignHeaderText");
     const oneTimeAssignPanel = document.getElementById("oneTimeAssignPanel");
@@ -1300,40 +1448,135 @@
     const myTasksTitle = document.getElementById("myTasksTitle");
 
     window.toggleSidebar = (forceState) => {
+      const isDesktop = window.innerWidth >= 901;
+      if (forceState === false && isDesktop && isSidebarPinned) {
+        isSidebarPinned = false;
+        localStorage.setItem(PIN_STORAGE_KEY, "0");
+        applySidebarPinState();
+      }
       const nextState = typeof forceState === "boolean" ? forceState : !sidebar.classList.contains("open");
       sidebar.classList.toggle("open", nextState);
-      sidebarBackdrop.classList.toggle("hidden", !nextState);
+      sidebarBackdrop.classList.toggle("hidden", !nextState || (isDesktop && isSidebarPinned));
     };
+
+    function setActiveNavButton(btn) {
+      [navHomeBtn, navReportsBtn, navOneTimeBtn, navRecurringBtn].forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
 
     function showHomeSplit() {
       homeSplitView.classList.remove("hidden");
+      reportsView.classList.add("hidden");
       assignView.classList.add("hidden");
-      navHomeBtn.classList.add("active");
-      navOneTimeBtn.classList.remove("active");
-      navRecurringBtn.classList.remove("active");
-      toggleSidebar(false);
+      setActiveNavButton(navHomeBtn);
+      if (window.innerWidth < 901) toggleSidebar(false);
+    }
+
+    function showReportsView() {
+      homeSplitView.classList.add("hidden");
+      reportsView.classList.remove("hidden");
+      assignView.classList.add("hidden");
+      setActiveNavButton(navReportsBtn);
+      renderReports(latestTasks);
+      if (window.innerWidth < 901) toggleSidebar(false);
     }
 
     function showAssignMode(mode) {
       const isRec = mode === "recurring";
       homeSplitView.classList.add("hidden");
+      reportsView.classList.add("hidden");
       assignView.classList.remove("hidden");
       oneTimeAssignPanel.classList.toggle("hidden", isRec);
       recurringAssignPanel.classList.toggle("hidden", !isRec);
       assignHeaderText.textContent = isRec ? "Tekrarlanan Görev Atama" : "Görev Atama";
-      navHomeBtn.classList.remove("active");
-      navOneTimeBtn.classList.toggle("active", !isRec);
-      navRecurringBtn.classList.toggle("active", isRec);
+      setActiveNavButton(isRec ? navRecurringBtn : navOneTimeBtn);
       if (isRec) {
         renderRecurringTasks(latestRecurring);
       }
-      toggleSidebar(false);
+      if (window.innerWidth < 901) toggleSidebar(false);
     }
 
     navHomeBtn.addEventListener("click", showHomeSplit);
+    navReportsBtn.addEventListener("click", showReportsView);
     navOneTimeBtn.addEventListener("click", () => showAssignMode("oneTime"));
     navRecurringBtn.addEventListener("click", () => showAssignMode("recurring"));
     document.getElementById("backToHomeBtn").addEventListener("click", showHomeSplit);
+    document.getElementById("backFromReportsBtn").addEventListener("click", showHomeSplit);
+
+    // Rapor periyot butonları
+    const reportMeta = document.getElementById("reportMeta");
+    const reportTableBody = document.getElementById("reportTableBody");
+    ["repDailyBtn", "repMonthlyBtn", "repYearlyBtn"].forEach((id) => {
+      const btn = document.getElementById(id);
+      btn.addEventListener("click", () => {
+        currentReportPeriod = btn.dataset.period;
+        document.querySelectorAll("#reportsView .sub-tab-btn").forEach((b) => {
+          b.classList.toggle("active", b === btn);
+        });
+        renderReports(latestTasks);
+      });
+    });
+
+    function isInPeriod(date, period, now) {
+      if (!date) return false;
+      if (period === "daily") {
+        return (
+          date.getFullYear() === now.getFullYear() &&
+          date.getMonth() === now.getMonth() &&
+          date.getDate() === now.getDate()
+        );
+      }
+      if (period === "monthly") {
+        return (
+          date.getFullYear() === now.getFullYear() &&
+          date.getMonth() === now.getMonth()
+        );
+      }
+      return date.getFullYear() === now.getFullYear();
+    }
+
+    function renderReports(tasks) {
+      const now = new Date();
+      const periodLabels = {
+        daily: `Günlük rapor (${now.toLocaleDateString("tr-TR")})`,
+        monthly: `Aylık rapor (${now.toLocaleDateString("tr-TR", { month: "long", year: "numeric" })})`,
+        yearly: `Yıllık rapor (${now.getFullYear()})`
+      };
+      reportMeta.textContent = periodLabels[currentReportPeriod] || "";
+
+      const scores = {};
+      validRoles.forEach((r) => { scores[r] = 0; });
+
+      tasks.forEach((t) => {
+        if (t.status !== "tamamlandi") return;
+        const assignee = t.assignee;
+        const creator = t.createdBy;
+        if (!validRoles.includes(assignee)) return;
+        // Kullanıcının kendine atadığı görevler puana dahil edilmez
+        if (creator && creator === assignee) return;
+
+        const completedDate = toDateSafe(t.completedAt) || toDateSafe(t.createdAt);
+        if (!isInPeriod(completedDate, currentReportPeriod, now)) return;
+
+        scores[assignee] = (scores[assignee] || 0) + 1;
+      });
+
+      const rows = Object.entries(scores)
+        .sort((a, b) => b[1] - a[1] || roleLabels[a[0]].localeCompare(roleLabels[b[0]], "tr"));
+
+      reportTableBody.innerHTML = rows.map(([roleKey, points], idx) => {
+        const rank = idx + 1;
+        const rankClass = rank === 1 ? "rank-1" : rank === 2 ? "rank-2" : rank === 3 ? "rank-3" : "";
+        return `
+          <tr>
+            <td><span class="rank-badge ${rankClass}">${rank}</span></td>
+            <td><strong>${escapeHtml(roleLabels[roleKey] || roleKey)}</strong></td>
+            <td><span class="score-pill">${points} puan</span></td>
+            <td>${points} görev</td>
+          </tr>
+        `;
+      }).join("");
+    }
 
     const activeUserBadge = document.getElementById("activeUserBadge");
     const viewRoleSelect = document.getElementById("viewRoleSelect");
@@ -1931,6 +2174,7 @@
       runRecurringCheck(latestRecurring, latestTasks);
       renderMyTasks(latestTasks);
       renderPendingTasks(latestTasks);
+      renderReports(latestTasks);
     }, 60000);
 
     function buildTaskCard(t, showCompleteButton, showEditButton = false) {
@@ -2102,6 +2346,7 @@
       renderMyTasks(tasks);
       renderPendingTasks(tasks);
       renderRecurringTasks(rules);
+      renderReports(tasks);
     }
 
     window.toggleTaskChat = (taskId) => {
@@ -2186,7 +2431,7 @@
       if (e.key === "Escape") {
         if (!imageLightbox.classList.contains("hidden")) closeImageLightbox();
         else if (editingTaskId) closeEditTaskModal();
-        toggleSidebar(false);
+        else toggleSidebar(false);
       }
     });
 
