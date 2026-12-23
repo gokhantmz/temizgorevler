@@ -154,6 +154,29 @@
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
     }
 
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .summary-chip {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .summary-chip.total {
+      background: var(--primary-soft);
+      border-color: #93c5fd;
+      color: #1e40af;
+    }
+
     .card {
       background: var(--card);
       border: 1px solid #e5e7eb;
@@ -719,6 +742,7 @@
         <button type="button" class="sub-tab-btn active" id="pendingSubWaiting" data-pending="waiting">Beklenen</button>
         <button type="button" class="sub-tab-btn" id="pendingSubCompleted" data-pending="completed">Tamamlanan</button>
       </div>
+      <div id="pendingSummary" class="summary-bar"></div>
       <div id="pendingList"></div>
     </section>
   </div>
@@ -1039,6 +1063,7 @@
 
     const taskList = document.getElementById("taskList");
     const pendingList = document.getElementById("pendingList");
+    const pendingSummary = document.getElementById("pendingSummary");
     const recurringList = document.getElementById("recurringList");
     let latestTasks = [];
     let latestRecurring = [];
@@ -1209,7 +1234,7 @@
       const endless = recEndlessInput.checked;
       const endDate = endless ? "" : (recEndDateInput.value || "");
       const monthDay = Math.min(31, Math.max(1, Number(recMonthDayInput.value || 1)));
-      const days = Array.from(selectedDays);
+      const days = Array.from(selectedDays).map(Number);
 
       if (!title) return;
       if (!endless && !endDate) return;
@@ -1238,7 +1263,6 @@
       }
 
       resetRecurringForm();
-      await runRecurringCheck(latestRecurring, latestTasks);
     });
 
     function formatDateKey(date) {
@@ -1253,14 +1277,17 @@
       const todayKey = formatDateKey(now);
       if (!rule.endless && rule.endDate && todayKey > rule.endDate) return false;
 
-      const [hh, mm] = (rule.time || "00:00").split(":").map(Number);
+      if (!rule.time || !/^\d{2}:\d{2}$/.test(rule.time)) return false;
+      const [hh, mm] = rule.time.split(":").map(Number);
       const nowMinutes = now.getHours() * 60 + now.getMinutes();
-      const ruleMinutes = (hh || 0) * 60 + (mm || 0);
+      const ruleMinutes = hh * 60 + mm;
+
+      // Sadece planlanan saat geldiyse veya geçtiyse (aynı gün içinde)
       if (nowMinutes < ruleMinutes) return false;
 
       if (rule.frequency === "daily") return true;
       if (rule.frequency === "weekly") {
-        const days = Array.isArray(rule.days) ? rule.days : [];
+        const days = Array.isArray(rule.days) ? rule.days.map(Number) : [];
         return days.includes(now.getDay());
       }
       if (rule.frequency === "monthly") {
@@ -1283,6 +1310,16 @@
           if (!shouldTriggerToday(rule, now)) continue;
           const repeatKey = `${rule.id}_${todayKey}`;
           if (existingKeys.has(repeatKey)) continue;
+
+          // Kural bugün oluşturulduysa ve oluşturulduğu saat seçilen saatten SONRA ise hemen tetikleme
+          const ruleCreated = toDateSafe(rule.createdAt);
+          if (ruleCreated && formatDateKey(ruleCreated) === todayKey) {
+            const [hh, mm] = rule.time.split(":").map(Number);
+            const ruleMinutes = hh * 60 + mm;
+            const createdMinutes = ruleCreated.getHours() * 60 + ruleCreated.getMinutes();
+            if (createdMinutes > ruleMinutes) continue;
+          }
+
           existingKeys.add(repeatKey);
 
           await addDoc(tasksRef, {
@@ -1413,6 +1450,30 @@
     }
 
     function renderPendingTasks(tasks) {
+      const waitingByRole = tasks.filter(
+        (t) => t.createdBy === viewedRole && t.status !== "tamamlandi"
+      );
+
+      if (!waitingByRole.length) {
+        pendingSummary.innerHTML = `<span class="summary-chip">Beklenen görev yok</span>`;
+      } else {
+        const counts = {};
+        waitingByRole.forEach((t) => {
+          const key = t.assignee || "gokhan";
+          counts[key] = (counts[key] || 0) + 1;
+        });
+
+        const chips = Object.entries(counts)
+          .sort((a, b) => b[1] - a[1])
+          .map(([key, count]) => {
+            const name = escapeHtml(roleLabels[key] || key);
+            return `<span class="summary-chip">${name}: ${count}</span>`;
+          });
+
+        chips.unshift(`<span class="summary-chip total">Toplam: ${waitingByRole.length}</span>`);
+        pendingSummary.innerHTML = chips.join("");
+      }
+
       const assignedByRole = tasks.filter((t) => t.createdBy === viewedRole);
       const filteredTasks = assignedByRole.filter((t) =>
         currentPendingSubTab === "completed" ? t.status === "tamamlandi" : t.status !== "tamamlandi"
@@ -1431,7 +1492,7 @@
 
     function describeFrequency(r) {
       if (r.frequency === "weekly") {
-        const names = (r.days || []).map((d) => dayLabels[d]).filter(Boolean).join(", ");
+        const names = (r.days || []).map((d) => dayLabels[Number(d)]).filter(Boolean).join(", ");
         return `Haftalık (${names || "-"})`;
       }
       if (r.frequency === "monthly") {
