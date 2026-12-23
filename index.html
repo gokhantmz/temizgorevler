@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Temiz Görevler</title>
+  <title>GGTT Görevler</title>
   <meta name="theme-color" content="#2563eb" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=3" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=3" />
@@ -208,6 +208,21 @@
       gap: 10px;
       flex-wrap: wrap;
     }
+
+    .brand-lockup { display:flex; align-items:center; gap:12px; min-width:0; }
+    .brand-mark { width:48px; height:48px; flex:0 0 48px; display:grid; place-items:center; border-radius:14px; background:linear-gradient(145deg,#fff7ed,#dbeafe); box-shadow:0 5px 14px rgba(15,23,42,.10); }
+    .brand-mark svg { width:36px; height:36px; fill:none; stroke:#f97316; stroke-width:4.2; stroke-linecap:round; stroke-linejoin:round; }
+    .brand-mark svg path:first-child { stroke:#172554; stroke-width:3.4; }
+    .brand-copy h2 { margin:0; color:#102344; font-size:clamp(22px,2.4vw,30px); line-height:1.05; letter-spacing:-.7px; }
+    .brand-copy h2 span { color:#f97316; }
+    .brand-copy div { margin-top:5px; color:#52627c; font-size:12px; font-weight:600; letter-spacing:.2px; }
+    .sidebar-pin { display:flex; align-items:center; gap:7px; }
+    .switch-track { width:29px; height:16px; padding:2px; box-sizing:border-box; border-radius:99px; background:#64748b; display:inline-flex; align-items:center; transition:background .2s; }
+    .switch-thumb { width:12px; height:12px; border-radius:50%; background:#fff; transition:transform .2s; }
+    .sidebar-pin.active .switch-track { background:#2563eb; }
+    .sidebar-pin.active .switch-thumb { transform:translateX(13px); }
+    .sidebar-close { min-width:112px; }
+    @media (max-width:600px) { .brand-mark { width:40px;height:40px;flex-basis:40px; } .brand-mark svg { width:30px;height:30px; } .brand-copy div { font-size:10px; } }
 
     .menu-btn {
       width: auto;
@@ -1315,8 +1330,8 @@
       <div class="sidebar-head">
         <div class="sidebar-title">Menü</div>
         <div class="sidebar-head-actions">
-          <button type="button" class="sidebar-pin" id="pinSidebarBtn" onclick="toggleSidebarPin()">Sabitle</button>
-          <button type="button" class="sidebar-close" id="closeSidebarBtn" onclick="toggleSidebar(false)">Gizle</button>
+          <button type="button" class="sidebar-pin" id="pinSidebarBtn" onclick="toggleSidebarPin()" aria-pressed="false"><span class="switch-track"><span class="switch-thumb"></span></span><span>Menüyü Sabitle</span></button>
+          <button type="button" class="sidebar-close" id="closeSidebarBtn" onclick="toggleSidebar(false)" aria-label="Menüyü gizle">Menüyü Göster</button>
         </div>
       </div>
 
@@ -1351,7 +1366,10 @@
         <div class="topbar">
           <div class="topbar-left">
             <button type="button" class="menu-btn" id="menuToggleBtn" onclick="toggleSidebar()">☰ Menü</button>
-            <h2 style="margin: 0;">Temiz Görevler</h2>
+            <div class="brand-lockup" aria-label="GGTT Görevler">
+              <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M17 5h20a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H17a6 6 0 0 1-6-6V11a6 6 0 0 1 6-6Z"/><path d="m9 24 10 10L42 10"/></svg></div>
+              <div class="brand-copy"><h2>GGTT <span>Görevler</span></h2><div>Görev Yönetim ve Takip Sistemi</div></div>
+            </div>
             <button type="button" class="new-alert-badge hidden" id="newTaskAlertBtn" onclick="clearNewTaskAlert()">Yeni görev (0)</button>
           </div>
           <div class="topbar-right">
@@ -1393,7 +1411,7 @@
               <span class="tab-dot hidden" id="myTasksNewDot"></span>
             </button>
             <button type="button" class="home-tab-btn" id="homeTabPending">
-              Beklediğim Görevler
+              <span id="homeTabPendingText">Beklediğim Görevler</span>
             </button>
           </div>
 
@@ -2126,8 +2144,8 @@
     function applySidebarPinState() {
       document.body.classList.toggle("sidebar-pinned", isSidebarPinned);
       pinSidebarBtn.classList.toggle("active", isSidebarPinned);
-      pinSidebarBtn.textContent = isSidebarPinned ? "Sabit" : "Sabitle";
-      closeSidebarBtn.textContent = isSidebarPinned ? "Gizle" : "Kapat";
+      pinSidebarBtn.setAttribute("aria-pressed", String(isSidebarPinned));
+      closeSidebarBtn.textContent = sidebar.classList.contains("open") ? "Menüyü Gizle" : "Menüyü Göster";
     }
 
     window.toggleSidebarPin = () => {
@@ -2299,6 +2317,7 @@
       }
       const nextState = typeof forceState === "boolean" ? forceState : !sidebar.classList.contains("open");
       sidebar.classList.toggle("open", nextState);
+      closeSidebarBtn.textContent = nextState ? "Menüyü Gizle" : "Menüyü Göster";
       sidebarBackdrop.classList.toggle("hidden", !nextState || (isDesktop && isSidebarPinned));
     };
 
@@ -2604,7 +2623,7 @@
       renderAll(latestTasks, latestRecurring);
     });
 
-    const baseTitle = "Temiz Görevler";
+    const baseTitle = "GGTT Görevler";
     let isInitialSnapshot = true;
     const seenTaskIds = new Set();
 
@@ -3017,7 +3036,12 @@
       const activeCount = tasks.filter(
         (t) => t.assignee === viewedRole && t.status !== "tamamlandi"
       ).length;
-      homeTabMyTasksText.textContent = activeCount > 0 ? `Görevlerim (${activeCount})` : "Görevlerim";
+      const waitingCount = tasks.filter(
+        (t) => t.createdBy === viewedRole && t.status !== "tamamlandi"
+      ).length;
+      const homeTabPendingText = document.getElementById("homeTabPendingText");
+      homeTabMyTasksText.textContent = `Görevlerim (${activeCount})`;
+      homeTabPendingText.textContent = `Beklediğim Görevler (${waitingCount})`;
       document.title = unreadNewTaskCount > 0
         ? `🔔 (${unreadNewTaskCount}) ${baseTitle}`
         : (activeCount > 0 ? `(${activeCount}) ${baseTitle}` : baseTitle);
