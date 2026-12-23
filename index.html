@@ -1232,6 +1232,66 @@
     .hidden {
       display: none !important;
     }
+  
+
+    /* GGTT son tasarım: RIVER benzeri daraltılabilir sol menü ve marka form dili */
+    .container { max-width:none !important; width:100%; margin:0 !important; }
+    .main-area { min-width:0; }
+    .topbar { justify-content:space-between; }
+    #assignView { width:100%; max-width:none !important; margin:0 !important; }
+    #assignView > .card:first-child { width:680px; max-width:100%; margin:0 0 12px !important; border:1px solid #e2e8f0; border-radius:13px; padding:14px 18px !important; box-shadow:0 2px 8px rgba(15,35,68,.05); }
+    #oneTimeAssignPanel, #recurringAssignPanel { width:680px; max-width:100% !important; margin:0 !important; }
+    #createBox, #recFormCard { width:100%; padding:18px !important; border:1px solid #dce3ed !important; border-radius:15px !important; background:#fff; box-shadow:0 7px 22px rgba(15,35,68,.07) !important; }
+    #createBox > .section-title, #recFormCard > .section-title { position:relative; display:flex; align-items:center; gap:11px; min-height:48px; margin:0 0 17px !important; padding:11px 14px 11px 48px !important; overflow:hidden; color:#102344 !important; font-size:18px !important; font-weight:800; border:0 !important; border-radius:10px !important; background:linear-gradient(100deg,#eaf2ff 0%,#f6f9ff 76%,#fff7ed 100%) !important; }
+    #createBox > .section-title::before, #recFormCard > .section-title::before { content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:#f97316; }
+    #createBox > .section-title::after, #recFormCard > .section-title::after { content:"✎"; position:absolute; left:15px; top:50%; transform:translateY(-50%); color:#2454b8; font-size:23px; font-weight:700; }
+    #createBox .sub-title, #recFormCard .sub-title { margin:0 0 13px !important; color:#245fc4 !important; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.45px; }
+    #createBox label, #recFormCard label { color:#26364e; font-weight:650; font-size:13px; }
+    #createBox input:not([type=checkbox]), #createBox textarea, #recFormCard input:not([type=checkbox]), #recFormCard textarea, #recFormCard select { border:1px solid #cbd5e1; border-radius:9px; background:#fbfcfe; padding:11px 12px; color:#172554; box-shadow:inset 0 1px 2px rgba(15,23,42,.025); }
+    #createBox input:focus, #createBox textarea:focus, #recFormCard input:focus, #recFormCard textarea:focus, #recFormCard select:focus { outline:none; border-color:#7aa7f8; box-shadow:0 0 0 3px rgba(37,99,235,.10); }
+    #createBox textarea, #recFormCard textarea { min-height:105px; }
+    #createBox .paste-hint, #recFormCard .paste-hint { color:#64748b; font-size:11px; margin:7px 0 13px; }
+    #createBox .assignee-grid, #recFormCard .assignee-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    #createBox .assignee-chip, #recFormCard .assignee-chip { display:flex; align-items:center; gap:9px; min-height:39px; padding:8px 10px; border:1px solid #d4dce8; border-radius:9px; background:#fbfcfe; color:#26364e; font-size:12px; font-weight:650; }
+    #createBox .assignee-chip.all-chip, #recFormCard .assignee-chip.all-chip { grid-column:1/-1; background:#edf5ff; border-color:#a8c9fb; color:#174a9b; }
+    #createBox .assignee-chip:has(input:checked), #recFormCard .assignee-chip:has(input:checked) { background:#eaf2ff; border-color:#91baff; }
+    #createBox .submit-btn, #recFormCard .submit-btn { width:100%; min-height:44px; margin-top:17px; border:0; border-radius:9px; background:linear-gradient(100deg,#1554c8,#245fd6); color:#fff; font-weight:800; box-shadow:0 3px 8px rgba(37,99,235,.18); }
+    #createBox .submit-btn:hover, #recFormCard .submit-btn:hover { filter:brightness(1.05); }
+    #recFormCard .days-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }
+    #recFormCard .day-chip { border-radius:7px; }
+    .sidebar { transform:translateX(0); width:var(--sidebar-w); transition:width .22s ease, transform .22s ease; }
+    .main-area { margin-left:var(--sidebar-w); width:calc(100% - var(--sidebar-w)); transition:margin-left .22s ease,width .22s ease; }
+    body.sidebar-collapsed .sidebar { width:72px; padding:14px 9px; }
+    body.sidebar-collapsed .main-area { margin-left:72px; width:calc(100% - 72px); }
+    body.sidebar-collapsed .sidebar-title, body.sidebar-collapsed .sidebar-close { display:none !important; }
+    body.sidebar-collapsed .sidebar-head { justify-content:center; }
+    body.sidebar-collapsed .sidebar-head-actions { width:100%; justify-content:center; }
+    body.sidebar-collapsed .sidebar-pin { padding:6px; }
+    body.sidebar-collapsed .sidebar-pin::after { content:"›"; color:#fff; font-size:20px; line-height:12px; }
+    body.sidebar-collapsed .switch-track { display:none; }
+    body.sidebar-collapsed .folder-btn { justify-content:center; font-size:0; padding:12px 4px; }
+    body.sidebar-collapsed .folder-btn span:first-child { font-size:0; }
+    body.sidebar-collapsed .folder-btn span:first-child::first-letter { font-size:18px; }
+    body.sidebar-collapsed .folder-btn span:last-child, body.sidebar-collapsed .folder-items { display:none !important; }
+    body.sidebar-collapsed .side-btn { font-size:0; min-height:40px; padding:8px 4px; text-align:center; overflow:hidden; }
+    body.sidebar-collapsed .side-btn::before { display:block; font-size:18px; line-height:22px; }
+    body.sidebar-collapsed #navHomeBtn::before { content:"⌂"; }
+    body.sidebar-collapsed #navOneTimeBtn::before { content:"＋"; }
+    body.sidebar-collapsed #navRecurringBtn::before { content:"↻"; }
+    body.sidebar-collapsed #navCompletedTasksBtn::before { content:"✓"; }
+    body.sidebar-collapsed #navRequestedCompletedTasksBtn::before { content:"▤"; }
+    body.sidebar-collapsed #navScoreReportBtn::before { content:"★"; }
+    body.sidebar-collapsed #navRecurringReportBtn::before { content:"⟳"; }
+    @media (max-width:900px) {
+      .sidebar { transform:translateX(-100%); width:var(--sidebar-w); }
+      .sidebar.open { transform:translateX(0); }
+      .main-area { margin-left:0 !important; width:100% !important; }
+      body.sidebar-collapsed .sidebar { width:var(--sidebar-w); }
+      body.sidebar-collapsed .main-area { margin-left:0 !important; width:100% !important; }
+      #assignView > .card:first-child, #oneTimeAssignPanel, #recurringAssignPanel { width:100%; }
+    }
+    @media (max-width:520px) { #createBox,#recFormCard { padding:13px !important; } #createBox .assignee-grid,#recFormCard .assignee-grid { grid-template-columns:1fr; } }
+
   </style>
 </head>
 <body>
@@ -1352,7 +1412,7 @@
         <div class="sidebar-title">Menü</div>
         <div class="sidebar-head-actions">
           <button type="button" class="sidebar-pin" id="pinSidebarBtn" onclick="toggleSidebarPin()" aria-label="Menüyü sabitle" title="Menüyü sabitle" aria-pressed="false"><span class="switch-track"><span class="switch-thumb"></span></span></button>
-          <button type="button" class="sidebar-close" id="closeSidebarBtn" onclick="toggleSidebar(false)" aria-label="Menüyü gizle" title="Menüyü gizle">×</button>
+          <button type="button" class="sidebar-close" id="closeSidebarBtn" onclick="toggleSidebar(false)" aria-label="Menüyü gizle" title="Menüyü gizle">‹</button>
         </div>
       </div>
 
@@ -2170,11 +2230,17 @@
     const sidebarBackdrop = document.getElementById("sidebarBackdrop");
     let isSidebarPinned = localStorage.getItem(PIN_STORAGE_KEY) === "1";
 
+    const SIDEBAR_COLLAPSED_KEY = "tg_sidebar_collapsed";
+    let isSidebarCollapsed = localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1";
     function applySidebarPinState() {
       document.body.classList.toggle("sidebar-pinned", isSidebarPinned);
+      document.body.classList.toggle("sidebar-collapsed", isSidebarCollapsed);
       pinSidebarBtn.classList.toggle("active", isSidebarPinned);
       pinSidebarBtn.setAttribute("aria-pressed", String(isSidebarPinned));
-      closeSidebarBtn.textContent = sidebar.classList.contains("open") ? "Menüyü Gizle" : "Menüyü Göster";
+      pinSidebarBtn.title = isSidebarPinned ? "Menü sabit" : "Menüyü sabitle";
+      closeSidebarBtn.textContent = isSidebarCollapsed ? "›" : "‹";
+      closeSidebarBtn.title = isSidebarCollapsed ? "Menüyü genişlet" : "Menüyü daralt";
+      closeSidebarBtn.setAttribute("aria-label", closeSidebarBtn.title);
     }
 
     window.toggleSidebarPin = () => {
@@ -2342,15 +2408,18 @@
 
     window.toggleSidebar = (forceState) => {
       const isDesktop = window.innerWidth >= 901;
-      if (forceState === false && isDesktop && isSidebarPinned) {
-        isSidebarPinned = false;
-        localStorage.setItem(PIN_STORAGE_KEY, "0");
+      if (isDesktop) {
+        if (typeof forceState === "boolean") isSidebarCollapsed = !forceState;
+        else isSidebarCollapsed = !isSidebarCollapsed;
+        localStorage.setItem(SIDEBAR_COLLAPSED_KEY, isSidebarCollapsed ? "1" : "0");
+        sidebar.classList.add("open");
         applySidebarPinState();
+        sidebarBackdrop.classList.add("hidden");
+        return;
       }
       const nextState = typeof forceState === "boolean" ? forceState : !sidebar.classList.contains("open");
       sidebar.classList.toggle("open", nextState);
-      closeSidebarBtn.textContent = nextState ? "Menüyü Gizle" : "Menüyü Göster";
-      sidebarBackdrop.classList.toggle("hidden", !nextState || (isDesktop && isSidebarPinned));
+      sidebarBackdrop.classList.toggle("hidden", !nextState);
     };
 
     function setActiveNavButton(btn) {
