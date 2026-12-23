@@ -1353,19 +1353,24 @@
       renderPendingTasks(latestTasks);
     }, 60000);
 
-    function buildTaskCard(t, showCompleteButton) {
-      const isDone = t.status === "tamamlandi";
-      const assigneeText = roleLabels[t.assignee] || t.assignee || "-";
-      const creatorText = roleLabels[t.createdBy] || t.createdBy || "Gökhan Temiz";
-      const createdText = formatDateTime(t.createdAt);
-      const completedText = isDone ? formatDateTime(t.completedAt) : "-";
-      const diffText = isDone
-        ? formatDurationDHM(t.createdAt, t.completedAt)
-        : formatDurationDHM(t.createdAt, new Date());
+function buildTaskCard(t, showCompleteButton, showEditButton = false) {
+  const isDone = t.status === "tamamlandi";
+  const assigneeText = roleLabels[t.assignee] || t.assignee || "-";
+  const creatorText = roleLabels[t.createdBy] || t.createdBy || "Gökhan Temiz";
+  const createdText = formatDateTime(t.createdAt);
+  const completedText = isDone ? formatDateTime(t.completedAt) : "-";
+  const diffText = isDone
+    ? formatDurationDHM(t.createdAt, t.completedAt)
+    : formatDurationDHM(t.createdAt, new Date());
 
-      const completeBtn = showCompleteButton && !isDone
-        ? `<div class="actions"><button type="button" class="done" onclick="completeTask('${t.id}')">Tamamla</button></div>`
-        : "";
+  const buttons = [];
+  if (showCompleteButton && !isDone) {
+    buttons.push(`<button type="button" class="done" onclick="completeTask('${t.id}')">Tamamla</button>`);
+  }
+  if (showEditButton && t.createdBy === lockedRole && !isDone) {
+    buttons.push(`<button type="button" class="edit" onclick="openEditTask('${t.id}')">Düzenle</button>`);
+  }
+  const actionButtons = buttons.length ? `<div class="actions">${buttons.join("")}</div>` : "";
 
       return `
         <div class="card">
@@ -1381,7 +1386,7 @@
             <div><span class="timing-label">Tamamlanma zamanı:</span> ${escapeHtml(completedText)}</div>
             <div><span class="timing-label">${isDone ? "Tamamlanma süresi:" : "Geçen süre:"}</span> <strong>${escapeHtml(diffText)}</strong></div>
           </div>
-          ${completeBtn}
+          ${actionButtons}
           ${buildTaskChatBlock(t)}
         </div>
       `;
@@ -1418,7 +1423,7 @@
         return;
       }
 
-      pendingList.innerHTML = filteredTasks.map((t) => buildTaskCard(t, false)).join("");
+pendingList.innerHTML = filteredTasks.map((t) => buildTaskCard(t, false, true)).join("");
     }
 
     function describeFrequency(r) {
@@ -1512,7 +1517,34 @@
       if (inputEl) inputEl.value = "";
       openChatTaskIds.add(taskId);
     };
+let editingTaskId = null;
 
+window.openEditTask = (id) => {
+  const task = latestTasks.find((item) => item.id === id);
+  if (!task || task.createdBy !== lockedRole || task.status === "tamamlandi") return;
+  editingTaskId = id;
+  document.getElementById("editTitleInput").value = task.title || "";
+  document.getElementById("editDetailInput").value = task.detail || "";
+  document.getElementById("editAssigneeInput").value = validRoles.includes(task.assignee) ? task.assignee : "gokhan";
+  document.getElementById("editTaskModal").classList.remove("hidden");
+};
+
+document.getElementById("cancelEditTaskBtn").addEventListener("click", () => {
+  editingTaskId = null;
+  document.getElementById("editTaskModal").classList.add("hidden");
+});
+
+document.getElementById("saveEditTaskBtn").addEventListener("click", async () => {
+  if (!editingTaskId) return;
+  const title = document.getElementById("editTitleInput").value.trim();
+  const detail = document.getElementById("editDetailInput").value.trim();
+  const assignee = document.getElementById("editAssigneeInput").value;
+  if (!title) return;
+
+  await updateDoc(doc(db, "gorevler", editingTaskId), { title, detail, assignee });
+  editingTaskId = null;
+  document.getElementById("editTaskModal").classList.add("hidden");
+});
     window.completeTask = async (id) => {
       await updateDoc(doc(db, "gorevler", id), {
         status: "tamamlandi",
