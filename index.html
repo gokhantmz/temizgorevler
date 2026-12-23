@@ -633,13 +633,29 @@
       <input id="editTitleInput" />
       <label for="editDetailInput">Görev açıklama</label>
       <textarea id="editDetailInput"></textarea>
-      <label for="editAssigneeInput">Sorumlu</label>
-      <select id="editAssigneeInput">
-        <option value="gokhan">Gökhan Temiz</option>
-        <option value="gamze">Gamze Temiz</option>
-        <option value="toprak">Toprak Temiz</option>
-        <option value="tugra">Tuğra Temiz</option>
-      </select>
+      <label>Sorumlular (eklenen kişiler için ayrı görev oluşturulur)</label>
+      <div class="assignee-grid" id="editAssigneeCheckboxGroup">
+        <label class="assignee-chip all-chip">
+          <input type="checkbox" id="editAssigneeAll" />
+          Tümü (Herkese ata)
+        </label>
+        <label class="assignee-chip">
+          <input type="checkbox" class="edit-assignee-cb" value="gokhan" />
+          Gökhan Temiz
+        </label>
+        <label class="assignee-chip">
+          <input type="checkbox" class="edit-assignee-cb" value="gamze" />
+          Gamze Temiz
+        </label>
+        <label class="assignee-chip">
+          <input type="checkbox" class="edit-assignee-cb" value="toprak" />
+          Toprak Temiz
+        </label>
+        <label class="assignee-chip">
+          <input type="checkbox" class="edit-assignee-cb" value="tugra" />
+          Tuğra Temiz
+        </label>
+      </div>
       <div class="actions">
         <button type="button" class="edit" id="saveEditTaskBtn">Kaydet</button>
         <button type="button" class="cancel-btn" style="margin-top:0;" id="cancelEditTaskBtn">İptal</button>
@@ -879,6 +895,8 @@
     const assigneeCbs = Array.from(document.querySelectorAll(".assignee-cb"));
     const recAssigneeAllCb = document.getElementById("recAssigneeAll");
     const recAssigneeCbs = Array.from(document.querySelectorAll(".rec-assignee-cb"));
+    const editAssigneeAllCb = document.getElementById("editAssigneeAll");
+    const editAssigneeCbs = Array.from(document.querySelectorAll(".edit-assignee-cb"));
     const notifyBtn = document.getElementById("notifyBtn");
     const assignSubTabs = document.getElementById("assignSubTabs");
 
@@ -919,6 +937,7 @@
 
     setupMultiAssigneeGroup(assigneeAllCb, assigneeCbs);
     setupMultiAssigneeGroup(recAssigneeAllCb, recAssigneeCbs);
+    setupMultiAssigneeGroup(editAssigneeAllCb, editAssigneeCbs);
 
     function syncRoleUI() {
       if (isAdmin) {
@@ -1701,15 +1720,16 @@
     };
 
     let editingTaskId = null;
+    let editingTaskOriginalAssignee = null;
     const editTaskModal = document.getElementById("editTaskModal");
     const editTitleInput = document.getElementById("editTitleInput");
     const editDetailInput = document.getElementById("editDetailInput");
-    const editAssigneeInput = document.getElementById("editAssigneeInput");
     const saveEditTaskBtn = document.getElementById("saveEditTaskBtn");
     const cancelEditTaskBtn = document.getElementById("cancelEditTaskBtn");
 
     function closeEditTaskModal() {
       editingTaskId = null;
+      editingTaskOriginalAssignee = null;
       editTaskModal.classList.add("hidden");
       editTaskModal.style.display = "none";
     }
@@ -1718,9 +1738,10 @@
       const task = latestTasks.find((item) => item.id === id);
       if (!task || task.createdBy !== lockedRole || task.status === "tamamlandi") return;
       editingTaskId = id;
+      editingTaskOriginalAssignee = validRoles.includes(task.assignee) ? task.assignee : "gokhan";
       editTitleInput.value = task.title || "";
       editDetailInput.value = task.detail || "";
-      editAssigneeInput.value = validRoles.includes(task.assignee) ? task.assignee : "gokhan";
+      setMultiAssignees(editAssigneeAllCb, editAssigneeCbs, [editingTaskOriginalAssignee]);
       editTaskModal.classList.remove("hidden");
       editTaskModal.style.display = "flex";
     };
@@ -1743,14 +1764,38 @@
       if (!editingTaskId) return;
       const title = editTitleInput.value.trim();
       const detail = editDetailInput.value.trim();
-      const assignee = editAssigneeInput.value;
-      if (!title) return;
+      const selectedAssignees = getSelectedAssignees(editAssigneeCbs);
+      if (!title || !selectedAssignees.length) return;
 
       const targetId = editingTaskId;
+      const primaryAssignee = selectedAssignees.includes(editingTaskOriginalAssignee)
+        ? editingTaskOriginalAssignee
+        : selectedAssignees[0];
+      const extraAssignees = selectedAssignees.filter((r) => r !== primaryAssignee);
+
       closeEditTaskModal();
 
       try {
-        await updateDoc(doc(db, "gorevler", targetId), { title, detail, assignee });
+        await updateDoc(doc(db, "gorevler", targetId), {
+          title,
+          detail,
+          assignee: primaryAssignee
+        });
+        if (extraAssignees.length) {
+          await Promise.all(
+            extraAssignees.map((assignee) =>
+              addDoc(tasksRef, {
+                title,
+                detail,
+                assignee,
+                createdBy: lockedRole,
+                status: "atandi",
+                createdAt: serverTimestamp(),
+                completedAt: null
+              })
+            )
+          );
+        }
       } catch (err) {
         console.error("Görev güncellenemedi:", err);
       }
