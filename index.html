@@ -242,6 +242,48 @@
       flex-wrap: wrap;
     }
 
+    /* Seçenek 2: Üst barda kompakt çevrim içi durumu */
+    .presence-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+
+    .presence-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--surface);
+      white-space: nowrap;
+    }
+
+    .presence-pill.online {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .presence-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #9ca3af;
+      flex-shrink: 0;
+    }
+
+    .presence-pill.online .presence-dot {
+      background: #16a34a;
+    }
+
     .active-user {
       font-size: 13px;
       background: var(--primary-soft);
@@ -1094,6 +1136,7 @@
             <button type="button" class="new-alert-badge hidden" id="newTaskAlertBtn" onclick="clearNewTaskAlert()">Yeni görev (0)</button>
           </div>
           <div class="topbar-right">
+            <div class="presence-bar" id="presenceBar" aria-label="Aile çevrim içi durumu"></div>
             <button type="button" class="notify-btn" id="notifyBtn">Bildirimler gelecek</button>
             <div class="active-user" id="activeUserBadge">Görünüm: Gökhan Temiz</div>
             <select class="view-select hidden" id="viewRoleSelect" aria-label="Görünüm seç">
@@ -1314,7 +1357,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
-      getFirestore, collection, addDoc, updateDoc, deleteDoc, doc,
+      getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, setDoc,
       onSnapshot, query, orderBy, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -1332,6 +1375,7 @@
     const db = getFirestore(app);
     const tasksRef = collection(db, "gorevler");
     const recurringRef = collection(db, "tekrarlanan_gorevler");
+    const presenceRef = collection(db, "kullanici_durumlari");
 
     const roleLabels = {
       gokhan: "Gökhan Temiz",
@@ -1380,6 +1424,95 @@
     let selectedPendingAssignee = "all";
     let currentReportPeriod = "daily";
     let unreadNewTaskCount = 0;
+
+    // Çevrim içi durumu (Seçenek 2: Üst bar)
+    const presenceBar = document.getElementById("presenceBar");
+    let latestPresenceMap = {};
+
+    function isPinOverlayVisible() {
+      const overlay = document.getElementById("pinOverlay");
+      return overlay && overlay.style.display !== "none";
+    }
+
+    async function writePresence(isOnline) {
+      if (!validRoles.includes(lockedRole)) return;
+      try {
+        await setDoc(
+          doc(db, "kullanici_durumlari", lockedRole),
+          {
+            role: lockedRole,
+            online: Boolean(isOnline),
+            lastSeen: serverTimestamp()
+          },
+          { merge: true }
+        );
+      } catch (_) {}
+    }
+
+    function formatLastSeenShort(ts) {
+      const dt = toDateSafe(ts);
+      if (!dt) return "hiç görülmedi";
+      return dt.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function renderPresenceBar() {
+      const nowMs = Date.now();
+      const onlineThresholdMs = 2 * 60 * 1000;
+
+      presenceBar.innerHTML = validRoles.map((role) => {
+        const entry = latestPresenceMap[role];
+        const lastSeenDt = entry ? toDateSafe(entry.lastSeen) : null;
+        const isOnline = Boolean(entry && entry.online && lastSeenDt && (nowMs - lastSeenDt.getTime()) <= onlineThresholdMs);
+        const firstName = (roleLabels[role] || role).split(" ")[0];
+        const title = isOnline
+          ? `${roleLabels[role]} • Çevrim içi`
+          : `${roleLabels[role]} • Son görülme: ${formatLastSeenShort(entry && entry.lastSeen)}`;
+        return `
+          <span class="presence-pill ${isOnline ? "online" : ""}" title="${escapeHtml(title)}">
+            <span class="presence-dot"></span>
+            ${escapeHtml(firstName)}
+          </span>
+        `;
+      }).join("");
+    }
+
+    onSnapshot(presenceRef, (snap) => {
+      const nextMap = {};
+      snap.docs.forEach((d) => {
+        nextMap[d.id] = d.data();
+      });
+      latestPresenceMap = nextMap;
+      renderPresenceBar();
+    });
+
+    if (!isPinOverlayVisible() && document.visibilityState === "visible") {
+      writePresence(true);
+    }
+
+    setInterval(() => {
+      if (!isPinOverlayVisible() && document.visibilityState === "visible") {
+        writePresence(true);
+      }
+      renderPresenceBar();
+    }, 60000);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && !isPinOverlayVisible()) {
+        writePresence(true);
+      } else {
+        writePresence(false);
+      }
+    });
+
+    window.addEventListener("beforeunload", () => {
+      writePresence(false);
+    });
+
+    const origLogout = window.tgLogout;
+    window.tgLogout = function () {
+      writePresence(false);
+      if (typeof origLogout === "function") origLogout();
+    };
 
     const newTaskAlertBtn = document.getElementById("newTaskAlertBtn");
     const myTasksNewDot = document.getElementById("myTasksNewDot");
@@ -2746,9 +2879,9 @@
   <script>
     const USER_PINS = {
       gokhan: "1234",
-      gamze: "1234",
-      toprak: "1234",
-      tugra: "1234"
+      gamze: "2345",
+      toprak: "3456",
+      tugra: "4567"
     };
 
     function checkPinAuth() {
