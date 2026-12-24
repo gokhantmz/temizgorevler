@@ -1,0 +1,40 @@
+          <div id="oneTimeAssignPanel">
+            <div class="card" id="createBox">
+              <h3 class="section-title">Yeni Görev Ata</h3>
+              <div class="sub-title">Görev bilgileri</div>
+
+              <label for="titleInput">Görev başlığı</label>
+              <input id="titleInput" placeholder="Görev başlığı" />
+
+              <label for="detailInput">Görev açıklama</label>
+              <textarea id="detailInput" placeholder="Görev açıklamasını yazabilir veya kopyaladığın JPG/PNG görseli buraya yapıştırabilirsin (Ctrl+V)..."></textarea>
+              <div class="paste-hint">İpucu: Ekran görüntüsü veya JPG kopyalayıp açıklama kutusunda Ctrl+V (mobilde Yapıştır) yapabilirsin.</div>
+              <div id="createImagePreview" class="hidden"></div>
+
+              <label>Sorumlular (bir veya birden fazla seçebilirsin)</label>
+              <div class="assignee-grid" id="assigneeCheckboxGroup">
+                <label class="assignee-chip all-chip">
+                  <input type="checkbox" id="assigneeAll" />
+                  Tümü (Herkese aynı görevi ata)
+                </label>
+                <label class="assignee-chip">
+                  <input type="checkbox" class="assignee-cb" value="gokhan" />
+                  Gökhan Temiz
+                </label>
+                <label class="assignee-chip">
+                  <input type="checkbox" class="assignee-cb" value="gamze" />
+                  Gamze Temiz
+                </label>
+                <label class="assignee-chip">
+                  <input type="checkbox" class="assignee-cb" value="toprak" />
+                  Toprak Temiz
+                </label>
+                <label class="assignee-chip">
+                  <input type="checkbox" class="assignee-cb" value="tugra" />
+                  Tuğra Temiz
+                </label>
+              </div>
+
+              <button type="button" class="submit-btn" id="addBtn">Gönder</button>
+            </div>
+          </div>

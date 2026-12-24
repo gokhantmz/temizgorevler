@@ -1,0 +1,199 @@
+/*
+  GGTT - SUREC_GOREV_ATAMA
+  Bu dosya yalnızca normal Görev Atama ekranının tasarımını kapsar.
+  Seçiciler #oneTimeAssignPanel altında sınırlandırılmıştır;
+  diğer süreçlerin ekranlarına doğrudan stil uygulamaz.
+*/
+
+#oneTimeAssignPanel {
+  width: 680px;
+  max-width: 100%;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+#oneTimeAssignPanel #createBox {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 18px !important;
+  border: 1px solid #dce3ed !important;
+  border-radius: 15px !important;
+  background: #fff;
+  box-shadow: 0 7px 22px rgba(15,35,68,.07) !important;
+  margin-bottom: 12px;
+}
+
+#oneTimeAssignPanel #createBox > .section-title {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 48px;
+  margin: 0 0 17px !important;
+  padding: 11px 14px 11px 48px !important;
+  overflow: hidden;
+  color: #102344 !important;
+  font-size: 18px !important;
+  font-weight: 800;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: linear-gradient(100deg,#eaf2ff 0%,#f6f9ff 76%,#fff7ed 100%) !important;
+}
+
+#oneTimeAssignPanel #createBox > .section-title::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: #f97316;
+}
+
+#oneTimeAssignPanel #createBox > .section-title::after {
+  content: "✎";
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #2454b8;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+#oneTimeAssignPanel #createBox .sub-title {
+  margin: 0 0 13px !important;
+  color: #245fc4 !important;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .45px;
+}
+
+#oneTimeAssignPanel #createBox label {
+  display: block;
+  margin-top: 10px;
+  color: #26364e;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+#oneTimeAssignPanel #createBox input:not([type="checkbox"]),
+#oneTimeAssignPanel #createBox textarea {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 6px;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: #fbfcfe;
+  color: #172554;
+  font-size: 15px;
+  font-family: inherit;
+  box-shadow: inset 0 1px 2px rgba(15,23,42,.025);
+}
+
+#oneTimeAssignPanel #createBox input:focus,
+#oneTimeAssignPanel #createBox textarea:focus {
+  outline: none;
+  border-color: #7aa7f8;
+  box-shadow: 0 0 0 3px rgba(37,99,235,.10);
+}
+
+#oneTimeAssignPanel #createBox textarea {
+  min-height: 105px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+#oneTimeAssignPanel #createBox .paste-hint {
+  margin: 7px 0 13px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+#oneTimeAssignPanel #createBox #createImagePreview {
+  margin-top: 8px;
+}
+
+#oneTimeAssignPanel #createBox .assignee-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
+  margin-top: 6px;
+}
+
+#oneTimeAssignPanel #createBox .assignee-chip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 39px;
+  margin-top: 0;
+  padding: 8px 10px;
+  border: 1px solid #d4dce8;
+  border-radius: 9px;
+  background: #fbfcfe;
+  color: #26364e;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+#oneTimeAssignPanel #createBox .assignee-chip input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  transform: scale(1.15);
+}
+
+#oneTimeAssignPanel #createBox .assignee-chip.all-chip {
+  grid-column: 1 / -1;
+  background: #edf5ff;
+  border-color: #a8c9fb;
+  color: #174a9b;
+}
+
+#oneTimeAssignPanel #createBox .assignee-chip:has(input:checked) {
+  background: #eaf2ff;
+  border-color: #91baff;
+}
+
+#oneTimeAssignPanel #createBox .submit-btn {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 17px;
+  padding: 12px;
+  border: 0 !important;
+  border-radius: 9px;
+  background: linear-gradient(100deg,#f97316,#ea650c) !important;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(249,115,22,.18) !important;
+  cursor: pointer;
+}
+
+#oneTimeAssignPanel #createBox .submit-btn:hover {
+  filter: brightness(1.05);
+}
+
+#oneTimeAssignPanel .hidden {
+  display: none !important;
+}
+
+@media (max-width: 720px) {
+  #oneTimeAssignPanel {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  #oneTimeAssignPanel #createBox {
+    padding: 13px !important;
+  }
+
+  #oneTimeAssignPanel #createBox .assignee-grid {
+    grid-template-columns: 1fr;
+  }
+}
