@@ -1332,6 +1332,12 @@
 .task-quick-icon:hover,.task-quick-icon[aria-expanded="true"]{background:#183454!important;transform:translateY(-1px);box-shadow:0 6px 14px rgba(16,36,63,.22)!important}
 .task-quick-icon:focus-visible{outline:3px solid rgba(249,115,22,.35)!important;outline-offset:2px}
 .task-quick-menu{position:absolute;right:0;top:calc(100% + 9px);z-index:12000;width:218px;padding:7px;background:#fff;border:1px solid #dce4ef;border-radius:13px;box-shadow:0 16px 38px rgba(15,35,65,.2);display:none}
+/* Açılan hızlı işlem menüsünün ilk satır dahil diğer tablo satırlarının arkasında kalmasını önler. */
+.task-list-table tbody tr.task-quick-row-open{position:relative;z-index:12001}
+.task-list-table tbody tr.task-quick-row-open td:last-child{position:relative;z-index:12002}
+.task-list-table tbody tr.task-quick-row-open .task-quick-wrap{z-index:12003}
+.task-list-table tbody tr.task-quick-row-open .task-quick-menu{z-index:12004}
+
 .task-quick-menu.open{display:block;animation:taskQuickIn .14s ease-out}
 .task-quick-menu:before{content:"";position:absolute;right:13px;top:-6px;width:11px;height:11px;background:#fff;border-left:1px solid #dce4ef;border-top:1px solid #dce4ef;transform:rotate(45deg)}
 .task-quick-menu button{width:100%!important;display:flex!important;align-items:center!important;gap:10px!important;padding:10px 11px!important;margin:0!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#24344b!important;text-align:left!important;font-size:12px!important;font-weight:700!important;cursor:pointer!important;box-shadow:none!important}
@@ -3949,13 +3955,21 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     }
 
     window.toggleTaskQuickMenu = (event,id) => {
-      event.preventDefault(); event.stopPropagation();
+      if (event) { event.preventDefault(); event.stopPropagation(); }
       const menu = document.getElementById(`taskQuickMenu_${id}`);
-      if (!menu) return;
+      if (!menu) { console.warn('Hızlı işlem menüsü bulunamadı:', id); return; }
       const willOpen = !menu.classList.contains('open');
       document.querySelectorAll('.task-quick-menu.open').forEach(el => el.classList.remove('open'));
       document.querySelectorAll('.task-quick-icon[aria-expanded="true"]').forEach(el => el.setAttribute('aria-expanded','false'));
-      if (willOpen) { menu.classList.add('open'); const button = menu.parentElement.querySelector('.task-quick-icon'); if(button) button.setAttribute('aria-expanded','true'); }
+      document.querySelectorAll('.task-quick-row-open').forEach(el => el.classList.remove('task-quick-row-open'));
+      if (willOpen) {
+        menu.classList.add('open');
+        const wrap = menu.closest('.task-quick-wrap');
+        const button = wrap ? wrap.querySelector('.task-quick-icon') : null;
+        const row = menu.closest('tr');
+        if (button) button.setAttribute('aria-expanded','true');
+        if (row) row.classList.add('task-quick-row-open');
+      }
     };
 
     window.runTaskQuickAction = async (id,mode,action) => {
@@ -3973,6 +3987,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
       if (event.target.closest('.task-quick-wrap')) return;
       document.querySelectorAll('.task-quick-menu.open').forEach(el => el.classList.remove('open'));
       document.querySelectorAll('.task-quick-icon[aria-expanded="true"]').forEach(el => el.setAttribute('aria-expanded','false'));
+      document.querySelectorAll('.task-quick-row-open').forEach(el => el.classList.remove('task-quick-row-open'));
     });
 
     function buildTaskListTable(tasks, mode) {
