@@ -516,7 +516,7 @@
     /* Ana Sayfa 2 Sekme */
     .home-tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
       margin-bottom: 14px;
       background: #e5e7eb;
@@ -777,6 +777,8 @@
     .task-list-table .task-chat-cell .chat-box { margin: 0; }
     .task-status { display: inline-block; padding: 4px 8px; border-radius: 999px; background: #e5e7eb; color: #374151; font-size: 11px; font-weight: 700; white-space: nowrap; }
     .task-status.done { background: #dcfce7; color: #166534; }
+    .task-status.review { background: #fef3c7; color: #92400e; }
+    .task-status.returned { background: #ffedd5; color: #9a3412; }
     @media (max-width: 700px) {
       .task-list-table { min-width: 700px; }
     }
@@ -1550,6 +1552,9 @@
             <button type="button" class="home-tab-btn" id="homeTabPending">
               <span id="homeTabPendingText">Beklediğim Görevler</span>
             </button>
+            <button type="button" class="home-tab-btn" id="homeTabControl">
+              <span id="homeTabControlText">Kontrol Bekleyenler</span>
+            </button>
           </div>
 
           <div id="myTasksView">
@@ -1559,6 +1564,14 @@
           <div id="pendingView" class="hidden">
             <div id="pendingSummary" class="summary-bar"></div>
             <div id="pendingList"></div>
+          </div>
+
+          <div id="controlView" class="hidden">
+            <div class="card" style="margin-bottom:12px;">
+              <h3 class="section-title" style="margin:0 0 5px;">Görev Kontrol ve Onay</h3>
+              <div class="meta" style="margin:0;">Sorumluların tamamlayıp onayınıza gönderdiği görevleri buradan inceleyebilirsiniz.</div>
+            </div>
+            <div id="controlList"></div>
           </div>
         </section>
 
@@ -1804,7 +1817,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
       getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, setDoc,
-      onSnapshot, query, orderBy, serverTimestamp
+      onSnapshot, query, orderBy, serverTimestamp, arrayUnion
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -2466,8 +2479,11 @@
     const homeView = document.getElementById("homeView");
     const homeTabMyTasks = document.getElementById("homeTabMyTasks");
     const homeTabPending = document.getElementById("homeTabPending");
+    const homeTabControl = document.getElementById("homeTabControl");
     const myTasksView = document.getElementById("myTasksView");
     const pendingView = document.getElementById("pendingView");
+    const controlView = document.getElementById("controlView");
+    const controlList = document.getElementById("controlList");
     const reportsView = document.getElementById("reportsView");
     const completedTasksView = document.getElementById("completedTasksView");
     const requestedCompletedTasksView = document.getElementById("requestedCompletedTasksView");
@@ -2497,18 +2513,23 @@
 
     function showHomeTab(tabName) {
       const isPending = tabName === "pending";
-      myTasksView.classList.toggle("hidden", isPending);
+      const isControl = tabName === "control";
+      myTasksView.classList.toggle("hidden", isPending || isControl);
       pendingView.classList.toggle("hidden", !isPending);
-      homeTabMyTasks.classList.toggle("active", !isPending);
+      controlView.classList.toggle("hidden", !isControl);
+      homeTabMyTasks.classList.toggle("active", !isPending && !isControl);
       homeTabPending.classList.toggle("active", isPending);
+      homeTabControl.classList.toggle("active", isControl);
       if (!isPending) {
         unreadNewTaskCount = 0;
         renderNewTaskAlert();
       }
+      if (isControl) renderControlTasks(latestTasks);
     }
 
     homeTabMyTasks.addEventListener("click", () => showHomeTab("myTasks"));
     homeTabPending.addEventListener("click", () => showHomeTab("pending"));
+    homeTabControl.addEventListener("click", () => showHomeTab("control"));
 
     function hideMainViews() {
       homeView.classList.add("hidden");
@@ -3280,14 +3301,19 @@
 
     function updateBadgeCount(tasks) {
       const activeCount = tasks.filter(
-        (t) => t.assignee === viewedRole && t.status !== "tamamlandi"
+        (t) => t.assignee === viewedRole && !["tamamlandi", "kontrol_bekliyor"].includes(t.status)
       ).length;
       const waitingCount = tasks.filter(
-        (t) => t.createdBy === viewedRole && t.status !== "tamamlandi"
+        (t) => t.createdBy === viewedRole && !["tamamlandi", "kontrol_bekliyor"].includes(t.status)
+      ).length;
+      const controlCount = tasks.filter(
+        (t) => t.createdBy === viewedRole && t.status === "kontrol_bekliyor"
       ).length;
       const homeTabPendingText = document.getElementById("homeTabPendingText");
+      const homeTabControlText = document.getElementById("homeTabControlText");
       homeTabMyTasksText.textContent = `Görevlerim (${activeCount})`;
       homeTabPendingText.textContent = `Beklediğim Görevler (${waitingCount})`;
+      homeTabControlText.textContent = `Kontrol (${controlCount})`;
       document.title = unreadNewTaskCount > 0
         ? `🔔 (${unreadNewTaskCount}) ${baseTitle}`
         : (activeCount > 0 ? `(${activeCount}) ${baseTitle}` : baseTitle);
@@ -3312,7 +3338,7 @@
             const task = { id: change.doc.id, ...change.doc.data() };
             if (!seenTaskIds.has(task.id)) {
               seenTaskIds.add(task.id);
-              if (task.assignee === lockedRole && task.status !== "tamamlandi") {
+              if (task.assignee === lockedRole && !["tamamlandi", "kontrol_bekliyor"].includes(task.status)) {
                 notifyNewTask(task);
               }
             }
@@ -3394,6 +3420,7 @@
         const emptyMessages = {
           mine: "Yapılacak göreviniz bulunmuyor.",
           pending: "Beklediğiniz görev bulunmuyor.",
+          control: "Kontrolünüzü bekleyen görev bulunmuyor.",
           completed: "Tamamladığınız görev bulunmuyor.",
           requestedCompleted: "Talep ettiğiniz ve tamamlanan görev bulunmuyor."
         };
@@ -3402,26 +3429,34 @@
 
       const rows = tasks.map((t) => {
         const isDone = t.status === "tamamlandi";
+        const isReview = t.status === "kontrol_bekliyor";
+        const isReturned = t.status === "duzeltme_istendi";
         const assigneeText = escapeHtml(getRoleLabel(t.assignee));
         const creatorText = escapeHtml(getRoleLabel(t.createdBy || "gokhan"));
         const createdText = escapeHtml(formatDateTime(t.createdAt));
-        const statusText = isDone ? "Tamamlandı" : "Atandı";
-        const statusClass = isDone ? "done" : "";
+        const statusText = isDone ? "Onaylandı" : isReview ? "Kontrol Bekliyor" : isReturned ? "Düzeltme İstendi" : "Atandı";
+        const statusClass = isDone ? "done" : isReview ? "review" : isReturned ? "returned" : "";
         const imageHtml = t.imageData
           ? `<img src="${t.imageData}" class="task-img-thumb" alt="Görev görseli" onclick="openImageLightbox(this.src)" />`
           : "";
 
         const actions = [];
-        if (mode === "mine" && !isDone) {
-          actions.push(`<button type="button" class="done" onclick="completeTask('${t.id}')">Tamamla</button>`);
+        if (mode === "mine" && !isDone && !isReview) {
+          actions.push(`<button type="button" class="done" onclick="completeTask('${t.id}')">Kontrole Gönder</button>`);
         }
-        if (mode === "pending" && !isDone && t.createdBy === lockedRole) {
+        if (mode === "pending" && !isDone && !isReview && t.createdBy === lockedRole) {
           actions.push(`<button type="button" class="edit" onclick="openEditTask('${t.id}')">Düzenle</button>`);
+        }
+        if (mode === "control" && isReview && t.createdBy === lockedRole) {
+          actions.push(`<button type="button" class="done" onclick="approveTask('${t.id}')">Onayla</button>`);
+          actions.push(`<button type="button" class="edit" onclick="returnTaskForRevision('${t.id}')">Düzeltme İste</button>`);
         }
         const actionHtml = actions.join("");
         const personRole = mode === "mine" ? (t.createdBy || "gokhan") : (t.assignee || "gokhan");
         const personAvatar = buildTaskPersonAvatar(personRole);
         const personName = mode === "mine" ? creatorText : assigneeText;
+        const reviewNote = isReturned && t.reviewNote ? `<div class="meta" style="color:#b45309;font-weight:700;">Düzeltme notu: ${escapeHtml(t.reviewNote)}</div>` : "";
+        const submittedText = isReview && t.submittedAt ? `<div class="meta">Kontrole gönderildi: ${escapeHtml(formatDateTime(t.submittedAt))}</div>` : "";
 
         return `
           <tr>
@@ -3432,7 +3467,7 @@
                   <div class="task-name">${escapeHtml(t.title || "-")}</div>
                   <div class="task-detail">${escapeHtml(t.detail || "-")}</div>
                   <div class="meta">${mode === "mine" ? "Gönderen" : "Sorumlu"}: ${personName}</div>
-                  ${imageHtml}
+                  ${reviewNote}${submittedText}${imageHtml}
                 </div>
               </div>
             </td>
@@ -3456,7 +3491,7 @@
     }
 
     function renderMyTasks(tasks) {
-      const myTasks = tasks.filter((t) => t.assignee === viewedRole && t.status !== "tamamlandi");
+      const myTasks = tasks.filter((t) => t.assignee === viewedRole && !["tamamlandi", "kontrol_bekliyor"].includes(t.status));
       taskList.innerHTML = buildTaskListTable(myTasks, "mine");
     }
 
@@ -3474,7 +3509,7 @@
     function renderPendingTasks(tasks) {
       // Ana sayfada yalnızca kullanıcının başkalarına atadığı ve henüz
       // tamamlanmamış görevler gösterilir. Tamamlananlar ayrı rapordadır.
-      const waitingTasks = tasks.filter((t) => t.createdBy === viewedRole && t.status !== "tamamlandi");
+      const waitingTasks = tasks.filter((t) => t.createdBy === viewedRole && !["tamamlandi", "kontrol_bekliyor"].includes(t.status));
       if (!waitingTasks.length) {
         selectedPendingAssignee = "all";
         pendingSummary.innerHTML = `<button type="button" class="summary-chip active">Beklenen görev yok</button>`;
@@ -3509,6 +3544,18 @@
         : waitingTasks.filter((t) => (t.assignee || "gokhan") === selectedPendingAssignee);
 
       pendingList.innerHTML = buildTaskListTable(filteredTasks, "pending");
+    }
+
+
+    function renderControlTasks(tasks) {
+      const controlTasks = tasks
+        .filter((t) => t.createdBy === viewedRole && t.status === "kontrol_bekliyor")
+        .sort((a, b) => {
+          const da = toDateSafe(a.submittedAt);
+          const db = toDateSafe(b.submittedAt);
+          return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
+        });
+      controlList.innerHTML = buildTaskListTable(controlTasks, "control");
     }
 
     function renderRequestedCompletedTasks(tasks) {
@@ -3577,6 +3624,7 @@
     function renderAll(tasks, rules) {
       renderMyTasks(tasks);
       renderPendingTasks(tasks);
+      renderControlTasks(tasks);
       renderCompletedTasks(tasks);
       renderRequestedCompletedTasks(tasks);
       renderRecurringTasks(rules);
@@ -3719,9 +3767,44 @@
     });
 
     window.completeTask = async (id) => {
+      const task = latestTasks.find((item) => item.id === id);
+      if (!task || task.assignee !== lockedRole || ["tamamlandi", "kontrol_bekliyor"].includes(task.status)) return;
+      const nowEntry = { action: "kontrole_gonderildi", by: lockedRole, byName: getRoleLabel(lockedRole), at: new Date().toISOString() };
+      await updateDoc(doc(db, "gorevler", id), {
+        status: "kontrol_bekliyor",
+        submittedAt: serverTimestamp(),
+        completedAt: null,
+        reviewNote: "",
+        reviewHistory: arrayUnion(nowEntry)
+      });
+    };
+
+    window.approveTask = async (id) => {
+      const task = latestTasks.find((item) => item.id === id);
+      if (!task || task.createdBy !== lockedRole || task.status !== "kontrol_bekliyor") return;
+      const approvedEntry = { action: "onaylandi", by: lockedRole, byName: getRoleLabel(lockedRole), at: new Date().toISOString() };
       await updateDoc(doc(db, "gorevler", id), {
         status: "tamamlandi",
-        completedAt: serverTimestamp()
+        completedAt: serverTimestamp(),
+        approvedAt: serverTimestamp(),
+        approvedBy: lockedRole,
+        reviewNote: "",
+        reviewHistory: arrayUnion(approvedEntry)
+      });
+    };
+
+    window.returnTaskForRevision = async (id) => {
+      const task = latestTasks.find((item) => item.id === id);
+      if (!task || task.createdBy !== lockedRole || task.status !== "kontrol_bekliyor") return;
+      const note = window.prompt("Görevde hangi düzeltmeler yapılmalı? Açıklamanı yaz:");
+      if (note === null) return;
+      if (!note.trim()) { alert("Düzeltme istemek için açıklama yazmalısın."); return; }
+      const revisionEntry = { action: "duzeltme_istendi", by: lockedRole, byName: getRoleLabel(lockedRole), note: note.trim(), at: new Date().toISOString() };
+      await updateDoc(doc(db, "gorevler", id), {
+        status: "duzeltme_istendi",
+        reviewNote: note.trim(),
+        returnedAt: serverTimestamp(),
+        reviewHistory: arrayUnion(revisionEntry)
       });
     };
 
