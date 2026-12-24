@@ -1624,11 +1624,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .ggtt-chat-modal-card{border:1px solid #e1e6ef!important}
 /* Overview strip: values are read from the app's live tab counters, not hard-coded. */
 .ggtt-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:0 0 16px}
-.ggtt-overview-card{min-width:0;width:100%;display:flex;align-items:center;gap:13px;padding:15px 16px;background:#fff;border:1px solid #e3e8f0;border-radius:15px;box-shadow:0 4px 13px rgba(20,36,58,.045);font:inherit;text-align:left;cursor:pointer;transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease;color:inherit}
-.ggtt-overview-card:hover{border-color:#f6b77f;box-shadow:0 7px 18px rgba(20,36,58,.09);transform:translateY(-1px)}
-.ggtt-overview-card:focus-visible{outline:3px solid rgba(249,115,22,.28);outline-offset:2px}
-.ggtt-overview-card.active{border-color:#f59a45;box-shadow:0 0 0 2px rgba(249,115,22,.12),0 5px 15px rgba(20,36,58,.07);background:linear-gradient(135deg,#fff 0%,#fffaf5 100%)}
-.ggtt-overview-copy{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.ggtt-overview-card{min-width:0;display:flex;align-items:center;gap:13px;padding:15px 16px;background:#fff;border:1px solid #e3e8f0;border-radius:15px;box-shadow:0 4px 13px rgba(20,36,58,.045)}
 .ggtt-overview-icon{width:43px;height:43px;flex:0 0 43px;border-radius:13px;display:grid;place-items:center;font-size:21px;font-weight:850;background:#fff0e4;color:#f97316}
 .ggtt-overview-card:nth-child(2) .ggtt-overview-icon{background:#eaf2ff;color:#3478df}
 .ggtt-overview-card:nth-child(3) .ggtt-overview-icon{background:#e8f7ed;color:#18934b}
@@ -1637,7 +1633,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 @media(max-width:1100px){.ggtt-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar-right{flex-wrap:wrap;justify-content:flex-end}}
 @media(min-width:901px){body.sidebar-pinned .main-area{margin-left:var(--sidebar-w)!important;width:calc(100% - var(--sidebar-w))!important}}
 @media(max-width:900px){.main-area{padding:12px!important}.container{width:100%!important}.topbar{align-items:flex-start}.brand-copy .brand-tagline{display:none}.ggtt-overview{gap:8px}.ggtt-overview-card{padding:11px}.ggtt-overview-icon{width:36px;height:36px;flex-basis:36px}}
-@media(max-width:520px){.ggtt-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.ggtt-overview-label{font-size:10px}.ggtt-overview-value{font-size:20px}.main-area{padding:9px!important}}
+@media(max-width:520px){.ggtt-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.ggtt-overview-label{font-size:10px}.ggtt-overview-value{font-size:20px}.home-tabs{grid-template-columns:1fr!important}.home-tab-btn{min-height:42px}.main-area{padding:9px!important}}
+
+/* Tek seçim alanı: eski sekme satırı işlevsel referans olarak DOM'da kalır, görünmez. */
+.home-tabs{display:none!important}
+.ggtt-overview-card{appearance:none;-webkit-appearance:none;width:100%;min-height:72px;text-align:left;font:inherit;cursor:pointer;transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease;background:#fff;border:1px solid #e3e8f0}
+.ggtt-overview-card:hover{border-color:#f5a45f;box-shadow:0 7px 18px rgba(20,36,58,.09);transform:translateY(-1px)}
+.ggtt-overview-card:focus-visible{outline:3px solid rgba(249,115,22,.28);outline-offset:2px}
+.ggtt-overview-card.is-selected{border:1.5px solid #f28a32;box-shadow:0 0 0 3px rgba(249,115,22,.10),0 4px 13px rgba(20,36,58,.05)}
+.ggtt-overview-copy{display:flex;flex-direction:column;min-width:0}
+@media(max-width:520px){.ggtt-overview{grid-template-columns:1fr!important}.ggtt-overview-card{min-height:64px}}
 
 </style>
 </head>
@@ -1867,18 +1872,27 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 
         <!-- Ana Sayfa: 2 sekme -->
         <section id="homeView">
-          <div class="ggtt-overview" id="ggttOverview" aria-label="Görev listesi seçimi">
-            <button type="button" class="ggtt-overview-card active" id="homeTabMyTasks" aria-controls="myTasksView" aria-pressed="true">
-              <span class="ggtt-overview-icon" aria-hidden="true">◷</span>
-              <span class="ggtt-overview-copy"><span class="ggtt-overview-label" id="homeTabMyTasksText">Görevlerim</span><span class="ggtt-overview-value" id="ggttOverviewMine">—</span><span class="tab-dot hidden" id="myTasksNewDot"></span></span>
+          <div class="ggtt-overview" id="ggttOverview" aria-label="Görev kategorileri">
+            <button type="button" class="ggtt-overview-card is-selected" id="overviewCardMine" data-home-tab="myTasks" aria-pressed="true" aria-controls="myTasksView">
+              <span class="ggtt-overview-icon" aria-hidden="true">◷</span><span class="ggtt-overview-copy"><span class="ggtt-overview-label">Görevlerim</span><span class="ggtt-overview-value" id="ggttOverviewMine">—</span></span>
             </button>
-            <button type="button" class="ggtt-overview-card" id="homeTabPending" aria-controls="pendingView" aria-pressed="false">
-              <span class="ggtt-overview-icon" aria-hidden="true">➜</span>
-              <span class="ggtt-overview-copy"><span class="ggtt-overview-label" id="homeTabPendingText">Beklediğim Görevler</span><span class="ggtt-overview-value" id="ggttOverviewPending">—</span></span>
+            <button type="button" class="ggtt-overview-card" id="overviewCardPending" data-home-tab="pending" aria-pressed="false" aria-controls="pendingView">
+              <span class="ggtt-overview-icon" aria-hidden="true">➜</span><span class="ggtt-overview-copy"><span class="ggtt-overview-label">Beklediğim Görevler</span><span class="ggtt-overview-value" id="ggttOverviewPending">—</span></span>
             </button>
-            <button type="button" class="ggtt-overview-card" id="homeTabControl" aria-controls="controlView" aria-pressed="false">
-              <span class="ggtt-overview-icon" aria-hidden="true">✓</span>
-              <span class="ggtt-overview-copy"><span class="ggtt-overview-label" id="homeTabControlText">Kontrol Etmem Gereken Görevler</span><span class="ggtt-overview-value" id="ggttOverviewControl">—</span></span>
+            <button type="button" class="ggtt-overview-card" id="overviewCardControl" data-home-tab="control" aria-pressed="false" aria-controls="controlView">
+              <span class="ggtt-overview-icon" aria-hidden="true">✓</span><span class="ggtt-overview-copy"><span class="ggtt-overview-label">Kontrol Etmem Gereken</span><span class="ggtt-overview-value" id="ggttOverviewControl">—</span></span>
+            </button>
+          </div>
+          <div class="home-tabs" role="tablist">
+            <button type="button" class="home-tab-btn active" id="homeTabMyTasks">
+              <span id="homeTabMyTasksText">Görevlerim</span>
+              <span class="tab-dot hidden" id="myTasksNewDot"></span>
+            </button>
+            <button type="button" class="home-tab-btn" id="homeTabPending">
+              <span id="homeTabPendingText">Beklediğim Görevler</span>
+            </button>
+            <button type="button" class="home-tab-btn" id="homeTabControl">
+              <span id="homeTabControlText">Kontrol Etmem Gereken Görevler</span>
             </button>
           </div>
 
@@ -2895,9 +2909,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
       homeTabMyTasks.classList.toggle("active", !isPending && !isControl);
       homeTabPending.classList.toggle("active", isPending);
       homeTabControl.classList.toggle("active", isControl);
-      homeTabMyTasks.setAttribute("aria-pressed", String(!isPending && !isControl));
-      homeTabPending.setAttribute("aria-pressed", String(isPending));
-      homeTabControl.setAttribute("aria-pressed", String(isControl));
+      const overviewSelections = [
+        [document.getElementById("overviewCardMine"), !isPending && !isControl],
+        [document.getElementById("overviewCardPending"), isPending],
+        [document.getElementById("overviewCardControl"), isControl]
+      ];
+      overviewSelections.forEach(([card, selected]) => {
+        if (!card) return;
+        card.classList.toggle("is-selected", selected);
+        card.setAttribute("aria-pressed", selected ? "true" : "false");
+      });
       if (!isPending) {
         unreadNewTaskCount = 0;
         renderNewTaskAlert();
@@ -2908,6 +2929,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     homeTabMyTasks.addEventListener("click", () => showHomeTab("myTasks"));
     homeTabPending.addEventListener("click", () => showHomeTab("pending"));
     homeTabControl.addEventListener("click", () => showHomeTab("control"));
+
+    // Üstteki özet kartları tek kategori seçme alanıdır; mevcut sekme mantığına yönlendirir.
+    document.getElementById("overviewCardMine").addEventListener("click", () => homeTabMyTasks.click());
+    document.getElementById("overviewCardPending").addEventListener("click", () => homeTabPending.click());
+    document.getElementById("overviewCardControl").addEventListener("click", () => homeTabControl.click());
 
     function hideMainViews() {
       homeView.classList.add("hidden");
