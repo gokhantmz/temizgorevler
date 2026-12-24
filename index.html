@@ -1414,179 +1414,23 @@
       .brand-copy { align-items:flex-start; flex-direction:column; gap:3px; }
       .brand-copy .brand-tagline { padding:0; border:0; white-space:normal; font-size:10px; }
     }
+  
+/* GGTT bağımsız sohbet paneli */
+#ggttChatLauncher{position:fixed;right:28px;bottom:28px;z-index:12000;width:58px;height:58px;border:0;border-radius:20px;background:linear-gradient(145deg,#3478f6,#5146e8);color:#fff;box-shadow:0 12px 30px #2349a64a;display:grid;place-items:center;cursor:grab;touch-action:none;transition:transform .18s,box-shadow .18s}
+#ggttChatLauncher:hover{transform:translateY(-3px);box-shadow:0 16px 34px #2349a65c}#ggttChatLauncher svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ggttChatBadge{position:absolute;right:-5px;top:-6px;min-width:21px;height:21px;padding:0 5px;border-radius:99px;background:#ef4444;color:#fff;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;border:2px solid #fff}
+#ggttChatWindow{position:fixed;right:28px;bottom:98px;width:min(680px,calc(100vw - 28px));height:min(490px,calc(100vh - 125px));z-index:11999;background:#fff;border:1px solid #e4e9f2;border-radius:22px;box-shadow:0 22px 70px #10234430;display:none;overflow:hidden;color:#18243a}
+#ggttChatWindow.open{display:grid;grid-template-columns:245px minmax(0,1fr)}
+.ggtt-chat-side{min-width:0;border-right:1px solid #edf0f5;background:#fff;display:flex;flex-direction:column}
+.ggtt-chat-side-head{padding:17px 15px 12px;display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:15px}
+.ggtt-chat-side-actions{display:flex;gap:6px}.ggtt-chat-icon-btn{width:30px;height:30px;border:0;border-radius:10px;background:#f1f5fb;color:#4b5c76;cursor:pointer;font-size:17px}
+#ggttChatSearch{margin:0 12px 12px;width:calc(100% - 24px);box-sizing:border-box;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;outline:none;font:inherit;font-size:12px}
+#ggttChatList{overflow:auto;flex:1;padding:0 7px 10px}.ggtt-chat-item{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:0;border-radius:13px;padding:10px;background:#fff;cursor:pointer;color:#1e293b}.ggtt-chat-item:hover,.ggtt-chat-item.active{background:#edf3ff}.ggtt-chat-avatar{width:39px;height:39px;flex:0 0 39px;border-radius:14px;background:#e7efff;color:#2758bb;display:grid;place-items:center;font-weight:800;font-size:12px}.ggtt-chat-item-main{min-width:0;flex:1}.ggtt-chat-item-name{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ggtt-chat-item-preview{font-size:10px;color:#8490a2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}.ggtt-chat-item-meta{display:flex;flex-direction:column;align-items:flex-end;gap:5px}.ggtt-chat-unread{min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#2563eb;color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center}
+.ggtt-chat-main{min-width:0;display:flex;flex-direction:column;background:#f7f9fc}.ggtt-chat-main-head{height:62px;box-sizing:border-box;padding:12px 17px;background:#fff;border-bottom:1px solid #edf0f5;display:flex;align-items:center;justify-content:space-between;gap:8px}.ggtt-chat-room-title{font-size:13px;font-weight:850}.ggtt-chat-room-sub{font-size:10px;color:#8994a5;margin-top:3px}.ggtt-chat-main-actions{display:flex;gap:6px}.ggtt-chat-main-actions button{border:0;border-radius:9px;background:#f1f5f9;padding:7px 9px;color:#53627a;cursor:pointer}
+#ggttChatMessages{flex:1;overflow:auto;padding:17px;display:flex;flex-direction:column;gap:10px}.ggtt-chat-bubble{max-width:82%;align-self:flex-start;background:#fff;border:1px solid #edf0f5;border-radius:15px 15px 15px 5px;padding:9px 11px;box-shadow:0 2px 7px #10234408}.ggtt-chat-bubble.mine{align-self:flex-end;background:#eaf1ff;border-color:#dce7ff;border-radius:15px 15px 5px 15px}.ggtt-chat-bubble-author{font-size:10px;font-weight:800;color:#45639a;margin-bottom:4px}.ggtt-chat-bubble-text{font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.ggtt-chat-bubble-foot{font-size:9px;color:#8994a5;text-align:right;margin-top:5px}.ggtt-chat-composer{display:flex;gap:8px;padding:12px;background:#fff;border-top:1px solid #edf0f5}.ggtt-chat-composer textarea{flex:1;resize:none;min-height:40px;max-height:90px;border:1px solid #dfe6f0;border-radius:12px;padding:10px 12px;font:inherit;font-size:12px;outline:none}.ggtt-chat-send{border:0;border-radius:12px;padding:0 16px;background:#2563eb;color:#fff;font-weight:800;cursor:pointer}.ggtt-chat-empty{margin:auto;text-align:center;color:#8994a5;font-size:12px;padding:20px}.ggtt-chat-read{color:#2563eb;font-weight:800}.ggtt-chat-modal{position:absolute;inset:0;background:#14213b70;display:none;align-items:center;justify-content:center;padding:15px}.ggtt-chat-modal.show{display:flex}.ggtt-chat-modal-card{background:#fff;border-radius:18px;padding:18px;width:min(390px,100%);max-height:90%;overflow:auto;box-shadow:0 20px 60px #0003}.ggtt-chat-modal-card h3{margin:0 0 13px;font-size:16px}.ggtt-chat-modal-card input[type=text]{width:100%;box-sizing:border-box;padding:10px;border:1px solid #dbe3ef;border-radius:10px;margin:6px 0 12px}.ggtt-chat-member{display:flex;align-items:center;gap:9px;padding:9px;border-radius:10px;background:#f7f9fc;margin:6px 0;font-size:12px}.ggtt-chat-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}.ggtt-chat-modal-actions button{border:0;border-radius:10px;padding:9px 13px;cursor:pointer;font-weight:750}.ggtt-chat-primary{background:#2563eb;color:#fff}.ggtt-chat-secondary{background:#eef2f7;color:#475569}
+@media(max-width:560px){#ggttChatWindow{right:8px!important;bottom:82px!important;width:calc(100vw - 16px);height: min(72vh,600px)}#ggttChatWindow.open{grid-template-columns:118px minmax(0,1fr)}.ggtt-chat-side-head{padding:12px 8px;font-size:12px}.ggtt-chat-item{gap:5px;padding:8px 5px}.ggtt-chat-avatar{width:30px;height:30px;flex-basis:30px;border-radius:10px}.ggtt-chat-item-preview{display:none}.ggtt-chat-item-name{font-size:10px}.ggtt-chat-unread{font-size:9px;min-width:16px;height:16px}}
 
-
-    /* GGTT sol menü marka başlığı: RIVER tarzı kompakt kurumsal görünüm */
-    .ggtt-sidebar-head {
-      min-height:62px !important;
-      padding:2px 0 16px !important;
-      margin:0 0 14px !important;
-      display:flex !important;
-      align-items:center !important;
-      justify-content:space-between !important;
-      gap:10px !important;
-      border-bottom:1px solid rgba(226,237,255,.17) !important;
-    }
-    .ggtt-sidebar-brand {
-      min-width:0;
-      display:flex;
-      align-items:center;
-      gap:10px;
-      padding:0;
-      margin:0;
-      border:0;
-      background:transparent;
-      color:#f8fbff;
-      cursor:pointer;
-      text-align:left;
-    }
-    .ggtt-sidebar-logo {
-      width:38px;
-      height:38px;
-      flex:0 0 38px;
-      display:grid;
-      place-items:center;
-      border-radius:11px;
-      background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
-      border:1px solid rgba(255,255,255,.16);
-      box-shadow:0 5px 15px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.12);
-    }
-    .ggtt-sidebar-logo svg { width:27px; height:27px; fill:none; stroke:#ff941f; stroke-width:2.8; stroke-linecap:round; stroke-linejoin:round; }
-    .ggtt-sidebar-logo svg rect { fill:rgba(255,148,31,.07); }
-    .ggtt-sidebar-logo svg circle { fill:#ff941f; stroke:none; }
-    .ggtt-sidebar-wordmark { color:#f8fbff; font-size:24px; font-weight:850; letter-spacing:2.3px; line-height:1; }
-    .ggtt-sidebar-brand:hover .ggtt-sidebar-wordmark { color:#ffb15c; }
-    .ggtt-sidebar-pin {
-      width:38px !important;
-      min-width:38px !important;
-      height:38px !important;
-      padding:0 !important;
-      display:grid !important;
-      place-items:center !important;
-      border-radius:50% !important;
-      color:#dce8fb !important;
-      background:rgba(255,255,255,.075) !important;
-      border:1px solid rgba(255,255,255,.23) !important;
-      box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 3px 10px rgba(0,0,0,.12);
-      transition:background .18s ease,border-color .18s ease,transform .18s ease !important;
-    }
-    .ggtt-sidebar-pin svg { width:19px !important; height:19px !important; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; transition:transform .2s ease; }
-    .ggtt-sidebar-pin:hover { background:rgba(37,99,235,.82) !important; border-color:rgba(147,197,253,.8) !important; transform:translateY(-1px); }
-    body.sidebar-collapsed .ggtt-sidebar-head { justify-content:center !important; padding-bottom:13px !important; }
-    body.sidebar-collapsed .ggtt-sidebar-brand { justify-content:center; }
-    body.sidebar-collapsed .ggtt-sidebar-wordmark { display:none; }
-    body.sidebar-collapsed .ggtt-sidebar-pin { position:absolute; right:6px; top:7px; width:25px !important; min-width:25px !important; height:25px !important; opacity:.0; }
-    body.sidebar-collapsed .sidebar-head-actions { position:absolute; top:7px; right:6px; width:auto !important; }
-    body.sidebar-collapsed .ggtt-sidebar-pin { opacity:1; }
-    body.sidebar-collapsed .ggtt-sidebar-pin svg { transform:rotate(180deg); }
-    @media (max-width:900px) {
-      body.sidebar-collapsed .ggtt-sidebar-head { justify-content:space-between !important; }
-      body.sidebar-collapsed .ggtt-sidebar-wordmark { display:inline; }
-      body.sidebar-collapsed .ggtt-sidebar-pin { position:static; width:38px !important; min-width:38px !important; height:38px !important; }
-      body.sidebar-collapsed .sidebar-head-actions { position:static; width:auto !important; }
-      body.sidebar-collapsed .ggtt-sidebar-pin svg { transform:none; }
-    }
-
-
-    /* Görevi düzenleyerek yeniden oluşturma penceresi */
-    .reschedule-modal-card { max-width: 560px; }
-    .reschedule-modal-card .modal-subtitle { color: var(--muted); font-size: 13px; margin: -4px 0 14px; }
-    .reschedule-modal-card label { display:block; margin:12px 0 5px; font-size:13px; font-weight:700; color:var(--text); }
-    .reschedule-modal-card input, .reschedule-modal-card textarea, .reschedule-modal-card select { width:100%; box-sizing:border-box; }
-    .reschedule-modal-card textarea { min-height:120px; resize:vertical; }
-    .reschedule-modal-card .reschedule-help { margin-top:7px; font-size:12px; color:var(--muted); line-height:1.5; }
-
-    /* Bağımsız birebir sohbet – sağ kenarda kompakt ve modern tasarım */
-    .direct-chat-launcher {
-      position:fixed !important; left:auto !important; right:18px !important;
-      top:50% !important; bottom:auto !important; transform:translateY(-50%);
-      z-index:12010 !important; width:58px !important; min-width:58px !important;
-      max-width:58px !important; height:58px !important; min-height:58px !important;
-      padding:0 !important; margin:0 !important; box-sizing:border-box !important;
-      display:flex !important; align-items:center !important; justify-content:center !important;
-      gap:0 !important; border:1px solid rgba(255,255,255,.72) !important;
-      border-radius:19px !important; color:#fff !important;
-      background:linear-gradient(145deg,#3478f6 0%,#5949d8 100%) !important;
-      box-shadow:0 10px 28px rgba(43,83,190,.28),inset 0 1px 0 rgba(255,255,255,.24) !important;
-      cursor:pointer; transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;
-    }
-    .direct-chat-launcher:hover { filter:saturate(1.08); box-shadow:0 14px 34px rgba(43,83,190,.34),inset 0 1px 0 rgba(255,255,255,.24) !important; }
-    .direct-chat-launcher { touch-action:none; cursor:grab; user-select:none; }
-    .direct-chat-launcher.is-dragging { cursor:grabbing; transition:none !important; }
-    .direct-chat-contact-unread { display:inline-flex; align-items:center; justify-content:center; min-width:19px; height:19px; padding:0 5px; margin-left:5px; border-radius:999px; background:#ef4444; color:#fff; font-size:10px; font-weight:800; box-sizing:border-box; }
-    .direct-chat-contact-total { display:block; margin-top:2px; color:#a0a9b8; font-size:9px; font-weight:600; }
-    .direct-chat-launcher > span:first-child { display:grid; place-items:center; width:26px; height:26px; font-size:0; }
-    .direct-chat-launcher > span:first-child::before { content:""; width:23px; height:19px; display:block; border:2px solid #fff; border-radius:7px; position:relative; box-sizing:border-box; }
-    .direct-chat-launcher > span:first-child::after { content:""; position:absolute; width:7px; height:7px; border-left:2px solid #fff; border-bottom:2px solid #fff; transform:skewY(-35deg); margin:17px 0 0 -12px; }
-    .direct-chat-launcher .direct-chat-launcher-count { position:absolute; top:-6px; right:-6px; display:none; min-width:20px; height:20px; padding:0 5px; border:2px solid #fff; border-radius:999px; background:#ef4444; color:#fff; font-size:10px; font-weight:800; align-items:center; justify-content:center; box-sizing:border-box; }
-    .direct-chat-window {
-      position:fixed !important; left:auto !important; right:88px !important;
-      top:50% !important; bottom:auto !important; transform:translateY(-50%);
-      z-index:12009 !important; width:min(760px,calc(100vw - 126px)) !important;
-      height:min(620px,calc(100vh - 64px)) !important; min-height:380px;
-      display:flex; box-sizing:border-box; background:#fff;
-      border:1px solid rgba(203,213,225,.85); border-radius:22px;
-      overflow:hidden; box-shadow:0 24px 70px rgba(15,23,42,.22),0 4px 14px rgba(15,23,42,.07);
-      animation:directChatIn .22s ease-out;
-    }
-    @keyframes directChatIn { from { opacity:0; transform:translate(10px,-50%) scale(.985); } to { opacity:1; transform:translate(0,-50%) scale(1); } }
-    .direct-chat-window.hidden { display:none !important; }
-    .direct-chat-sidebar { width:250px; flex:0 0 250px; border-right:1px solid #e9edf4; display:flex; flex-direction:column; background:linear-gradient(180deg,#fbfcff 0%,#f7f9fd 100%); min-width:0; }
-    .direct-chat-side-head { padding:20px 17px 15px; border-bottom:1px solid #e9edf4; background:rgba(255,255,255,.82); }
-    .direct-chat-brand { display:flex; justify-content:space-between; align-items:center; font-weight:800; color:#172554; font-size:15px; letter-spacing:-.2px; }
-    .direct-chat-search { width:100%; box-sizing:border-box; margin:13px 0 0 !important; border:1px solid #e1e7f0 !important; border-radius:12px !important; padding:10px 12px !important; background:#f8fafc !important; font-size:12px !important; outline:none; }
-    .direct-chat-search:focus { border-color:#8db4ff !important; box-shadow:0 0 0 3px rgba(59,130,246,.10); }
-    .direct-chat-contact-list { overflow-y:auto; flex:1; padding:10px; }
-    .direct-chat-contact { width:100%; box-sizing:border-box; display:flex; align-items:center; gap:10px; border:1px solid transparent; border-radius:14px; background:transparent; padding:11px 10px; margin:3px 0; text-align:left; cursor:pointer; color:#1f2937; transition:background .16s ease,border-color .16s ease,transform .16s ease; }
-    .direct-chat-contact:hover { background:#fff; border-color:#e7edf6; transform:translateY(-1px); }
-    .direct-chat-contact.active { background:#edf4ff; border-color:#d8e6ff; box-shadow:0 3px 10px rgba(37,99,235,.06); }
-    .direct-chat-avatar { width:42px; height:42px; flex:0 0 42px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:13px; overflow:hidden; box-shadow:0 2px 7px rgba(15,23,42,.12); }
-    .direct-chat-avatar img { width:100%; height:100%; object-fit:cover; }
-    .direct-chat-contact-copy { min-width:0; flex:1; display:flex; flex-direction:column; gap:4px; }
-    .direct-chat-contact-name { display:block; font-size:12px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .direct-chat-contact-preview { display:block; max-width:100%; color:#8792a3; font-size:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0; }
-    .direct-chat-contact-time { color:#9ca3af; font-size:10px; white-space:nowrap; align-self:flex-start; }
-    .direct-chat-main { flex:1; min-width:0; display:flex; flex-direction:column; background:#f5f7fb; }
-    .direct-chat-main-head { min-height:70px; padding:14px 20px; display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,.96); border-bottom:1px solid #e9edf4; }
-    .direct-chat-main-title { font-size:15px; font-weight:800; color:#1f2937; letter-spacing:-.2px; }
-    .direct-chat-main-subtitle { font-size:11px; color:#8a94a6; margin-top:5px; }
-    .direct-chat-close { width:34px !important; min-width:34px !important; height:34px; padding:0 !important; margin:0 !important; border:1px solid #e8edf4 !important; border-radius:50% !important; background:#f7f9fc !important; color:#64748b !important; font-size:19px; cursor:pointer; }
-    .direct-chat-close:hover { background:#eef3fb !important; color:#1e40af !important; }
-    .direct-chat-messages { flex:1; overflow-y:auto; padding:22px; display:flex; flex-direction:column; gap:12px; background:radial-gradient(circle at 20% 0%,rgba(219,234,254,.32),transparent 34%),#f5f7fb; }
-    .direct-chat-empty { margin:auto; max-width:280px; text-align:center; color:#8b95a5; font-size:13px; line-height:1.7; }
-    .direct-chat-bubble { max-width:76%; align-self:flex-start; background:#fff; border:1px solid #e7ebf2; border-radius:16px 16px 16px 5px; padding:11px 14px; color:#273244; font-size:13px; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; box-shadow:0 3px 10px rgba(15,23,42,.045); }
-    .direct-chat-bubble.mine { align-self:flex-end; background:linear-gradient(145deg,#e7f0ff,#dceaff); border-color:#cfe0ff; border-radius:16px 16px 5px 16px; }
-    .direct-chat-message-meta { display:flex; justify-content:space-between; gap:14px; margin-bottom:5px; color:#718096; font-size:10px; font-weight:700; }
-    .direct-chat-compose { display:flex; gap:10px; padding:15px 17px; background:#fff; border-top:1px solid #e9edf4; align-items:flex-end; }
-    .direct-chat-compose textarea { flex:1; min-width:0; min-height:43px; max-height:110px; resize:vertical; margin:0 !important; border:1px solid #e0e7f0 !important; border-radius:13px !important; padding:11px 13px !important; background:#fbfcfe !important; font-size:13px !important; }
-    .direct-chat-send { width:auto !important; min-width:82px !important; height:43px; margin:0 !important; border:0 !important; border-radius:13px !important; padding:0 16px !important; background:linear-gradient(135deg,#3478f6,#315fd5) !important; color:#fff !important; font-weight:800; cursor:pointer; box-shadow:0 4px 12px rgba(49,95,213,.18); }
-    .direct-chat-send:disabled { opacity:.5; cursor:not-allowed; box-shadow:none; }
-    .direct-chat-contact-heading { padding:8px 12px 3px; color:#8b95a5; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.5px; }
-    .direct-chat-error { padding:12px; margin:10px; color:#991b1b; background:#fee2e2; border-radius:11px; font-size:11px; }
-    @media(max-width:760px) {
-      .direct-chat-launcher { right:10px !important; width:50px !important; min-width:50px !important; max-width:50px !important; height:50px !important; min-height:50px !important; border-radius:16px !important; }
-      .direct-chat-window { right:68px !important; width:calc(100vw - 82px) !important; height:min(620px,calc(100vh - 36px)) !important; min-height:320px; }
-      .direct-chat-sidebar { width:118px; flex-basis:118px; }
-      .direct-chat-side-head { padding:12px 8px; }
-      .direct-chat-brand { font-size:11px; }
-      .direct-chat-contact { padding:9px 5px; gap:6px; flex-wrap:wrap; }
-      .direct-chat-avatar { width:30px; height:30px; flex-basis:30px; }
-      .direct-chat-contact-time { display:none; }
-      .direct-chat-contact-preview { display:none; }
-      .direct-chat-contact-name { font-size:10px; }
-      .direct-chat-main-head { padding:12px; }
-      .direct-chat-messages { padding:12px; }
-      .direct-chat-bubble { max-width:90%; }
-      .direct-chat-compose { padding:10px; gap:7px; }
-      .direct-chat-send { min-width:64px !important; padding:0 10px !important; }
-    }
-    @media(max-width:420px) {
-      .direct-chat-window { right:62px !important; width:calc(100vw - 72px) !important; }
-      .direct-chat-sidebar { width:92px; flex-basis:92px; }
-      .direct-chat-contact-name { white-space:normal; overflow-wrap:anywhere; }
-    }
-
-  </style>
+</style>
 </head>
 <body>
   <div id="ggttSplash" role="status" aria-label="GGTT Görevler yükleniyor">
@@ -1726,70 +1570,14 @@
     </div>
   </div>
 
-
-
-  <!-- Görevi Düzenle ve Yeniden Oluştur -->
-  <div id="rescheduleModal" class="modal-backdrop hidden" style="display:none;">
-    <div class="modal-card reschedule-modal-card" role="dialog" aria-modal="true" aria-labelledby="rescheduleModalTitle">
-      <h3 class="section-title" id="rescheduleModalTitle">Görevi Düzenle ve Yeniden Oluştur</h3>
-      <p class="modal-subtitle">Yeni görev oluşturulmadan önce bilgileri gözden geçirebilir ve değiştirebilirsin.</p>
-      <label for="rescheduleTitleInput">Görev başlığı</label>
-      <input id="rescheduleTitleInput" maxlength="180" placeholder="Görev başlığı" />
-      <label for="rescheduleDetailInput">Görev açıklaması</label>
-      <textarea id="rescheduleDetailInput" placeholder="Görev açıklaması"></textarea>
-      <label for="rescheduleAssigneeInput">Sorumlu</label>
-      <select id="rescheduleAssigneeInput"></select>
-      <label for="rescheduleDateInput">Yeni atanma tarihi</label>
-      <input id="rescheduleDateInput" type="date" />
-      <div class="reschedule-help">Görev, seçilen tarihte Türkiye saatiyle 07.00'de atanır. Bugün için yalnızca 07.00 öncesinde tarih seçilebilir.</div>
-      <div id="rescheduleModalError" class="meta" style="color:#b91c1c;font-weight:700;margin-top:8px;min-height:18px;"></div>
-      <div class="actions">
-        <button type="button" class="edit" id="saveRescheduleBtn">Yeniden Oluştur</button>
-        <button type="button" class="cancel-btn" style="margin-top:0;" id="cancelRescheduleBtn">Vazgeç</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Görevlerden bağımsız birebir sohbet -->
-  <button type="button" id="directChatLauncher" class="direct-chat-launcher" aria-label="Bağımsız sohbeti aç" title="Sohbeti aç · Sürükleyerek taşı">
-    <span aria-hidden="true">Sohbet</span><span id="directChatUnreadBadge" class="direct-chat-launcher-count" aria-live="polite">0</span>
-  </button>
-  <section id="directChatWindow" class="direct-chat-window hidden" aria-label="Bağımsız sohbet">
-    <aside class="direct-chat-sidebar">
-      <div class="direct-chat-side-head">
-        <div class="direct-chat-brand"><span>Konuşmalar</span><span id="directChatOnlineCount" style="font-size:10px;color:#8792a3;font-weight:600;">4 kullanıcı</span></div>
-        <input id="directChatSearch" class="direct-chat-search" type="search" placeholder="Kişi veya konuşma ara..." />
-      </div>
-      <div id="directChatContactList" class="direct-chat-contact-list"></div>
-    </aside>
-    <div class="direct-chat-main">
-      <div class="direct-chat-main-head">
-        <div><div id="directChatMainTitle" class="direct-chat-main-title">Bir konuşma seç</div><div id="directChatMainSubtitle" class="direct-chat-main-subtitle">Kişilerden birini seçerek mesajlaşmaya başlayabilirsin.</div></div>
-        <button type="button" id="directChatCloseBtn" class="direct-chat-close" aria-label="Sohbeti kapat">×</button>
-      </div>
-      <div id="directChatMessages" class="direct-chat-messages"><div class="direct-chat-empty">Soldaki kişilerden birini seçerek bağımsız bir görüşme başlat.</div></div>
-      <form id="directChatCompose" class="direct-chat-compose">
-        <textarea id="directChatInput" rows="1" maxlength="4000" placeholder="Mesaj yaz..." disabled></textarea>
-        <button id="directChatSendBtn" class="direct-chat-send" type="submit" disabled>Gönder</button>
-      </form>
-    </div>
-  </section>
-
   <div id="sidebarBackdrop" class="sidebar-backdrop hidden" onclick="toggleSidebar(false)"></div>
 
   <div class="app-shell">
     <aside id="sidebar" class="sidebar" aria-label="Sol menü">
-      <div class="sidebar-head ggtt-sidebar-head">
-        <button type="button" class="ggtt-sidebar-brand" id="sidebarBrandBtn" onclick="document.getElementById('navHomeBtn').click()" aria-label="GGTT ana sayfa" title="GGTT Görevler ana sayfa">
-          <span class="ggtt-sidebar-logo" aria-hidden="true">
-            <svg viewBox="0 0 48 48"><rect x="8" y="7" width="32" height="36" rx="7"/><path d="M17 17h15M17 25h15M17 33h9"/><circle cx="12" cy="17" r="1.5"/><circle cx="12" cy="25" r="1.5"/><circle cx="12" cy="33" r="1.5"/></svg>
-          </span>
-          <span class="ggtt-sidebar-wordmark">GGTT</span>
-        </button>
+      <div class="sidebar-head">
+        <div class="sidebar-title">Menü</div>
         <div class="sidebar-head-actions">
-          <button type="button" class="sidebar-close ggtt-sidebar-pin" id="closeSidebarBtn" onclick="toggleSidebar()" aria-label="Menüyü daralt" title="Menüyü daralt">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5h8l-1.2 5 3.2 3.1v1.2H6v-1.2l3.2-3.1L8 4.5Z"/><path d="M12 13.8v6.1"/></svg>
-          </button>
+          <button type="button" class="sidebar-close" id="closeSidebarBtn" onclick="toggleSidebar()" aria-label="Menüyü daralt" title="Menüyü daralt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button>
         </div>
       </div>
 
@@ -1981,8 +1769,7 @@
             <label for="scheduledTitle">Görev başlığı</label><input id="scheduledTitle">
             <label for="scheduledDetail">Görev açıklaması</label><textarea id="scheduledDetail"></textarea>
             <label for="scheduledAssignee">Sorumlu</label><select id="scheduledAssignee"></select>
-            <label for="scheduledAt">Atanma tarihi</label><input id="scheduledAt" type="date">
-            <div class="meta" style="margin:8px 0 12px;">Görev, seçilen tarihte Türkiye saatiyle 07.00'de atanır. Bugün için 07.00 geçtikten sonra kayıt oluşturulamaz.</div>
+            <label for="scheduledAt">Atanma tarihi ve saati</label><input id="scheduledAt" type="datetime-local">
             <button type="button" class="submit-btn" id="saveScheduledBtn">Zamanlı Görevi Kaydet</button>
           </div>
           <div class="card"><h3 class="section-title">Bekleyen Zamanlı Görevler</h3><div id="scheduledList"></div></div>
@@ -2169,11 +1956,30 @@
     </div>
   </div>
 
+
+  <!-- GGTT Bağımsız Sohbet -->
+  <button id="ggttChatLauncher" type="button" aria-label="Sohbetleri aç" title="Bağımsız sohbetleri aç">
+    <svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z"/><path d="M8 10h8M8 14h5"/></svg><span id="ggttChatBadge"></span>
+  </button>
+  <section id="ggttChatWindow" aria-label="Bağımsız sohbet paneli">
+    <aside class="ggtt-chat-side">
+      <div class="ggtt-chat-side-head"><span>Konuşmalar</span><div class="ggtt-chat-side-actions"><button class="ggtt-chat-icon-btn" id="ggttNewGroupBtn" title="Grup oluştur">＋</button><button class="ggtt-chat-icon-btn" id="ggttChatClose" title="Kapat">×</button></div></div>
+      <input id="ggttChatSearch" type="search" placeholder="Kişi veya konuşma ara..." />
+      <div id="ggttChatList"><div class="ggtt-chat-empty">Konuşmalar yükleniyor…</div></div>
+    </aside>
+    <section class="ggtt-chat-main">
+      <header class="ggtt-chat-main-head"><div><div class="ggtt-chat-room-title" id="ggttChatRoomTitle">Bir konuşma seç</div><div class="ggtt-chat-room-sub" id="ggttChatRoomSub">Görevlerden bağımsız özel sohbet</div></div><div class="ggtt-chat-main-actions"><button id="ggttGroupInfoBtn" type="button" title="Grup bilgisi" style="display:none">Üyeler</button></div></header>
+      <div id="ggttChatMessages"><div class="ggtt-chat-empty">Mesajlaşmaya başlamak için soldan bir kişi seçin veya yeni grup oluşturun.</div></div>
+      <form class="ggtt-chat-composer" id="ggttChatComposer"><textarea id="ggttChatText" placeholder="Mesaj yaz..." rows="1" disabled></textarea><button class="ggtt-chat-send" id="ggttChatSend" type="submit" disabled>Gönder</button></form>
+    </section>
+    <div class="ggtt-chat-modal" id="ggttGroupModal"><div class="ggtt-chat-modal-card"><h3>Yeni grup oluştur</h3><label style="font-size:11px;font-weight:750">Grup adı</label><input id="ggttGroupName" type="text" maxlength="60" placeholder="Örn. Aile Grubu"/><div style="font-size:11px;font-weight:750;margin:3px 0 8px">Katılımcılar</div><div id="ggttGroupMembers"></div><div class="ggtt-chat-modal-actions"><button class="ggtt-chat-secondary" id="ggttGroupCancel" type="button">Vazgeç</button><button class="ggtt-chat-primary" id="ggttGroupCreate" type="button">Grubu Oluştur</button></div></div></div>
+  </section>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
       getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, setDoc,
-      onSnapshot, query, orderBy, where, serverTimestamp, arrayUnion, writeBatch
+      onSnapshot, query, orderBy, serverTimestamp, arrayUnion
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -3529,359 +3335,6 @@
       `;
     }
 
-    // Bağımsız birebir sohbetler: gorevler/{id}/mesajlar alanından tamamen ayrıdır.
-    const directChatsRef = collection(db, "sohbetler");
-    const directChatLauncher = document.getElementById("directChatLauncher");
-    const directChatWindow = document.getElementById("directChatWindow");
-    const directChatContactList = document.getElementById("directChatContactList");
-    const directChatMessages = document.getElementById("directChatMessages");
-    const directChatMainTitle = document.getElementById("directChatMainTitle");
-    const directChatMainSubtitle = document.getElementById("directChatMainSubtitle");
-    const directChatInput = document.getElementById("directChatInput");
-    const directChatSendBtn = document.getElementById("directChatSendBtn");
-    const directChatCompose = document.getElementById("directChatCompose");
-    const directChatSearch = document.getElementById("directChatSearch");
-    const directChatUnreadBadge = document.getElementById("directChatUnreadBadge");
-    let directConversations = [];
-    let activeDirectConversationId = null;
-    let activeDirectOtherRole = null;
-    let directConversationUnsubscribe = null;
-    let directMessageUnsubscribe = null;
-    let directMessages = [];
-    let directChatHasError = false;
-    const directConversationStats = new Map();
-    const directStatsUnsubscribers = new Map();
-    const directSeenMessageIds = new Map();
-    let directAudioContext = null;
-    let directLastReadWrite = 0;
-
-    function directConversationId(roleA, roleB) {
-      return [roleA, roleB].sort().join("__");
-    }
-
-    function directConversationTime(conversation) {
-      return toDateSafe(conversation.lastMessageAt || conversation.updatedAt || conversation.createdAt);
-    }
-
-    function directUnreadField() { return `lastReadAt_${lockedRole}`; }
-
-    function updateDirectLauncherCount() {
-      const total = [...directConversationStats.values()].reduce((sum, item) => sum + (item.unread || 0), 0);
-      directChatUnreadBadge.textContent = total > 99 ? "99+" : String(total);
-      directChatUnreadBadge.style.display = total > 0 ? "inline-flex" : "none";
-      directChatLauncher.setAttribute("aria-label", total ? `Bağımsız sohbeti aç, ${total} okunmamış mesaj` : "Bağımsız sohbeti aç");
-    }
-
-    function playDirectMessageSound() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        directAudioContext = directAudioContext || new AudioCtx();
-        if (directAudioContext.state === "suspended") directAudioContext.resume();
-        const ctx = directAudioContext;
-        const oscillator = ctx.createOscillator();
-        const gain = ctx.createGain();
-        oscillator.type = "sine";
-        oscillator.frequency.setValueAtTime(880, ctx.currentTime);
-        oscillator.frequency.setValueAtTime(660, ctx.currentTime + 0.11);
-        gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.24);
-        oscillator.connect(gain); gain.connect(ctx.destination);
-        oscillator.start(); oscillator.stop(ctx.currentTime + 0.25);
-      } catch (error) { console.warn("Bildirim sesi çalınamadı:", error); }
-    }
-
-    async function markDirectConversationRead(conversationId) {
-      if (!conversationId) return;
-      const now = Date.now();
-      if (now - directLastReadWrite < 700) return;
-      directLastReadWrite = now;
-      try {
-        await updateDoc(doc(db, "sohbetler", conversationId), {
-          [directUnreadField()]: serverTimestamp()
-        });
-        const stat = directConversationStats.get(conversationId);
-        if (stat) { stat.unread = 0; directConversationStats.set(conversationId, stat); }
-        updateDirectLauncherCount();
-        renderDirectConversationList();
-      } catch (error) {
-        console.warn("Sohbet okundu bilgisi güncellenemedi:", error);
-      }
-    }
-
-    function syncDirectConversationStats() {
-      const activeIds = new Set(directConversations.map(c => c.id));
-      for (const [id, unsub] of directStatsUnsubscribers.entries()) {
-        if (!activeIds.has(id)) { unsub(); directStatsUnsubscribers.delete(id); directConversationStats.delete(id); directSeenMessageIds.delete(id); }
-      }
-      directConversations.forEach(conversation => {
-        if (directStatsUnsubscribers.has(conversation.id)) return;
-        const otherRole = (conversation.participants || []).find(role => role !== lockedRole);
-        if (!otherRole) return;
-        const messagesQuery = query(collection(db, "sohbetler", conversation.id, "mesajlar"), orderBy("createdAt", "asc"));
-        let firstSnapshot = true;
-        const unsub = onSnapshot(messagesQuery, snapshot => {
-          const messages = snapshot.docs.map(item => ({id:item.id,...item.data()}));
-          const previousIds = directSeenMessageIds.get(conversation.id) || new Set();
-          const currentIds = new Set(messages.map(m => m.id));
-          const incomingNew = messages.filter(m => m.sender === otherRole && !previousIds.has(m.id));
-          const latestConversation = directConversations.find(item => item.id === conversation.id) || conversation;
-          const readAt = toDateSafe(latestConversation[directUnreadField()]);
-          const unread = messages.filter(m => m.sender === otherRole && (!readAt || (toDateSafe(m.createdAt)?.getTime() || 0) > readAt.getTime())).length;
-          const incomingTotal = messages.filter(m => m.sender === otherRole).length;
-          directConversationStats.set(conversation.id, { unread, incomingTotal, total: messages.length });
-          directSeenMessageIds.set(conversation.id, currentIds);
-          updateDirectLauncherCount();
-          renderDirectConversationList();
-          if (!firstSnapshot && incomingNew.length && !(activeDirectConversationId === conversation.id && !directChatWindow.classList.contains("hidden"))) {
-            playDirectMessageSound();
-          }
-          firstSnapshot = false;
-          if (activeDirectConversationId === conversation.id && !directChatWindow.classList.contains("hidden") && incomingNew.length) {
-            markDirectConversationRead(conversation.id);
-          }
-        }, error => console.error("Sohbet sayaçları okunamadı:", error));
-        directStatsUnsubscribers.set(conversation.id, unsub);
-      });
-    }
-
-    function renderDirectContact(role, conversation = null, active = false) {
-      const profile = userProfiles[role] || defaultProfiles[role];
-      const photo = profile && profile.photo;
-      const avatar = photo
-        ? `<span class="direct-chat-avatar"><img src="${escapeHtml(photo)}" alt="" /></span>`
-        : `<span class="direct-chat-avatar" style="background:${roleColors[role] || "#64748b"}">${escapeHtml(getInitials(getRoleLabel(role)))}</span>`;
-      const preview = conversation ? (conversation.lastMessage || "Konuşmayı aç") : "Yeni konuşma başlat";
-      const dt = conversation && directConversationTime(conversation);
-      const time = dt ? dt.toLocaleTimeString("tr-TR", {hour:"2-digit",minute:"2-digit"}) : "";
-      const stat = conversation ? (directConversationStats.get(conversation.id) || {unread:0,incomingTotal:0,total:0}) : {unread:0,incomingTotal:0,total:0};
-      const unread = stat.unread > 0 ? `<span class="direct-chat-contact-unread">${stat.unread > 99 ? "99+" : stat.unread}</span>` : "";
-      const total = conversation ? `<span class="direct-chat-contact-total">${stat.incomingTotal} mesajı · ${stat.total} toplam</span>` : "";
-      return `<button type="button" class="direct-chat-contact ${active ? "active" : ""}" data-direct-role="${role}">
-        ${avatar}<span class="direct-chat-contact-copy"><span class="direct-chat-contact-name">${escapeHtml(getRoleLabel(role))}${unread}</span><span class="direct-chat-contact-preview">${escapeHtml(preview)}</span>${total}</span><span class="direct-chat-contact-time">${escapeHtml(time)}</span>
-      </button>`;
-    }
-
-    function renderDirectConversationList() {
-      const search = (directChatSearch.value || "").trim().toLocaleLowerCase("tr-TR");
-      const conversationByRole = new Map();
-      directConversations.forEach(conversation => {
-        const other = (conversation.participants || []).find(role => role !== lockedRole);
-        if (other) conversationByRole.set(other, conversation);
-      });
-      const roles = validRoles.filter(role => role !== lockedRole).filter(role => {
-        const conv = conversationByRole.get(role);
-        const text = `${getRoleLabel(role)} ${conv?.lastMessage || ""}`.toLocaleLowerCase("tr-TR");
-        return !search || text.includes(search);
-      });
-      const started = roles.filter(role => conversationByRole.has(role));
-      const fresh = roles.filter(role => !conversationByRole.has(role));
-      const ordered = [...started, ...fresh];
-      directChatContactList.innerHTML = ordered.length
-        ? ordered.map(role => renderDirectContact(role, conversationByRole.get(role) || null, role === activeDirectOtherRole)).join("")
-        : `<div class="direct-chat-empty">Aramanızla eşleşen kişi bulunamadı.</div>`;
-      directChatContactList.querySelectorAll("[data-direct-role]").forEach(button => {
-        button.addEventListener("click", () => openDirectConversation(button.dataset.directRole));
-      });
-    }
-
-    function renderDirectMessages() {
-      if (!activeDirectConversationId) {
-        directChatMessages.innerHTML = `<div class="direct-chat-empty">Soldaki kişilerden birini seçerek bağımsız bir görüşme başlat.</div>`;
-        return;
-      }
-      if (!directMessages.length) {
-        directChatMessages.innerHTML = `<div class="direct-chat-empty">${escapeHtml(getRoleLabel(activeDirectOtherRole))} ile henüz mesajınız yok.<br>İlk mesajı sen gönderebilirsin.</div>`;
-        return;
-      }
-      directChatMessages.innerHTML = directMessages.map(message => {
-        const mine = message.sender === lockedRole;
-        const date = toDateSafe(message.createdAt);
-        const time = date ? date.toLocaleString("tr-TR", {day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) : "Gönderiliyor...";
-        return `<div class="direct-chat-bubble ${mine ? "mine" : ""}"><div class="direct-chat-message-meta"><span>${mine ? "Sen" : escapeHtml(getRoleLabel(message.sender))}</span><span>${escapeHtml(time)}</span></div>${escapeHtml(message.text || "")}</div>`;
-      }).join("");
-      directChatMessages.scrollTop = directChatMessages.scrollHeight;
-    }
-
-    async function openDirectConversation(otherRole) {
-      if (!validRoles.includes(otherRole) || otherRole === lockedRole) return;
-      const conversationId = directConversationId(lockedRole, otherRole);
-      const conversationRef = doc(db, "sohbetler", conversationId);
-      try {
-        await setDoc(conversationRef, {
-          participants: [lockedRole, otherRole],
-          participantNames: {
-            [lockedRole]: getRoleLabel(lockedRole),
-            [otherRole]: getRoleLabel(otherRole)
-          },
-          updatedAt: serverTimestamp()
-        }, {merge:true});
-        if (directMessageUnsubscribe) directMessageUnsubscribe();
-        activeDirectConversationId = conversationId;
-        activeDirectOtherRole = otherRole;
-        directMessages = [];
-        directChatMainTitle.textContent = getRoleLabel(otherRole);
-        directChatMainSubtitle.textContent = "Özel birebir görüşme · Görevlerden bağımsız";
-        directChatInput.disabled = false;
-        directChatSendBtn.disabled = false;
-        directChatInput.placeholder = `${getRoleLabel(otherRole)} kişisine mesaj yaz...`;
-        renderDirectConversationList();
-        renderDirectMessages();
-        await markDirectConversationRead(conversationId);
-        const messagesQuery = query(collection(db, "sohbetler", conversationId, "mesajlar"), orderBy("createdAt", "asc"));
-        directMessageUnsubscribe = onSnapshot(messagesQuery, snapshot => {
-          directMessages = snapshot.docs.map(item => ({id:item.id,...item.data()}));
-          renderDirectMessages();
-          if (!directChatWindow.classList.contains("hidden")) markDirectConversationRead(conversationId);
-        }, error => {
-          console.error("Bağımsız sohbet mesajları okunamadı:", error);
-          directChatMessages.innerHTML = `<div class="direct-chat-error">Mesajlar yüklenemedi. Firestore erişim kurallarını kontrol edin.</div>`;
-        });
-      } catch (error) {
-        console.error("Bağımsız görüşme açılamadı:", error);
-        directChatMessages.innerHTML = `<div class="direct-chat-error">Görüşme açılamadı. Firestore erişim kurallarını kontrol edin.</div>`;
-      }
-    }
-
-    directChatCompose.addEventListener("submit", async event => {
-      event.preventDefault();
-      const text = directChatInput.value.trim();
-      if (!text || !activeDirectConversationId || !activeDirectOtherRole) return;
-      directChatSendBtn.disabled = true;
-      try {
-        const conversationRef = doc(db, "sohbetler", activeDirectConversationId);
-        await addDoc(collection(db, "sohbetler", activeDirectConversationId, "mesajlar"), {
-          text,
-          sender: lockedRole,
-          senderName: getRoleLabel(lockedRole),
-          createdAt: serverTimestamp()
-        });
-        await updateDoc(conversationRef, {
-          lastMessage: text.slice(0, 180),
-          lastSender: lockedRole,
-          lastMessageAt: serverTimestamp(),
-          updatedAt: serverTimestamp()
-        });
-        directChatInput.value = "";
-        directChatInput.focus();
-      } catch (error) {
-        console.error("Mesaj gönderilemedi:", error);
-        alert("Mesaj gönderilemedi. Firestore erişimini kontrol edin.");
-      } finally {
-        directChatSendBtn.disabled = !activeDirectConversationId;
-      }
-    });
-
-    directChatLauncher.addEventListener("click", () => {
-      if (directChatLauncher.dataset.wasDragged === "1") { directChatLauncher.dataset.wasDragged = "0"; return; }
-      directChatWindow.classList.toggle("hidden");
-      if (!directChatWindow.classList.contains("hidden")) directChatSearch.focus();
-    });
-    document.getElementById("directChatCloseBtn").addEventListener("click", () => directChatWindow.classList.add("hidden"));
-    directChatSearch.addEventListener("input", renderDirectConversationList);
-    directChatInput.addEventListener("keydown", event => {
-      if (event.key === "Enter" && !event.shiftKey) {
-        event.preventDefault();
-        directChatCompose.requestSubmit();
-      }
-    });
-
-    // Sohbet simgesi fare veya dokunmatik ekranla ekranin istenen yerine tasinabilir.
-    // Konum CSS !important kurallarina ragmen uygulanir ve kullanici bazinda saklanir.
-    (function enableDirectChatLauncherDrag() {
-      const storageKey = `ggtt-direct-chat-position-${lockedRole}`;
-      const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-      let dragging = false;
-      let moved = false;
-      let pointerId = null;
-      let startX = 0, startY = 0, originX = 0, originY = 0;
-
-      function applyPosition(x, y) {
-        const rect = directChatLauncher.getBoundingClientRect();
-        const halfW = rect.width / 2;
-        const halfH = rect.height / 2;
-        const px = clamp(x, halfW + 6, Math.max(halfW + 6, window.innerWidth - halfW - 6));
-        const py = clamp(y, halfH + 6, Math.max(halfH + 6, window.innerHeight - halfH - 6));
-        directChatLauncher.style.setProperty('left', `${px}px`, 'important');
-        directChatLauncher.style.setProperty('top', `${py}px`, 'important');
-        directChatLauncher.style.setProperty('right', 'auto', 'important');
-        directChatLauncher.style.setProperty('bottom', 'auto', 'important');
-        directChatLauncher.style.setProperty('transform', 'translate(-50%, -50%)', 'important');
-        return { x: px, y: py };
-      }
-
-      try {
-        const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
-        if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
-          requestAnimationFrame(() => applyPosition(saved.x, saved.y));
-        }
-      } catch (_) {}
-
-      directChatLauncher.addEventListener('pointerdown', event => {
-        if (event.pointerType === 'mouse' && event.button !== 0) return;
-        event.preventDefault();
-        const rect = directChatLauncher.getBoundingClientRect();
-        dragging = true;
-        moved = false;
-        pointerId = event.pointerId;
-        startX = event.clientX;
-        startY = event.clientY;
-        originX = rect.left + rect.width / 2;
-        originY = rect.top + rect.height / 2;
-        directChatLauncher.classList.add('is-dragging');
-        try { directChatLauncher.setPointerCapture(event.pointerId); } catch (_) {}
-      });
-
-      directChatLauncher.addEventListener('pointermove', event => {
-        if (!dragging || event.pointerId !== pointerId) return;
-        const dx = event.clientX - startX;
-        const dy = event.clientY - startY;
-        if (!moved && Math.hypot(dx, dy) < 8) return;
-        moved = true;
-        event.preventDefault();
-        const position = applyPosition(originX + dx, originY + dy);
-        try { localStorage.setItem(storageKey, JSON.stringify(position)); } catch (_) {}
-      });
-
-      function finishDrag(event) {
-        if (!dragging || (event && event.pointerId !== pointerId)) return;
-        dragging = false;
-        directChatLauncher.classList.remove('is-dragging');
-        if (moved) {
-          directChatLauncher.dataset.wasDragged = '1';
-          try { localStorage.setItem(storageKey, JSON.stringify({
-            x: parseFloat(directChatLauncher.style.left),
-            y: parseFloat(directChatLauncher.style.top)
-          })); } catch (_) {}
-        }
-        pointerId = null;
-      }
-      directChatLauncher.addEventListener('pointerup', finishDrag);
-      directChatLauncher.addEventListener('pointercancel', finishDrag);
-      directChatLauncher.addEventListener('lostpointercapture', finishDrag);
-
-      window.addEventListener('resize', () => {
-        const rect = directChatLauncher.getBoundingClientRect();
-        const position = applyPosition(rect.left + rect.width / 2, rect.top + rect.height / 2);
-        try { localStorage.setItem(storageKey, JSON.stringify(position)); } catch (_) {}
-      });
-    })();
-
-    directConversationUnsubscribe = onSnapshot(
-      query(directChatsRef, where("participants", "array-contains", lockedRole)),
-      snapshot => {
-        directConversations = snapshot.docs.map(item => ({id:item.id,...item.data()}));
-        directConversations.sort((a,b) => (directConversationTime(b)?.getTime() || 0) - (directConversationTime(a)?.getTime() || 0));
-        syncDirectConversationStats();
-        renderDirectConversationList();
-      },
-      error => {
-        console.error("Bağımsız sohbet listesi okunamadı:", error);
-        directChatContactList.innerHTML = `<div class="direct-chat-error">Sohbet listesi yüklenemedi. Firestore erişim kurallarını kontrol edin.</div>`;
-      }
-    );
-
     document.getElementById("addBtn").addEventListener("click", async () => {
       const title = document.getElementById("titleInput").value.trim();
       const detail = document.getElementById("detailInput").value.trim();
@@ -4195,7 +3648,7 @@
         const actions = [];
         if (mode === "mine" && !isDone && !isReview) {
           actions.push(`<button type="button" class="done" onclick="completeTask('${t.id}')"><span class="done-main-label">Tamamlandı</span><span class="done-sub-label">Kontrole Gönder</span></button>`);
-          actions.push(`<button type="button" class="edit" onclick="completeAndReschedule('${t.id}')">Düzenle ve Yeniden Oluştur</button>`);
+          actions.push(`<button type="button" class="edit" onclick="completeAndReschedule('${t.id}')">Tamamla ve Yeniden Kur</button>`);
         }
         if (mode === "pending" && !isDone && !isReview && t.createdBy === lockedRole) {
           actions.push(`<button type="button" class="edit" onclick="openEditTask('${t.id}')">Düzenle</button>`);
@@ -4608,7 +4061,7 @@
     };
 
 
-    // Zamanlı görevler: seçilen tarihte Türkiye saatiyle 07.00'de atanır.
+    // Zamanlı görev yönetimi. Gerçek otomatik atama için ayrıca Firebase Functions zamanlayıcısı gerekir.
     const scheduledView = document.getElementById("scheduledView");
     const scheduledList = document.getElementById("scheduledList");
     const scheduledAssignee = document.getElementById("scheduledAssignee");
@@ -4616,175 +4069,113 @@
     const scheduledDetail = document.getElementById("scheduledDetail");
     const scheduledAt = document.getElementById("scheduledAt");
     let latestScheduled = [];
-
-    function getIstanbulDateTimeParts(){
-      const parts = new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit",
-        hour: "2-digit", minute: "2-digit", hourCycle: "h23"
-      }).formatToParts(new Date());
-      return Object.fromEntries(parts.filter(p => p.type !== "literal").map(p => [p.type, p.value]));
-    }
-    function getIstanbulDateKey(){
-      const p = getIstanbulDateTimeParts();
-      return `${p.year}-${p.month}-${p.day}`;
-    }
-    function getEarliestScheduledDate(){
-      const p = getIstanbulDateTimeParts();
-      const today = `${p.year}-${p.month}-${p.day}`;
-      if (Number(p.hour) < 7) return today;
-      const d = new Date(Date.UTC(Number(p.year), Number(p.month)-1, Number(p.day)+1));
-      return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,"0")}-${String(d.getUTCDate()).padStart(2,"0")}`;
-    }
-    function refreshScheduledDateMinimum(){
-      scheduledAt.min = getEarliestScheduledDate();
-      if (scheduledAt.value && scheduledAt.value < scheduledAt.min) scheduledAt.value = scheduledAt.min;
-    }
-    function isValidScheduledDate(dateKey){
-      return /^\d{4}-\d{2}-\d{2}$/.test(dateKey) && dateKey >= getEarliestScheduledDate();
-    }
-
     scheduledAssignee.innerHTML = validRoles.map(r => `<option value="${r}">${escapeHtml(getRoleLabel(r))}</option>`).join("");
     scheduledAssignee.value = "gokhan";
-    refreshScheduledDateMinimum();
-    scheduledAt.addEventListener("focus", refreshScheduledDateMinimum);
-    scheduledAt.addEventListener("click", refreshScheduledDateMinimum);
-
     document.getElementById("navScheduledBtn").addEventListener("click", () => {
       hideMainViews(); scheduledView.classList.remove("hidden");
       document.querySelectorAll(".side-btn").forEach(b=>b.classList.remove("active"));
       document.getElementById("navScheduledBtn").classList.add("active");
-      refreshScheduledDateMinimum();
       renderScheduledList(); if(window.innerWidth<901) toggleSidebar(false);
     });
-
     function renderScheduledList(){
       const pending=latestScheduled.filter(x=>x.status==="bekliyor");
-      scheduledList.innerHTML=pending.length?pending.map(x=>`<div class="card"><strong>${escapeHtml(x.title)}</strong><div class="meta">Sorumlu: ${escapeHtml(getRoleLabel(x.assignee))} · Atanma tarihi: ${escapeHtml(x.scheduledDate || x.runAt || "Tarih belirtilmemiş")}</div><div>${escapeHtml(x.detail||"")}</div><button class="delete" onclick="cancelScheduledTask('${x.id}')">İptal</button></div>`).join(""):`<div class="empty-state">Bekleyen zamanlı görev yok.</div>`;
+      scheduledList.innerHTML=pending.length?pending.map(x=>`<div class="card"><strong>${escapeHtml(x.title)}</strong><div class="meta">Sorumlu: ${escapeHtml(getRoleLabel(x.assignee))} · ${escapeHtml(x.runAt)}</div><div>${escapeHtml(x.detail||"")}</div><button class="delete" onclick="cancelScheduledTask('${x.id}')">İptal</button></div>`).join(""):`<div class="empty-state">Bekleyen zamanlı görev yok.</div>`;
     }
-
     document.getElementById("saveScheduledBtn").addEventListener("click",async()=>{
-      const title=scheduledTitle.value.trim(), scheduledDate=scheduledAt.value, assignee=scheduledAssignee.value;
-      refreshScheduledDateMinimum();
-      if(!title || !scheduledDate || !isValidScheduledDate(scheduledDate)){
-        alert("Başlık girin ve atanma için uygun bir tarih seçin. Bugün yalnızca Türkiye saatiyle 07.00 öncesinde seçilebilir.");
-        return;
-      }
-      try{
-        await addDoc(scheduledRef,{title,detail:scheduledDetail.value.trim(),imageData:"",assignee,createdBy:lockedRole,scheduledDate,status:"bekliyor",sourceType:"scheduled",sourceLabel:"Zamanlı Görev Süreci",createdAt:serverTimestamp()});
-        scheduledTitle.value="";scheduledDetail.value="";scheduledAt.value="";
-        refreshScheduledDateMinimum();
-        alert("Zamanlı görev kaydedildi. Seçilen tarihte saat 07.00'de atanacak.");
-      }catch(error){
-        console.error("Zamanlı görev kaydedilemedi:",error);
-        alert("Zamanlı görev kaydedilemedi. Lütfen tekrar deneyin.");
-      }
+      const title=scheduledTitle.value.trim(), runAt=scheduledAt.value, assignee=scheduledAssignee.value;
+      const d=new Date(runAt);
+      if(!title||!runAt||Number.isNaN(d.getTime())||d.getTime()<=Date.now()){alert("Başlık ve gelecekte bir tarih/saat girin.");return;}
+      await addDoc(scheduledRef,{title,detail:scheduledDetail.value.trim(),imageData:"",assignee,createdBy:lockedRole,runAt:d.toISOString(),status:"bekliyor",sourceType:"scheduled",sourceLabel:"Zamanlı Görev Süreci",createdAt:serverTimestamp()});
+      scheduledTitle.value="";scheduledDetail.value="";scheduledAt.value="";alert("Zamanlı görev kaydedildi.");
     });
-
     window.cancelScheduledTask=async(id)=>{if(confirm("Zamanlı görev iptal edilsin mi?"))await updateDoc(doc(db,"zamanli_gorevler",id),{status:"iptal",cancelledAt:serverTimestamp()});};
-
-    const rescheduleModal = document.getElementById("rescheduleModal");
-    const rescheduleTitleInput = document.getElementById("rescheduleTitleInput");
-    const rescheduleDetailInput = document.getElementById("rescheduleDetailInput");
-    const rescheduleAssigneeInput = document.getElementById("rescheduleAssigneeInput");
-    const rescheduleDateInput = document.getElementById("rescheduleDateInput");
-    const rescheduleModalError = document.getElementById("rescheduleModalError");
-    let rescheduleTaskId = null;
-
-    rescheduleAssigneeInput.innerHTML = validRoles.map(role => `<option value="${role}">${escapeHtml(getRoleLabel(role))}</option>`).join("");
-
-    function closeRescheduleModal(){
-      rescheduleModal.classList.add("hidden");
-      rescheduleModal.style.display = "none";
-      rescheduleTaskId = null;
-      rescheduleModalError.textContent = "";
-    }
-
-    window.completeAndReschedule = (id) => {
-      const task = latestTasks.find(item => item.id === id);
-      if (!task || task.assignee !== lockedRole || ["tamamlandi", "kontrol_bekliyor"].includes(task.status)) return;
-      rescheduleTaskId = id;
-      rescheduleTitleInput.value = task.title || "";
-      rescheduleDetailInput.value = task.detail || "";
-      rescheduleAssigneeInput.value = validRoles.includes(task.assignee) ? task.assignee : lockedRole;
-      rescheduleDateInput.min = getEarliestScheduledDate();
-      rescheduleDateInput.value = getEarliestScheduledDate();
-      rescheduleModalError.textContent = "";
-      rescheduleModal.classList.remove("hidden");
-      rescheduleModal.style.display = "flex";
-      setTimeout(() => rescheduleTitleInput.focus(), 50);
+    window.completeAndReschedule=async(id)=>{
+      const t=latestTasks.find(x=>x.id===id);if(!t||t.assignee!==lockedRole||["tamamlandi","kontrol_bekliyor"].includes(t.status))return;
+      const next=prompt("Yeni atanma tarihi (YYYY-MM-DDTHH:mm):");if(!next)return;
+      const d=new Date(next);if(Number.isNaN(d.getTime())||d<=new Date()){alert("Gelecekte bir tarih girin.");return;}
+      const who=prompt("Sorumlu kullanıcı (gokhan/gamze/toprak/tugra). Varsayılan mevcut sorumlu:",t.assignee);if(!who)return;
+      if(!validRoles.includes(who)){alert("Geçersiz kullanıcı.");return;}
+      await addDoc(scheduledRef,{title:t.title,detail:t.detail||"",imageData:t.imageData||"",assignee:who,createdBy:t.createdBy||lockedRole,runAt:d.toISOString(),status:"bekliyor",sourceType:"scheduled",sourceLabel:"Zamanlı Görev Süreci",createdAt:serverTimestamp(),basedOnTaskId:id});
+      const entry={action:"kontrole_gonderildi",by:lockedRole,byName:getRoleLabel(lockedRole),at:new Date().toISOString()};
+      await updateDoc(doc(db,"gorevler",id),{status:"kontrol_bekliyor",submittedAt:serverTimestamp(),completedAt:null,reviewNote:"",reviewHistory:arrayUnion(entry)});
     };
-
-    rescheduleDateInput.addEventListener("focus", () => { rescheduleDateInput.min = getEarliestScheduledDate(); });
-    rescheduleDateInput.addEventListener("click", () => { rescheduleDateInput.min = getEarliestScheduledDate(); });
-    document.getElementById("cancelRescheduleBtn").addEventListener("click", closeRescheduleModal);
-    rescheduleModal.addEventListener("click", (event) => { if (event.target === rescheduleModal) closeRescheduleModal(); });
-
-    document.getElementById("saveRescheduleBtn").addEventListener("click", async () => {
-      const task = latestTasks.find(item => item.id === rescheduleTaskId);
-      const title = rescheduleTitleInput.value.trim();
-      const detail = rescheduleDetailInput.value.trim();
-      const assignee = rescheduleAssigneeInput.value;
-      const scheduledDate = rescheduleDateInput.value;
-
-      if (!task || task.assignee !== lockedRole || ["tamamlandi", "kontrol_bekliyor"].includes(task.status)) {
-        rescheduleModalError.textContent = "Görev artık yeniden oluşturulabilir durumda değil. Listeyi yenileyip tekrar deneyin.";
-        return;
-      }
-      if (!title) { rescheduleModalError.textContent = "Görev başlığı boş bırakılamaz."; rescheduleTitleInput.focus(); return; }
-      if (!validRoles.includes(assignee)) { rescheduleModalError.textContent = "Lütfen geçerli bir sorumlu seçin."; return; }
-      if (!scheduledDate || !isValidScheduledDate(scheduledDate)) {
-        rescheduleDateInput.min = getEarliestScheduledDate();
-        rescheduleModalError.textContent = "Uygun bir gelecek tarihi seçin. Bugün yalnızca Türkiye saatiyle 07.00 öncesinde seçilebilir.";
-        return;
-      }
-
-      const saveButton = document.getElementById("saveRescheduleBtn");
-      saveButton.disabled = true;
-      saveButton.textContent = "Kaydediliyor...";
-      try {
-        const scheduledDoc = doc(collection(db, "zamanli_gorevler"));
-        const batch = writeBatch(db);
-        batch.set(scheduledDoc, {
-          title,
-          detail,
-          imageData: task.imageData || "",
-          assignee,
-          createdBy: task.createdBy || lockedRole,
-          scheduledDate,
-          status: "bekliyor",
-          sourceType: "scheduled",
-          sourceLabel: "Zamanlı Görev Süreci",
-          createdAt: serverTimestamp(),
-          basedOnTaskId: task.id,
-          basedOnTaskTitle: task.title || "",
-          rescheduledBy: lockedRole
-        });
-        const historyEntry = {
-          action: "kontrole_gonderildi",
-          by: lockedRole,
-          byName: getRoleLabel(lockedRole),
-          at: new Date().toISOString(),
-          note: "Görev düzenlenerek yeniden oluşturuldu."
-        };
-        batch.update(doc(db, "gorevler", task.id), {
-          status: "kontrol_bekliyor",
-          submittedAt: serverTimestamp(),
-          completedAt: null,
-          reviewNote: "",
-          reviewHistory: arrayUnion(historyEntry)
-        });
-        await batch.commit();
-        closeRescheduleModal();
-        alert("Görev düzenlendi ve seçilen tarih için yeniden oluşturuldu. Eski görev kontrol sürecine gönderildi.");
-      } catch (error) {
-        console.error("Görev yeniden oluşturulamadı:", error);
-        rescheduleModalError.textContent = "Kayıt sırasında hata oluştu. Bilgileri kontrol edip tekrar deneyin.";
-      } finally {
-        saveButton.disabled = false;
-        saveButton.textContent = "Yeniden Oluştur";
-      }
-    });
     onSnapshot(query(scheduledRef,orderBy("createdAt","desc")),snap=>{latestScheduled=snap.docs.map(d=>({id:d.id,...d.data()}));renderScheduledList();});
+
+
+    // Bağımsız birebir ve grup sohbetleri: sohbetler/{id}/mesajlar/{messageId}
+    const independentChatsRef = collection(db, "sohbetler");
+    let independentChats = [];
+    let activeIndependentChatId = null;
+    let activeIndependentMessages = [];
+    let independentChatUnsub = null;
+    const independentMessageCache = new Map();
+    const independentChatUnsubs = new Map();
+    let chatSoundContext = null;
+    let lastSoundMessageIds = new Set();
+    const chatWindow = document.getElementById("ggttChatWindow");
+    const chatLauncher = document.getElementById("ggttChatLauncher");
+    const chatBadge = document.getElementById("ggttChatBadge");
+    const chatListEl = document.getElementById("ggttChatList");
+    const chatMessagesEl = document.getElementById("ggttChatMessages");
+    const chatTextEl = document.getElementById("ggttChatText");
+    const chatSendEl = document.getElementById("ggttChatSend");
+    const chatNames = () => validRoles.map(role => ({role, name:getRoleLabel(role)}));
+    const safeChatText = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    function chatTime(value){ return formatDateTime(value); }
+    function playChatNotice(){
+      try { const Ctx=window.AudioContext||window.webkitAudioContext; if(!Ctx)return; chatSoundContext ||= new Ctx(); if(chatSoundContext.state==="suspended")chatSoundContext.resume(); const o=chatSoundContext.createOscillator(),g=chatSoundContext.createGain(); o.type="sine";o.frequency.setValueAtTime(880,chatSoundContext.currentTime);o.frequency.exponentialRampToValueAtTime(660,chatSoundContext.currentTime+.16);g.gain.setValueAtTime(.0001,chatSoundContext.currentTime);g.gain.exponentialRampToValueAtTime(.12,chatSoundContext.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,chatSoundContext.currentTime+.22);o.connect(g);g.connect(chatSoundContext.destination);o.start();o.stop(chatSoundContext.currentTime+.23);}catch(e){console.warn("Sohbet sesi çalınamadı:",e);}
+    }
+    function chatUnreadFor(chat){ const msgs=independentMessageCache.get(chat.id)||[]; return msgs.filter(m=>m.sender!==lockedRole && !(Array.isArray(m.readBy)&&m.readBy.includes(lockedRole))).length; }
+    function updateChatBadge(){
+      const total=independentChats.reduce((sum,c)=>sum+chatUnreadFor(c),0);
+      const people=new Set(); independentChats.forEach(c=>(independentMessageCache.get(c.id)||[]).forEach(m=>{if(m.sender!==lockedRole&&!(m.readBy||[]).includes(lockedRole))people.add(m.sender);}));
+      chatBadge.textContent=people.size>99?"99+":String(people.size);chatBadge.style.display=people.size?"flex":"none";
+      chatLauncher.title=people.size?`${people.size} kişiden ${total} okunmamış mesaj`:`Bağımsız sohbetler`;
+    }
+    function chatDisplayName(chat){ if(chat.type==="group")return chat.title||"Grup";const other=(chat.participants||[]).find(x=>x!==lockedRole);return getRoleLabel(other)||"Özel sohbet"; }
+    function renderIndependentChatList(){
+      const term=(document.getElementById("ggttChatSearch").value||"").toLocaleLowerCase("tr");
+      const rows=independentChats.filter(c=>(c.participants||[]).includes(lockedRole)).filter(c=>chatDisplayName(c).toLocaleLowerCase("tr").includes(term));
+      if(!rows.length){chatListEl.innerHTML='<div class="ggtt-chat-empty">Henüz konuşma yok.<br>＋ ile grup oluşturabilir veya bir kişiyle sohbet başlatabilirsin.</div>';updateChatBadge();return;}
+      chatListEl.innerHTML=rows.map(c=>{const unread=chatUnreadFor(c),msgs=independentMessageCache.get(c.id)||[],last=msgs[msgs.length-1],name=chatDisplayName(c),avatar=c.type==="group"?"GR":getInitials(name);return `<button type="button" class="ggtt-chat-item ${activeIndependentChatId===c.id?"active":""}" data-independent-chat="${safeChatText(c.id)}"><span class="ggtt-chat-avatar">${safeChatText(avatar)}</span><span class="ggtt-chat-item-main"><span class="ggtt-chat-item-name">${safeChatText(name)}</span><span class="ggtt-chat-item-preview">${last?safeChatText((last.sender===lockedRole?"Sen: ":getRoleLabel(last.sender)+": ")+(last.text||"")):(c.type==="group"?"Grup konuşması":"Konuşmayı başlat")}</span></span><span class="ggtt-chat-item-meta">${unread?`<span class="ggtt-chat-unread">${unread>99?"99+":unread}</span>`:""}</span></button>`;}).join("");
+      chatListEl.querySelectorAll("[data-independent-chat]").forEach(btn=>btn.addEventListener("click",()=>openIndependentChat(btn.dataset.independentChat)));updateChatBadge();
+    }
+    function renderIndependentMessages(){
+      const chat=independentChats.find(c=>c.id===activeIndependentChatId);if(!chat){chatMessagesEl.innerHTML='<div class="ggtt-chat-empty">Mesajlaşmaya başlamak için soldan bir kişi seçin veya yeni grup oluşturun.</div>';return;}
+      if(!activeIndependentMessages.length){chatMessagesEl.innerHTML='<div class="ggtt-chat-empty">Bu konuşmada henüz mesaj yok.<br>İlk mesajı sen gönderebilirsin.</div>';return;}
+      chatMessagesEl.innerHTML=activeIndependentMessages.map(m=>{const mine=m.sender===lockedRole;const reads=(m.readBy||[]).filter(r=>r!==m.sender);let readLabel="Gönderildi";if(mine&&reads.length){readLabel=chat.type==="group"?`Okuyanlar: ${reads.map(getRoleLabel).join(", ")}`:"Okundu";}return `<article class="ggtt-chat-bubble ${mine?"mine":""}">${!mine&&chat.type==="group"?`<div class="ggtt-chat-bubble-author">${safeChatText(getRoleLabel(m.sender))}</div>`:""}<div class="ggtt-chat-bubble-text">${safeChatText(m.text||"")}</div><div class="ggtt-chat-bubble-foot">${safeChatText(chatTime(m.createdAt))}${mine?` · <span class="ggtt-chat-read">${safeChatText(readLabel)}</span>`:""}</div></article>`;}).join("");chatMessagesEl.scrollTop=chatMessagesEl.scrollHeight;
+    }
+    async function markIndependentChatRead(chatId,msgs){
+      const unread=msgs.filter(m=>m.sender!==lockedRole&&!(m.readBy||[]).includes(lockedRole));
+      await Promise.all(unread.map(m=>updateDoc(doc(db,"sohbetler",chatId,"mesajlar",m.id),{readBy:arrayUnion(lockedRole)}).catch(e=>console.warn("Okundu bilgisi güncellenemedi",e))));
+    }
+    async function openIndependentChat(chatId){
+      activeIndependentChatId=chatId;const chat=independentChats.find(c=>c.id===chatId);if(!chat)return;
+      document.getElementById("ggttChatRoomTitle").textContent=chatDisplayName(chat);
+      document.getElementById("ggttChatRoomSub").textContent=chat.type==="group"?`${(chat.participants||[]).length} katılımcı · Grup sohbeti`:"Özel birebir görüşme · Görevlerden bağımsız";
+      document.getElementById("ggttGroupInfoBtn").style.display=chat.type==="group"?"inline-block":"none";
+      chatTextEl.disabled=false;chatSendEl.disabled=false;
+      if(independentChatUnsub){independentChatUnsub();independentChatUnsub=null;}
+      const q=query(collection(db,"sohbetler",chatId,"mesajlar"),orderBy("createdAt","asc"));
+      independentChatUnsub=onSnapshot(q,async snap=>{const msgs=snap.docs.map(d=>({id:d.id,...d.data()}));const prev=independentMessageCache.get(chatId)||[];const oldIds=new Set(prev.map(m=>m.id));const newIncoming=msgs.some(m=>m.sender!==lockedRole&&!oldIds.has(m.id));independentMessageCache.set(chatId,msgs);activeIndependentMessages=msgs;renderIndependentMessages();renderIndependentChatList();await markIndependentChatRead(chatId,msgs);});
+      renderIndependentChatList();
+    }
+    onSnapshot(independentChatsRef,snap=>{
+      independentChats=snap.docs.map(d=>({id:d.id,...d.data()})).filter(c=>(c.participants||[]).includes(lockedRole));
+      independentChats.forEach(c=>{if(independentChatUnsubs.has(c.id))return;const q=query(collection(db,"sohbetler",c.id,"mesajlar"),orderBy("createdAt","asc"));const unsub=onSnapshot(q,s=>{const msgs=s.docs.map(d=>({id:d.id,...d.data()}));const prev=independentMessageCache.get(c.id)||[];const old=new Set(prev.map(m=>m.id));const incoming=msgs.some(m=>m.sender!==lockedRole&&!old.has(m.id));independentMessageCache.set(c.id,msgs);renderIndependentChatList();if(incoming)playChatNotice();if(activeIndependentChatId===c.id){activeIndependentMessages=msgs;renderIndependentMessages();if(chatWindow.classList.contains("open"))markIndependentChatRead(c.id,msgs);}});independentChatUnsubs.set(c.id,unsub);});
+      renderIndependentChatList();if(activeIndependentChatId&&!independentChats.some(c=>c.id===activeIndependentChatId)){activeIndependentChatId=null;activeIndependentMessages=[];renderIndependentMessages();}
+    });
+    chatLauncher.addEventListener("click",()=>{chatWindow.classList.toggle("open");if(chatWindow.classList.contains("open")&&activeIndependentChatId)openIndependentChat(activeIndependentChatId);});
+    document.getElementById("ggttChatClose").addEventListener("click",()=>chatWindow.classList.remove("open"));
+    document.getElementById("ggttChatSearch").addEventListener("input",renderIndependentChatList);
+    document.getElementById("ggttChatComposer").addEventListener("submit",async e=>{e.preventDefault();const text=chatTextEl.value.trim(),chat=independentChats.find(c=>c.id===activeIndependentChatId);if(!text||!chat)return;chatSendEl.disabled=true;try{await addDoc(collection(db,"sohbetler",chat.id,"mesajlar"),{sender:lockedRole,senderName:getRoleLabel(lockedRole),text,participants:chat.participants||[],readBy:[lockedRole],createdAt:serverTimestamp()});await updateDoc(doc(db,"sohbetler",chat.id),{lastMessage:text,lastMessageBy:lockedRole,lastMessageAt:serverTimestamp()});chatTextEl.value="";}catch(err){console.error(err);alert("Mesaj gönderilemedi. Firestore güvenlik kurallarını kontrol edin.");}finally{chatSendEl.disabled=false;chatTextEl.focus();}});
+    document.getElementById("ggttNewGroupBtn").addEventListener("click",()=>{document.getElementById("ggttGroupName").value="";document.getElementById("ggttGroupMembers").innerHTML=chatNames().filter(x=>x.role!==lockedRole).map(x=>`<label class="ggtt-chat-member"><input type="checkbox" value="${x.role}"> ${safeChatText(x.name)}</label>`).join("");document.getElementById("ggttGroupModal").classList.add("show");});
+    document.getElementById("ggttGroupCancel").addEventListener("click",()=>document.getElementById("ggttGroupModal").classList.remove("show"));
+    document.getElementById("ggttGroupCreate").addEventListener("click",async()=>{const title=document.getElementById("ggttGroupName").value.trim();const selected=[...document.querySelectorAll("#ggttGroupMembers input:checked")].map(x=>x.value);const participants=[...new Set([lockedRole,...selected])];if(!title){alert("Grup adı girin.");return;}if(participants.length<2){alert("En az bir katılımcı seçin.");return;}try{const ref=await addDoc(independentChatsRef,{type:"group",title,participants,createdBy:lockedRole,createdAt:serverTimestamp(),lastMessage:"Grup oluşturuldu",lastMessageBy:lockedRole,lastMessageAt:serverTimestamp()});document.getElementById("ggttGroupModal").classList.remove("show");chatWindow.classList.add("open");await openIndependentChat(ref.id);}catch(err){console.error(err);alert("Grup oluşturulamadı. Firestore güvenlik kurallarını kontrol edin.");}});
+    document.getElementById("ggttGroupInfoBtn").addEventListener("click",()=>{const c=independentChats.find(x=>x.id===activeIndependentChatId);if(c)alert(`${c.title}\n\nKatılımcılar:\n${(c.participants||[]).map(getRoleLabel).join("\n")}`);});
+    // Sohbet balonu fare/dokunmatik ile ekranın istenen yerine taşınabilir.
+    (function enableChatDragging(){const saved=(()=>{try{return JSON.parse(localStorage.getItem("ggttChatLauncherPosition")||"null")}catch{return null}})();if(saved&&Number.isFinite(saved.left)&&Number.isFinite(saved.top)){chatLauncher.style.left=saved.left+"px";chatLauncher.style.top=saved.top+"px";chatLauncher.style.right="auto";chatLauncher.style.bottom="auto";}let start=null,moved=false;chatLauncher.addEventListener("pointerdown",e=>{start={x:e.clientX,y:e.clientY,left:chatLauncher.getBoundingClientRect().left,top:chatLauncher.getBoundingClientRect().top};moved=false;chatLauncher.setPointerCapture(e.pointerId);});chatLauncher.addEventListener("pointermove",e=>{if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dx)+Math.abs(dy)>5)moved=true;if(moved){const left=Math.max(4,Math.min(innerWidth-chatLauncher.offsetWidth-4,start.left+dx)),top=Math.max(4,Math.min(innerHeight-chatLauncher.offsetHeight-4,start.top+dy));chatLauncher.style.left=left+"px";chatLauncher.style.top=top+"px";chatLauncher.style.right="auto";chatLauncher.style.bottom="auto";}});chatLauncher.addEventListener("pointerup",()=>{if(moved){const r=chatLauncher.getBoundingClientRect();try{localStorage.setItem("ggttChatLauncherPosition",JSON.stringify({left:r.left,top:r.top}));}catch{} }start=null;});})();
+
 
     checkPinAuth();
   </script>
