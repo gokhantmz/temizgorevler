@@ -1927,10 +1927,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
         </div>
       </div>
 
-      <button type="button" class="side-btn active" id="navHomeBtn" title="Ana Sayfa">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9M9 21v-7h6v7"/></svg><span class="nav-label">Ana Sayfa</span><span class="sidebar-icon-tip">Ana Sayfa</span>
-      </button>
-
       <div class="folder-group">
         <button type="button" class="folder-btn" onclick="toggleFolder('folderTasks', 'arrowTasks')" title="Süreçler">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg><span class="folder-label">Süreçler</span><span id="arrowTasks" class="folder-chevron">⌄</span><span class="sidebar-icon-tip">Süreçler</span>
@@ -3031,7 +3027,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     };
 
     function setActiveNavButton(btn) {
-      [navHomeBtn, navCompletedTasksBtn, navRequestedCompletedTasksBtn, navScoreReportBtn, navRecurringReportBtn, navOneTimeBtn, navRecurringBtn, navAdminBtn].forEach((b) => b.classList.remove("active"));
+      [navCompletedTasksBtn, navRequestedCompletedTasksBtn, navScoreReportBtn, navRecurringReportBtn, navOneTimeBtn, navRecurringBtn, navAdminBtn].forEach((b) => b?.classList.remove("active"));
       if (btn) btn.classList.add("active");
     }
 
@@ -3083,7 +3079,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     function showHomeView(defaultSubTab = "myTasks") {
       hideMainViews();
       homeView.classList.remove("hidden");
-      setActiveNavButton(navHomeBtn);
+      setActiveNavButton(null);
       showHomeTab(defaultSubTab);
       if (window.innerWidth < 901) toggleSidebar(false);
     }
@@ -3235,7 +3231,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     document.getElementById("adminUserSearch").addEventListener("input", renderAdminPanel);
     document.getElementById("adminHistorySearch").addEventListener("input", renderAdminPanel);
 
-    navHomeBtn.addEventListener("click", () => showHomeView("myTasks"));
+    
     navCompletedTasksBtn.addEventListener("click", showCompletedTasksView);
     navRequestedCompletedTasksBtn.addEventListener("click", showRequestedCompletedTasksView);
     navScoreReportBtn.addEventListener("click", showReportsView);
