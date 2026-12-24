@@ -4502,10 +4502,33 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 
 <script>
 (function(){
-  const pairs=[['homeTabMyTasksText','ggttOverviewMine'],['homeTabPendingText','ggttOverviewPending'],['homeTabControlText','ggttOverviewControl']];
-  function sync(){for(const [source,target] of pairs){const a=document.getElementById(source),b=document.getElementById(target);if(!a||!b)continue;const m=(a.textContent||'').match(/\((\d+)\)/);b.textContent=m?m[1]:'0';}}
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{sync();const root=document.getElementById('homeView');if(root)new MutationObserver(sync).observe(root,{subtree:true,childList:true,characterData:true});});
-  else{sync();const root=document.getElementById('homeView');if(root)new MutationObserver(sync).observe(root,{subtree:true,childList:true,characterData:true});}
+  'use strict';
+  const pairs=[
+    ['homeTabMyTasksText','ggttOverviewMine'],
+    ['homeTabPendingText','ggttOverviewPending'],
+    ['homeTabControlText','ggttOverviewControl']
+  ];
+  function sync(){
+    for(const [sourceId,targetId] of pairs){
+      const source=document.getElementById(sourceId);
+      const target=document.getElementById(targetId);
+      if(!source||!target) continue;
+      const match=(source.textContent||'').match(/\((\d+)\)/);
+      const next=match?match[1]:'0';
+      // MutationObserver hedef alanı da izlediği için aynı değeri tekrar yazma.
+      // Bu kontrol sonsuz MutationObserver döngüsünü engeller.
+      if(target.textContent!==next) target.textContent=next;
+    }
+  }
+  function init(){
+    sync();
+    const root=document.getElementById('homeView');
+    if(!root) return;
+    const observer=new MutationObserver(function(){sync();});
+    observer.observe(root,{subtree:true,childList:true,characterData:true});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
 })();
 </script>
 </body>
