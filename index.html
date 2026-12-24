@@ -1897,6 +1897,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
           </div>
 
           <div id="myTasksView">
+            <div id="myTasksSummary" class="summary-bar" aria-label="Görevleri gönderen kişiye göre filtrele"></div>
             <div id="taskList"></div>
           </div>
 
@@ -2314,6 +2315,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     let viewedRole = lockedRole;
     let editingRecurringId = null;
     let selectedPendingAssignee = "all";
+    let selectedMineCreator = "all";
     let currentReportPeriod = "daily";
     let unreadNewTaskCount = 0;
     let latestTasks = [];
@@ -2419,6 +2421,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
       viewedRole = lockedRole;
       const adminMenu = document.getElementById("adminMenuGroup"); if (adminMenu) adminMenu.style.display = isAdmin ? "block" : "none";
       selectedPendingAssignee = "all";
+      selectedMineCreator = "all";
       localStorage.setItem(storageKey, lockedRole);
       if (persistRemember) {
         localStorage.setItem("tg_auth_user", lockedRole);
@@ -3327,6 +3330,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
       if (!isAdmin) return;
       viewedRole = validRoles.includes(viewRoleSelect.value) ? viewRoleSelect.value : "gokhan";
       selectedPendingAssignee = "all";
+      selectedMineCreator = "all";
       syncRoleUI();
       updateBadgeCount(latestTasks);
       renderAll(latestTasks, latestRecurring);
@@ -3469,6 +3473,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     syncRecurringForm();
 
     const taskList = document.getElementById("taskList");
+    const myTasksSummary = document.getElementById("myTasksSummary");
     const completedTasksList = document.getElementById("completedTasksList");
     const requestedCompletedTasksList = document.getElementById("requestedCompletedTasksList");
     const pendingList = document.getElementById("pendingList");
@@ -3938,8 +3943,43 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     }
 
     function renderMyTasks(tasks) {
+      // Görevlerim: Kullanıcının sorumlu olduğu açık görevleri, görevi gönderen kişiye göre grupla.
       const myTasks = tasks.filter((t) => t.assignee === viewedRole && !["tamamlandi", "kontrol_bekliyor"].includes(t.status));
-      taskList.innerHTML = buildTaskListTable(myTasks, "mine");
+
+      if (!myTasks.length) {
+        selectedMineCreator = "all";
+        myTasksSummary.innerHTML = `<button type="button" class="summary-chip active" disabled>Görev bulunmuyor</button>`;
+        taskList.innerHTML = buildTaskListTable(myTasks, "mine");
+        return;
+      }
+
+      const counts = {};
+      myTasks.forEach((task) => {
+        const key = task.createdBy || "gokhan";
+        counts[key] = (counts[key] || 0) + 1;
+      });
+
+      if (selectedMineCreator !== "all" && !counts[selectedMineCreator]) {
+        selectedMineCreator = "all";
+      }
+
+      const chips = Object.entries(counts)
+        .sort((a, b) => b[1] - a[1] || getRoleLabel(a[0]).localeCompare(getRoleLabel(b[0]), "tr"))
+        .map(([key, count]) => {
+          const name = escapeHtml(getRoleLabel(key));
+          const isActive = selectedMineCreator === key;
+          return `<button type="button" class="summary-chip ${isActive ? "active" : ""}" onclick="selectMineCreator('${key}')">${name}: ${count}</button>`;
+        });
+
+      const totalActive = selectedMineCreator === "all";
+      chips.unshift(`<button type="button" class="summary-chip total ${totalActive ? "active" : ""}" onclick="selectMineCreator('all')">Toplam: ${myTasks.length}</button>`);
+      myTasksSummary.innerHTML = chips.join("");
+
+      const filteredTasks = selectedMineCreator === "all"
+        ? myTasks
+        : myTasks.filter((task) => (task.createdBy || "gokhan") === selectedMineCreator);
+
+      taskList.innerHTML = buildTaskListTable(filteredTasks, "mine");
     }
 
     function renderCompletedTasks(tasks) {
@@ -4015,6 +4055,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
         });
       requestedCompletedTasksList.innerHTML = buildTaskListTable(completed, "requestedCompleted");
     }
+
+    window.selectMineCreator = (creatorKey) => {
+      selectedMineCreator = creatorKey;
+      renderMyTasks(latestTasks);
+    };
 
     window.selectPendingAssignee = (assigneeKey) => {
       selectedPendingAssignee = assigneeKey;
