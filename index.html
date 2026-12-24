@@ -3807,8 +3807,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
       const activeCount = tasks.filter(
         (t) => t.assignee === viewedRole && !["tamamlandi", "kontrol_bekliyor"].includes(t.status)
       ).length;
-      const waitingCount = tasks.filter(
-        (t) => t.createdBy === viewedRole && !["tamamlandi", "kontrol_bekliyor"].includes(t.status)
+      // Beklediğim Görevler sayısı, renderPendingTasks() ile birebir aynı kurala bağlıdır:
+      // Yalnızca bu kullanıcının BAŞKASINA atadığı ve henüz tamamlanmamış/onaya gönderilmemiş görevler sayılır.
+      // Kullanıcının kendisine atadığı görevler Görevlerim sayısında kalır.
+      const waitingCount = tasks.filter((t) =>
+        t.createdBy === viewedRole &&
+        t.assignee !== viewedRole &&
+        !["tamamlandi", "kontrol_bekliyor"].includes(t.status)
       ).length;
       const controlCount = tasks.filter(
         (t) => t.createdBy === viewedRole && t.status === "kontrol_bekliyor"
