@@ -3442,7 +3442,7 @@
 
         const actions = [];
         if (mode === "mine" && !isDone && !isReview) {
-          actions.push(`<button type="button" class="done" onclick="completeTask('${t.id}')">Kontrole Gönder</button>`);
+          actions.push(`<button type="button" class="done" onclick="completeTask('${t.id}')">Tamamlandı (Kontrole Gönder)</button>`);
         }
         if (mode === "pending" && !isDone && !isReview && t.createdBy === lockedRole) {
           actions.push(`<button type="button" class="edit" onclick="openEditTask('${t.id}')">Düzenle</button>`);
