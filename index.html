@@ -1415,20 +1415,48 @@
       .brand-copy .brand-tagline { padding:0; border:0; white-space:normal; font-size:10px; }
     }
   
-/* GGTT bağımsız sohbet paneli */
-#ggttChatLauncher{position:fixed;right:28px;bottom:28px;z-index:12000;width:58px;height:58px;border:0;border-radius:20px;background:linear-gradient(145deg,#3478f6,#5146e8);color:#fff;box-shadow:0 12px 30px #2349a64a;display:grid;place-items:center;cursor:grab;touch-action:none;transition:transform .18s,box-shadow .18s}
-#ggttChatLauncher:hover{transform:translateY(-3px);box-shadow:0 16px 34px #2349a65c}#ggttChatLauncher svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#ggttChatBadge{position:absolute;right:-5px;top:-6px;min-width:21px;height:21px;padding:0 5px;border-radius:99px;background:#ef4444;color:#fff;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;border:2px solid #fff}
-#ggttChatWindow{position:fixed;right:28px;bottom:98px;width:min(680px,calc(100vw - 28px));height:min(490px,calc(100vh - 125px));z-index:11999;background:#fff;border:1px solid #e4e9f2;border-radius:22px;box-shadow:0 22px 70px #10234430;display:none;overflow:hidden;color:#18243a}
-#ggttChatWindow.open{display:grid;grid-template-columns:245px minmax(0,1fr)}
-.ggtt-chat-side{min-width:0;border-right:1px solid #edf0f5;background:#fff;display:flex;flex-direction:column}
-.ggtt-chat-side-head{padding:17px 15px 12px;display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:15px}
-.ggtt-chat-side-actions{display:flex;gap:6px}.ggtt-chat-icon-btn{width:30px;height:30px;border:0;border-radius:10px;background:#f1f5fb;color:#4b5c76;cursor:pointer;font-size:17px}
-#ggttChatSearch{margin:0 12px 12px;width:calc(100% - 24px);box-sizing:border-box;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;outline:none;font:inherit;font-size:12px}
-#ggttChatList{overflow:auto;flex:1;padding:0 7px 10px}.ggtt-chat-item{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:0;border-radius:13px;padding:10px;background:#fff;cursor:pointer;color:#1e293b}.ggtt-chat-item:hover,.ggtt-chat-item.active{background:#edf3ff}.ggtt-chat-avatar{width:39px;height:39px;flex:0 0 39px;border-radius:14px;background:#e7efff;color:#2758bb;display:grid;place-items:center;font-weight:800;font-size:12px}.ggtt-chat-item-main{min-width:0;flex:1}.ggtt-chat-item-name{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ggtt-chat-item-preview{font-size:10px;color:#8490a2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}.ggtt-chat-item-meta{display:flex;flex-direction:column;align-items:flex-end;gap:5px}.ggtt-chat-unread{min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#2563eb;color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center}
-.ggtt-chat-main{min-width:0;display:flex;flex-direction:column;background:#f7f9fc}.ggtt-chat-main-head{height:62px;box-sizing:border-box;padding:12px 17px;background:#fff;border-bottom:1px solid #edf0f5;display:flex;align-items:center;justify-content:space-between;gap:8px}.ggtt-chat-room-title{font-size:13px;font-weight:850}.ggtt-chat-room-sub{font-size:10px;color:#8994a5;margin-top:3px}.ggtt-chat-main-actions{display:flex;gap:6px}.ggtt-chat-main-actions button{border:0;border-radius:9px;background:#f1f5f9;padding:7px 9px;color:#53627a;cursor:pointer}
-#ggttChatMessages{flex:1;overflow:auto;padding:17px;display:flex;flex-direction:column;gap:10px}.ggtt-chat-bubble{max-width:82%;align-self:flex-start;background:#fff;border:1px solid #edf0f5;border-radius:15px 15px 15px 5px;padding:9px 11px;box-shadow:0 2px 7px #10234408}.ggtt-chat-bubble.mine{align-self:flex-end;background:#eaf1ff;border-color:#dce7ff;border-radius:15px 15px 5px 15px}.ggtt-chat-bubble-author{font-size:10px;font-weight:800;color:#45639a;margin-bottom:4px}.ggtt-chat-bubble-text{font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.ggtt-chat-bubble-foot{font-size:9px;color:#8994a5;text-align:right;margin-top:5px}.ggtt-chat-composer{display:flex;gap:8px;padding:12px;background:#fff;border-top:1px solid #edf0f5}.ggtt-chat-composer textarea{flex:1;resize:none;min-height:40px;max-height:90px;border:1px solid #dfe6f0;border-radius:12px;padding:10px 12px;font:inherit;font-size:12px;outline:none}.ggtt-chat-send{border:0;border-radius:12px;padding:0 16px;background:#2563eb;color:#fff;font-weight:800;cursor:pointer}.ggtt-chat-empty{margin:auto;text-align:center;color:#8994a5;font-size:12px;padding:20px}.ggtt-chat-read{color:#2563eb;font-weight:800}.ggtt-chat-modal{position:absolute;inset:0;background:#14213b70;display:none;align-items:center;justify-content:center;padding:15px}.ggtt-chat-modal.show{display:flex}.ggtt-chat-modal-card{background:#fff;border-radius:18px;padding:18px;width:min(390px,100%);max-height:90%;overflow:auto;box-shadow:0 20px 60px #0003}.ggtt-chat-modal-card h3{margin:0 0 13px;font-size:16px}.ggtt-chat-modal-card input[type=text]{width:100%;box-sizing:border-box;padding:10px;border:1px solid #dbe3ef;border-radius:10px;margin:6px 0 12px}.ggtt-chat-member{display:flex;align-items:center;gap:9px;padding:9px;border-radius:10px;background:#f7f9fc;margin:6px 0;font-size:12px}.ggtt-chat-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}.ggtt-chat-modal-actions button{border:0;border-radius:10px;padding:9px 13px;cursor:pointer;font-weight:750}.ggtt-chat-primary{background:#2563eb;color:#fff}.ggtt-chat-secondary{background:#eef2f7;color:#475569}
-@media(max-width:560px){#ggttChatWindow{right:8px!important;bottom:82px!important;width:calc(100vw - 16px);height: min(72vh,600px)}#ggttChatWindow.open{grid-template-columns:118px minmax(0,1fr)}.ggtt-chat-side-head{padding:12px 8px;font-size:12px}.ggtt-chat-item{gap:5px;padding:8px 5px}.ggtt-chat-avatar{width:30px;height:30px;flex-basis:30px;border-radius:10px}.ggtt-chat-item-preview{display:none}.ggtt-chat-item-name{font-size:10px}.ggtt-chat-unread{font-size:9px;min-width:16px;height:16px}}
+/* GGTT bağımsız sohbet paneli — düzenlenmiş, taşma ve kayma korumalı */
+#ggttChatLauncher{position:fixed;right:28px;bottom:28px;z-index:12000;width:58px;height:58px;border:0;border-radius:19px;background:linear-gradient(145deg,#3478f6,#5146e8);color:#fff;box-shadow:0 12px 30px #2349a64a;display:grid;place-items:center;cursor:grab;touch-action:none;user-select:none;transition:box-shadow .18s,filter .18s}
+#ggttChatLauncher:hover{filter:brightness(1.06);box-shadow:0 16px 34px #2349a65c}#ggttChatLauncher:active{cursor:grabbing}#ggttChatLauncher svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ggttChatBadge{position:absolute;right:-5px;top:-6px;min-width:21px;height:21px;padding:0 5px;box-sizing:border-box;border-radius:99px;background:#ef4444;color:#fff;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;border:2px solid #fff;line-height:1}
+#ggttChatWindow{position:fixed;right:28px;bottom:98px;width:min(860px,calc(100vw - 28px));height:min(680px,calc(100dvh - 116px));min-height:340px;z-index:11999;background:#fff;border:1px solid #e4e9f2;border-radius:22px;box-shadow:0 22px 70px #10234430;display:none;grid-template-columns:minmax(215px,265px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden;color:#18243a;box-sizing:border-box}
+#ggttChatWindow.open{display:grid}
+#ggttChatWindow *{box-sizing:border-box}
+.ggtt-chat-side,.ggtt-chat-main{min-width:0;min-height:0;height:100%;display:flex;flex-direction:column;overflow:hidden}
+.ggtt-chat-side{border-right:1px solid #edf0f5;background:#fff}
+.ggtt-chat-side-head{flex:0 0 auto;min-height:58px;padding:13px 14px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:850;font-size:15px;color:#17243b}
+.ggtt-chat-side-actions{display:flex;gap:6px;flex:0 0 auto}.ggtt-chat-icon-btn{width:32px;height:32px;border:0;border-radius:10px;background:#f1f5fb;color:#4b5c76;cursor:pointer;font-size:17px;display:grid;place-items:center}.ggtt-chat-icon-btn:hover{background:#e5edfb;color:#2458b8}
+#ggttChatSearch{flex:0 0 auto;margin:0 12px 10px;width:calc(100% - 24px);height:39px;box-sizing:border-box;border:1px solid #e2e8f0;border-radius:12px;padding:9px 11px;outline:none;font:inherit;font-size:12px;min-width:0}#ggttChatSearch:focus{border-color:#8db4fa;box-shadow:0 0 0 3px #3b82f615}
+#ggttChatList{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;flex:1 1 auto;min-height:0;padding:0 8px 10px;scrollbar-gutter:stable}
+.ggtt-chat-item{width:100%;min-width:0;display:flex;align-items:center;gap:9px;text-align:left;border:0;border-radius:13px;padding:10px 9px;background:#fff;cursor:pointer;color:#1e293b;margin:0 0 4px;overflow:hidden}
+.ggtt-chat-item:hover,.ggtt-chat-item.active{background:#edf3ff}
+.ggtt-chat-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:13px;background:#e7efff;color:#2758bb;display:grid;place-items:center;font-weight:850;font-size:12px;overflow:hidden}
+.ggtt-chat-item-main{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.ggtt-chat-item-top{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ggtt-chat-item-name{min-width:0;flex:1 1 auto;display:block;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.ggtt-chat-item-time{flex:0 0 auto;font-size:9px;color:#8a94a5;white-space:nowrap}
+.ggtt-chat-item-bottom{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ggtt-chat-item-preview{min-width:0;flex:1 1 auto;display:block;font-size:10.5px;line-height:1.35;color:#8490a2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ggtt-chat-item-meta{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end}
+.ggtt-chat-unread{min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:#2563eb;color:#fff;font-size:10px;font-weight:850;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.ggtt-chat-main{min-width:0;display:flex;flex-direction:column;background:#f7f9fc}
+.ggtt-chat-main-head{flex:0 0 64px;min-width:0;min-height:64px;box-sizing:border-box;padding:10px 16px;background:#fff;border-bottom:1px solid #edf0f5;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ggtt-chat-room-heading{min-width:0;overflow:hidden}.ggtt-chat-room-title{font-size:13px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ggtt-chat-room-sub{font-size:10px;color:#8994a5;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ggtt-chat-main-actions{display:flex;gap:6px;flex:0 0 auto}.ggtt-chat-main-actions button{border:0;border-radius:9px;background:#f1f5f9;padding:7px 10px;color:#53627a;cursor:pointer;font-size:11px;font-weight:750}
+#ggttChatMessages{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:16px 17px 18px;display:flex;flex-direction:column;align-items:stretch;gap:10px;scrollbar-gutter:stable;}
+.ggtt-chat-bubble{max-width:min(82%,620px);min-width:0;flex:0 0 auto;align-self:flex-start;background:#fff;border:1px solid #edf0f5;border-radius:15px 15px 15px 5px;padding:10px 12px;box-shadow:0 2px 7px #10234408;overflow-wrap:anywhere;word-break:break-word}
+.ggtt-chat-bubble.mine{align-self:flex-end;background:#eaf1ff;border-color:#dce7ff;border-radius:15px 15px 5px 15px}
+.ggtt-chat-bubble-author{font-size:10px;font-weight:850;color:#45639a;margin-bottom:5px}
+.ggtt-chat-bubble-text{font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.ggtt-chat-bubble-foot{font-size:9px;line-height:1.35;color:#8994a5;text-align:right;margin-top:6px;overflow-wrap:anywhere}
+.ggtt-chat-composer{flex:0 0 auto;min-width:0;display:flex;align-items:flex-end;gap:8px;padding:11px 12px;background:#fff;border-top:1px solid #edf0f5}
+.ggtt-chat-composer textarea{flex:1 1 auto;min-width:0;resize:vertical;min-height:42px;max-height:110px;border:1px solid #dfe6f0;border-radius:12px;padding:10px 12px;font:inherit;font-size:12px;line-height:1.4;outline:none}.ggtt-chat-composer textarea:focus{border-color:#8db4fa;box-shadow:0 0 0 3px #3b82f615}
+.ggtt-chat-send{flex:0 0 auto;min-height:42px;border:0;border-radius:12px;padding:0 16px;background:#2563eb;color:#fff;font-weight:800;cursor:pointer}.ggtt-chat-send:disabled{opacity:.55;cursor:not-allowed}
+.ggtt-chat-empty{margin:auto;max-width:300px;text-align:center;color:#8994a5;font-size:12px;line-height:1.6;padding:20px}
+.ggtt-chat-read{color:#2563eb;font-weight:800}
+.ggtt-chat-modal{position:absolute;z-index:5;inset:0;background:#14213b70;display:none;align-items:center;justify-content:center;padding:15px}.ggtt-chat-modal.show{display:flex}.ggtt-chat-modal-card{background:#fff;border-radius:18px;padding:18px;width:min(390px,100%);max-height:90%;overflow:auto;box-shadow:0 20px 60px #0003}.ggtt-chat-modal-card h3{margin:0 0 13px;font-size:16px}.ggtt-chat-modal-card input[type=text],.ggtt-chat-modal-card select{width:100%;box-sizing:border-box;padding:10px;border:1px solid #dbe3ef;border-radius:10px;margin:6px 0 12px}.ggtt-chat-member{display:flex;align-items:center;gap:9px;padding:9px;border-radius:10px;background:#f7f9fc;margin:6px 0;font-size:12px}.ggtt-chat-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}.ggtt-chat-modal-actions button{border:0;border-radius:10px;padding:9px 13px;cursor:pointer;font-weight:750}.ggtt-chat-primary{background:#2563eb;color:#fff}.ggtt-chat-secondary{background:#eef2f7;color:#475569}
+@media(max-width:760px){#ggttChatWindow{right:8px;bottom:82px;width:calc(100vw - 16px);height:min(680px,calc(100dvh - 96px));min-height:300px;grid-template-columns:minmax(145px,34%) minmax(0,1fr)}.ggtt-chat-side-head{padding:10px 8px;font-size:13px}.ggtt-chat-item{gap:6px;padding:8px 6px}.ggtt-chat-avatar{width:31px;height:31px;flex-basis:31px;border-radius:10px}.ggtt-chat-item-name{font-size:10.5px}.ggtt-chat-item-preview{font-size:9.5px}.ggtt-chat-item-time{font-size:8px}.ggtt-chat-main-head{padding:9px 10px}.ggtt-chat-room-title{font-size:12px}.ggtt-chat-room-sub{font-size:9px}#ggttChatMessages{padding:11px 10px}.ggtt-chat-bubble{max-width:92%}.ggtt-chat-composer{padding:8px}.ggtt-chat-send{padding:0 11px}}
+@media(max-width:420px){#ggttChatWindow.open{grid-template-columns:112px minmax(0,1fr)}.ggtt-chat-side-head{font-size:11px}.ggtt-chat-side-actions{gap:3px}.ggtt-chat-icon-btn{width:27px;height:27px}.ggtt-chat-avatar{width:27px;height:27px;flex-basis:27px}.ggtt-chat-item{gap:5px;padding:7px 4px}.ggtt-chat-item-name{font-size:9.5px}.ggtt-chat-item-preview{font-size:9px}.ggtt-chat-unread{min-width:16px;height:16px;font-size:9px}.ggtt-chat-send{font-size:11px;padding:0 8px}}
 
 </style>
 </head>
@@ -1963,15 +1991,16 @@
   </button>
   <section id="ggttChatWindow" aria-label="Bağımsız sohbet paneli">
     <aside class="ggtt-chat-side">
-      <div class="ggtt-chat-side-head"><span>Konuşmalar</span><div class="ggtt-chat-side-actions"><button class="ggtt-chat-icon-btn" id="ggttNewGroupBtn" title="Grup oluştur">＋</button><button class="ggtt-chat-icon-btn" id="ggttChatClose" title="Kapat">×</button></div></div>
+      <div class="ggtt-chat-side-head"><span>Konuşmalar</span><div class="ggtt-chat-side-actions"><button class="ggtt-chat-icon-btn" id="ggttNewDirectBtn" type="button" title="Yeni birebir sohbet">✉</button><button class="ggtt-chat-icon-btn" id="ggttNewGroupBtn" type="button" title="Grup oluştur">＋</button><button class="ggtt-chat-icon-btn" id="ggttChatClose" type="button" title="Kapat">×</button></div></div>
       <input id="ggttChatSearch" type="search" placeholder="Kişi veya konuşma ara..." />
       <div id="ggttChatList"><div class="ggtt-chat-empty">Konuşmalar yükleniyor…</div></div>
     </aside>
     <section class="ggtt-chat-main">
-      <header class="ggtt-chat-main-head"><div><div class="ggtt-chat-room-title" id="ggttChatRoomTitle">Bir konuşma seç</div><div class="ggtt-chat-room-sub" id="ggttChatRoomSub">Görevlerden bağımsız özel sohbet</div></div><div class="ggtt-chat-main-actions"><button id="ggttGroupInfoBtn" type="button" title="Grup bilgisi" style="display:none">Üyeler</button></div></header>
+      <header class="ggtt-chat-main-head"><div class="ggtt-chat-room-heading"><div class="ggtt-chat-room-title" id="ggttChatRoomTitle">Bir konuşma seç</div><div class="ggtt-chat-room-sub" id="ggttChatRoomSub">Görevlerden bağımsız özel sohbet</div></div><div class="ggtt-chat-main-actions"><button id="ggttGroupInfoBtn" type="button" title="Grup bilgisi" style="display:none">Üyeler</button></div></header>
       <div id="ggttChatMessages"><div class="ggtt-chat-empty">Mesajlaşmaya başlamak için soldan bir kişi seçin veya yeni grup oluşturun.</div></div>
       <form class="ggtt-chat-composer" id="ggttChatComposer"><textarea id="ggttChatText" placeholder="Mesaj yaz..." rows="1" disabled></textarea><button class="ggtt-chat-send" id="ggttChatSend" type="submit" disabled>Gönder</button></form>
     </section>
+    <div class="ggtt-chat-modal" id="ggttDirectModal"><div class="ggtt-chat-modal-card"><h3>Yeni birebir sohbet</h3><label style="font-size:11px;font-weight:750">Kişi seç</label><select id="ggttDirectPerson"></select><div class="ggtt-chat-modal-actions"><button class="ggtt-chat-secondary" id="ggttDirectCancel" type="button">Vazgeç</button><button class="ggtt-chat-primary" id="ggttDirectCreate" type="button">Sohbeti Aç</button></div></div></div>
     <div class="ggtt-chat-modal" id="ggttGroupModal"><div class="ggtt-chat-modal-card"><h3>Yeni grup oluştur</h3><label style="font-size:11px;font-weight:750">Grup adı</label><input id="ggttGroupName" type="text" maxlength="60" placeholder="Örn. Aile Grubu"/><div style="font-size:11px;font-weight:750;margin:3px 0 8px">Katılımcılar</div><div id="ggttGroupMembers"></div><div class="ggtt-chat-modal-actions"><button class="ggtt-chat-secondary" id="ggttGroupCancel" type="button">Vazgeç</button><button class="ggtt-chat-primary" id="ggttGroupCreate" type="button">Grubu Oluştur</button></div></div></div>
   </section>
 
@@ -4110,8 +4139,8 @@
     let independentChatUnsub = null;
     const independentMessageCache = new Map();
     const independentChatUnsubs = new Map();
+    const initializedChatSnapshots = new Set();
     let chatSoundContext = null;
-    let lastSoundMessageIds = new Set();
     const chatWindow = document.getElementById("ggttChatWindow");
     const chatLauncher = document.getElementById("ggttChatLauncher");
     const chatBadge = document.getElementById("ggttChatBadge");
@@ -4121,61 +4150,168 @@
     const chatSendEl = document.getElementById("ggttChatSend");
     const chatNames = () => validRoles.map(role => ({role, name:getRoleLabel(role)}));
     const safeChatText = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-    function chatTime(value){ return formatDateTime(value); }
+    function chatDate(value){
+      if(!value)return null;
+      if(value.toDate && typeof value.toDate === "function") return value.toDate();
+      if(value instanceof Date) return value;
+      const d=new Date(value);return Number.isNaN(d.getTime())?null:d;
+    }
+    function chatTime(value){const d=chatDate(value);return d?new Intl.DateTimeFormat("tr-TR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(d):"";}
+    function chatShortTime(value){const d=chatDate(value);return d?new Intl.DateTimeFormat("tr-TR",{hour:"2-digit",minute:"2-digit"}).format(d):"";}
     function playChatNotice(){
-      try { const Ctx=window.AudioContext||window.webkitAudioContext; if(!Ctx)return; chatSoundContext ||= new Ctx(); if(chatSoundContext.state==="suspended")chatSoundContext.resume(); const o=chatSoundContext.createOscillator(),g=chatSoundContext.createGain(); o.type="sine";o.frequency.setValueAtTime(880,chatSoundContext.currentTime);o.frequency.exponentialRampToValueAtTime(660,chatSoundContext.currentTime+.16);g.gain.setValueAtTime(.0001,chatSoundContext.currentTime);g.gain.exponentialRampToValueAtTime(.12,chatSoundContext.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,chatSoundContext.currentTime+.22);o.connect(g);g.connect(chatSoundContext.destination);o.start();o.stop(chatSoundContext.currentTime+.23);}catch(e){console.warn("Sohbet sesi çalınamadı:",e);}
+      try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;chatSoundContext ||= new Ctx();if(chatSoundContext.state==="suspended")chatSoundContext.resume();const o=chatSoundContext.createOscillator(),g=chatSoundContext.createGain();o.type="sine";o.frequency.setValueAtTime(880,chatSoundContext.currentTime);o.frequency.exponentialRampToValueAtTime(660,chatSoundContext.currentTime+.16);g.gain.setValueAtTime(.0001,chatSoundContext.currentTime);g.gain.exponentialRampToValueAtTime(.12,chatSoundContext.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,chatSoundContext.currentTime+.22);o.connect(g);g.connect(chatSoundContext.destination);o.start();o.stop(chatSoundContext.currentTime+.23);}catch(e){console.warn("Sohbet sesi çalınamadı:",e);}
     }
-    function chatUnreadFor(chat){ const msgs=independentMessageCache.get(chat.id)||[]; return msgs.filter(m=>m.sender!==lockedRole && !(Array.isArray(m.readBy)&&m.readBy.includes(lockedRole))).length; }
+    // Tarayıcı ses iznini ilk kullanıcı etkileşiminde açar.
+    document.addEventListener("pointerdown",function unlockChatSound(){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(Ctx){chatSoundContext ||= new Ctx();if(chatSoundContext.state==="suspended")chatSoundContext.resume();}}catch{}document.removeEventListener("pointerdown",unlockChatSound);},{once:true});
+    function chatUnreadMessages(chat){
+      const msgs=independentMessageCache.get(chat.id)||[];
+      return msgs.filter(m=>m.sender!==lockedRole && !(Array.isArray(m.readBy)&&m.readBy.includes(lockedRole)));
+    }
+    function chatUnreadFor(chat){return chatUnreadMessages(chat).length;}
     function updateChatBadge(){
-      const total=independentChats.reduce((sum,c)=>sum+chatUnreadFor(c),0);
-      const people=new Set(); independentChats.forEach(c=>(independentMessageCache.get(c.id)||[]).forEach(m=>{if(m.sender!==lockedRole&&!(m.readBy||[]).includes(lockedRole))people.add(m.sender);}));
-      chatBadge.textContent=people.size>99?"99+":String(people.size);chatBadge.style.display=people.size?"flex":"none";
-      chatLauncher.title=people.size?`${people.size} kişiden ${total} okunmamış mesaj`:`Bağımsız sohbetler`;
+      let totalUnread=0;const people=new Set();
+      independentChats.forEach(c=>chatUnreadMessages(c).forEach(m=>{totalUnread++;if(m.sender && m.sender!==lockedRole)people.add(m.sender);}));
+      // Dış ikon: okunmamış mesaj gönderen farklı kişi sayısı. Başlıkta toplam mesaj sayısı da belirtilir.
+      const peopleCount=people.size;
+      chatBadge.textContent=peopleCount>99?"99+":String(peopleCount);
+      chatBadge.style.display=peopleCount?"flex":"none";
+      chatLauncher.title=peopleCount?`${peopleCount} farklı kişiden ${totalUnread} okunmamış mesaj`:`Bağımsız sohbetler`;
+      chatLauncher.setAttribute("aria-label",peopleCount?`Sohbetleri aç, ${peopleCount} farklı kişiden okunmamış mesaj var`:`Sohbetleri aç`);
     }
-    function chatDisplayName(chat){ if(chat.type==="group")return chat.title||"Grup";const other=(chat.participants||[]).find(x=>x!==lockedRole);return getRoleLabel(other)||"Özel sohbet"; }
+    function chatDisplayName(chat){if(chat.type==="group")return chat.title||"İsimsiz grup";const other=(chat.participants||[]).find(x=>x!==lockedRole);return getRoleLabel(other)||"Özel sohbet";}
+    function chatLastMessage(chat){const msgs=independentMessageCache.get(chat.id)||[];return msgs.length?msgs[msgs.length-1]:null;}
+    function chatSortValue(chat){const msg=chatLastMessage(chat);const d=chatDate(chat.lastMessageAt)||chatDate(msg?.createdAt)||chatDate(chat.createdAt);return d?d.getTime():0;}
     function renderIndependentChatList(){
-      const term=(document.getElementById("ggttChatSearch").value||"").toLocaleLowerCase("tr");
-      const rows=independentChats.filter(c=>(c.participants||[]).includes(lockedRole)).filter(c=>chatDisplayName(c).toLocaleLowerCase("tr").includes(term));
-      if(!rows.length){chatListEl.innerHTML='<div class="ggtt-chat-empty">Henüz konuşma yok.<br>＋ ile grup oluşturabilir veya bir kişiyle sohbet başlatabilirsin.</div>';updateChatBadge();return;}
-      chatListEl.innerHTML=rows.map(c=>{const unread=chatUnreadFor(c),msgs=independentMessageCache.get(c.id)||[],last=msgs[msgs.length-1],name=chatDisplayName(c),avatar=c.type==="group"?"GR":getInitials(name);return `<button type="button" class="ggtt-chat-item ${activeIndependentChatId===c.id?"active":""}" data-independent-chat="${safeChatText(c.id)}"><span class="ggtt-chat-avatar">${safeChatText(avatar)}</span><span class="ggtt-chat-item-main"><span class="ggtt-chat-item-name">${safeChatText(name)}</span><span class="ggtt-chat-item-preview">${last?safeChatText((last.sender===lockedRole?"Sen: ":getRoleLabel(last.sender)+": ")+(last.text||"")):(c.type==="group"?"Grup konuşması":"Konuşmayı başlat")}</span></span><span class="ggtt-chat-item-meta">${unread?`<span class="ggtt-chat-unread">${unread>99?"99+":unread}</span>`:""}</span></button>`;}).join("");
-      chatListEl.querySelectorAll("[data-independent-chat]").forEach(btn=>btn.addEventListener("click",()=>openIndependentChat(btn.dataset.independentChat)));updateChatBadge();
+      const searchEl=document.getElementById("ggttChatSearch");
+      const term=(searchEl?.value||"").toLocaleLowerCase("tr-TR");
+      const rows=independentChats.filter(c=>(c.participants||[]).includes(lockedRole)).filter(c=>{
+        const last=chatLastMessage(c);const haystack=[chatDisplayName(c),last?.text||"",last?.sender?getRoleLabel(last.sender):""].join(" ").toLocaleLowerCase("tr-TR");return haystack.includes(term);
+      }).sort((a,b)=>chatSortValue(b)-chatSortValue(a));
+      if(!rows.length){chatListEl.innerHTML='<div class="ggtt-chat-empty">Henüz konuşma yok.<br>✉ ile birebir sohbet başlatabilir veya ＋ ile grup oluşturabilirsin.</div>';updateChatBadge();return;}
+      chatListEl.innerHTML=rows.map(c=>{
+        const unread=chatUnreadFor(c),last=chatLastMessage(c),name=chatDisplayName(c),avatar=c.type==="group"?"GR":getInitials(name);
+        const preview=last?`${last.sender===lockedRole?"Sen":(c.type==="group"?getRoleLabel(last.sender):"")}${last.sender===lockedRole||c.type==="group"?": ":""}${last.text||""}`:(c.type==="group"?"Grup konuşması":"Konuşmayı başlat");
+        const time=chatShortTime(last?.createdAt||c.lastMessageAt);
+        return `<button type="button" class="ggtt-chat-item ${activeIndependentChatId===c.id?"active":""}" data-independent-chat="${safeChatText(c.id)}" aria-label="${safeChatText(name)}${unread?`, ${unread} okunmamış mesaj`:""}"><span class="ggtt-chat-avatar">${safeChatText(avatar)}</span><span class="ggtt-chat-item-main"><span class="ggtt-chat-item-top"><span class="ggtt-chat-item-name">${safeChatText(name)}</span><time class="ggtt-chat-item-time">${safeChatText(time)}</time></span><span class="ggtt-chat-item-bottom"><span class="ggtt-chat-item-preview">${safeChatText(preview)}</span><span class="ggtt-chat-item-meta">${unread?`<span class="ggtt-chat-unread">${unread>99?"99+":unread}</span>`:""}</span></span></span></button>`;
+      }).join("");
+      chatListEl.querySelectorAll("[data-independent-chat]").forEach(btn=>btn.addEventListener("click",()=>openIndependentChat(btn.dataset.independentChat)));
+      updateChatBadge();
     }
     function renderIndependentMessages(){
-      const chat=independentChats.find(c=>c.id===activeIndependentChatId);if(!chat){chatMessagesEl.innerHTML='<div class="ggtt-chat-empty">Mesajlaşmaya başlamak için soldan bir kişi seçin veya yeni grup oluşturun.</div>';return;}
+      const chat=independentChats.find(c=>c.id===activeIndependentChatId);
+      if(!chat){chatMessagesEl.innerHTML='<div class="ggtt-chat-empty">Mesajlaşmaya başlamak için soldan bir kişi seçin veya yeni bir sohbet başlatın.</div>';return;}
       if(!activeIndependentMessages.length){chatMessagesEl.innerHTML='<div class="ggtt-chat-empty">Bu konuşmada henüz mesaj yok.<br>İlk mesajı sen gönderebilirsin.</div>';return;}
-      chatMessagesEl.innerHTML=activeIndependentMessages.map(m=>{const mine=m.sender===lockedRole;const reads=(m.readBy||[]).filter(r=>r!==m.sender);let readLabel="Gönderildi";if(mine&&reads.length){readLabel=chat.type==="group"?`Okuyanlar: ${reads.map(getRoleLabel).join(", ")}`:"Okundu";}return `<article class="ggtt-chat-bubble ${mine?"mine":""}">${!mine&&chat.type==="group"?`<div class="ggtt-chat-bubble-author">${safeChatText(getRoleLabel(m.sender))}</div>`:""}<div class="ggtt-chat-bubble-text">${safeChatText(m.text||"")}</div><div class="ggtt-chat-bubble-foot">${safeChatText(chatTime(m.createdAt))}${mine?` · <span class="ggtt-chat-read">${safeChatText(readLabel)}</span>`:""}</div></article>`;}).join("");chatMessagesEl.scrollTop=chatMessagesEl.scrollHeight;
+      const wasNearBottom=chatMessagesEl.scrollHeight-chatMessagesEl.scrollTop-chatMessagesEl.clientHeight<90;
+      chatMessagesEl.innerHTML=activeIndependentMessages.map(m=>{
+        const mine=m.sender===lockedRole;const reads=(Array.isArray(m.readBy)?m.readBy:[]).filter(r=>r!==m.sender);
+        let readLabel="Gönderildi";
+        if(mine&&reads.length){readLabel=chat.type==="group"?`Okuyanlar: ${reads.map(getRoleLabel).join(", ")}`:"Okundu";}
+        else if(mine&&chat.type==="group")readLabel="Henüz okunmadı";
+        return `<article class="ggtt-chat-bubble ${mine?"mine":""}">${!mine&&chat.type==="group"?`<div class="ggtt-chat-bubble-author">${safeChatText(getRoleLabel(m.sender))}</div>`:""}<div class="ggtt-chat-bubble-text">${safeChatText(m.text||"")}</div><div class="ggtt-chat-bubble-foot">${safeChatText(chatTime(m.createdAt))}${mine?` · <span class="ggtt-chat-read">${safeChatText(readLabel)}</span>`:""}</div></article>`;
+      }).join("");
+      if(wasNearBottom||activeIndependentMessages.length)chatMessagesEl.scrollTop=chatMessagesEl.scrollHeight;
     }
     async function markIndependentChatRead(chatId,msgs){
-      const unread=msgs.filter(m=>m.sender!==lockedRole&&!(m.readBy||[]).includes(lockedRole));
+      const unread=msgs.filter(m=>m.sender!==lockedRole&&!(Array.isArray(m.readBy)&&m.readBy.includes(lockedRole)));
+      if(!unread.length)return;
       await Promise.all(unread.map(m=>updateDoc(doc(db,"sohbetler",chatId,"mesajlar",m.id),{readBy:arrayUnion(lockedRole)}).catch(e=>console.warn("Okundu bilgisi güncellenemedi",e))));
     }
     async function openIndependentChat(chatId){
-      activeIndependentChatId=chatId;const chat=independentChats.find(c=>c.id===chatId);if(!chat)return;
+      const chat=independentChats.find(c=>c.id===chatId);if(!chat)return;
+      activeIndependentChatId=chatId;activeIndependentMessages=independentMessageCache.get(chatId)||[];
       document.getElementById("ggttChatRoomTitle").textContent=chatDisplayName(chat);
       document.getElementById("ggttChatRoomSub").textContent=chat.type==="group"?`${(chat.participants||[]).length} katılımcı · Grup sohbeti`:"Özel birebir görüşme · Görevlerden bağımsız";
       document.getElementById("ggttGroupInfoBtn").style.display=chat.type==="group"?"inline-block":"none";
       chatTextEl.disabled=false;chatSendEl.disabled=false;
+      renderIndependentChatList();renderIndependentMessages();
       if(independentChatUnsub){independentChatUnsub();independentChatUnsub=null;}
       const q=query(collection(db,"sohbetler",chatId,"mesajlar"),orderBy("createdAt","asc"));
-      independentChatUnsub=onSnapshot(q,async snap=>{const msgs=snap.docs.map(d=>({id:d.id,...d.data()}));const prev=independentMessageCache.get(chatId)||[];const oldIds=new Set(prev.map(m=>m.id));const newIncoming=msgs.some(m=>m.sender!==lockedRole&&!oldIds.has(m.id));independentMessageCache.set(chatId,msgs);activeIndependentMessages=msgs;renderIndependentMessages();renderIndependentChatList();await markIndependentChatRead(chatId,msgs);});
-      renderIndependentChatList();
+      independentChatUnsub=onSnapshot(q,async snap=>{
+        const msgs=snap.docs.map(d=>({id:d.id,...d.data()}));independentMessageCache.set(chatId,msgs);
+        if(activeIndependentChatId===chatId){activeIndependentMessages=msgs;renderIndependentMessages();renderIndependentChatList();if(chatWindow.classList.contains("open"))await markIndependentChatRead(chatId,msgs);}
+      },err=>{console.error("Aktif sohbet yüklenemedi:",err);chatMessagesEl.innerHTML='<div class="ggtt-chat-empty">Mesajlar yüklenemedi. Firestore erişim kurallarını kontrol edin.</div>';});
     }
     onSnapshot(independentChatsRef,snap=>{
       independentChats=snap.docs.map(d=>({id:d.id,...d.data()})).filter(c=>(c.participants||[]).includes(lockedRole));
-      independentChats.forEach(c=>{if(independentChatUnsubs.has(c.id))return;const q=query(collection(db,"sohbetler",c.id,"mesajlar"),orderBy("createdAt","asc"));const unsub=onSnapshot(q,s=>{const msgs=s.docs.map(d=>({id:d.id,...d.data()}));const prev=independentMessageCache.get(c.id)||[];const old=new Set(prev.map(m=>m.id));const incoming=msgs.some(m=>m.sender!==lockedRole&&!old.has(m.id));independentMessageCache.set(c.id,msgs);renderIndependentChatList();if(incoming)playChatNotice();if(activeIndependentChatId===c.id){activeIndependentMessages=msgs;renderIndependentMessages();if(chatWindow.classList.contains("open"))markIndependentChatRead(c.id,msgs);}});independentChatUnsubs.set(c.id,unsub);});
-      renderIndependentChatList();if(activeIndependentChatId&&!independentChats.some(c=>c.id===activeIndependentChatId)){activeIndependentChatId=null;activeIndependentMessages=[];renderIndependentMessages();}
+      independentChats.forEach(c=>{
+        if(independentChatUnsubs.has(c.id))return;
+        const q=query(collection(db,"sohbetler",c.id,"mesajlar"),orderBy("createdAt","asc"));
+        const unsub=onSnapshot(q,s=>{
+          const msgs=s.docs.map(d=>({id:d.id,...d.data()}));
+          const previous=independentMessageCache.get(c.id)||[];const oldIds=new Set(previous.map(m=>m.id));
+          const wasInitialized=initializedChatSnapshots.has(c.id);
+          const incoming=wasInitialized&&msgs.some(m=>m.sender!==lockedRole&&!oldIds.has(m.id));
+          independentMessageCache.set(c.id,msgs);initializedChatSnapshots.add(c.id);
+          renderIndependentChatList();
+          if(incoming)playChatNotice();
+          if(activeIndependentChatId===c.id){activeIndependentMessages=msgs;renderIndependentMessages();if(chatWindow.classList.contains("open"))markIndependentChatRead(c.id,msgs);}
+        },err=>console.error("Sohbet listesi mesajları okunamadı:",err));
+        independentChatUnsubs.set(c.id,unsub);
+      });
+      renderIndependentChatList();
+      if(activeIndependentChatId&&!independentChats.some(c=>c.id===activeIndependentChatId)){activeIndependentChatId=null;activeIndependentMessages=[];renderIndependentMessages();}
+    },err=>{console.error("Sohbetler yüklenemedi:",err);chatListEl.innerHTML='<div class="ggtt-chat-empty">Konuşmalar yüklenemedi. Firestore erişim kurallarını kontrol edin.</div>';});
+    chatLauncher.addEventListener("click",()=>{
+      chatWindow.classList.toggle("open");
+      if(chatWindow.classList.contains("open")&&activeIndependentChatId)openIndependentChat(activeIndependentChatId);
     });
-    chatLauncher.addEventListener("click",()=>{chatWindow.classList.toggle("open");if(chatWindow.classList.contains("open")&&activeIndependentChatId)openIndependentChat(activeIndependentChatId);});
     document.getElementById("ggttChatClose").addEventListener("click",()=>chatWindow.classList.remove("open"));
     document.getElementById("ggttChatSearch").addEventListener("input",renderIndependentChatList);
-    document.getElementById("ggttChatComposer").addEventListener("submit",async e=>{e.preventDefault();const text=chatTextEl.value.trim(),chat=independentChats.find(c=>c.id===activeIndependentChatId);if(!text||!chat)return;chatSendEl.disabled=true;try{await addDoc(collection(db,"sohbetler",chat.id,"mesajlar"),{sender:lockedRole,senderName:getRoleLabel(lockedRole),text,participants:chat.participants||[],readBy:[lockedRole],createdAt:serverTimestamp()});await updateDoc(doc(db,"sohbetler",chat.id),{lastMessage:text,lastMessageBy:lockedRole,lastMessageAt:serverTimestamp()});chatTextEl.value="";}catch(err){console.error(err);alert("Mesaj gönderilemedi. Firestore güvenlik kurallarını kontrol edin.");}finally{chatSendEl.disabled=false;chatTextEl.focus();}});
-    document.getElementById("ggttNewGroupBtn").addEventListener("click",()=>{document.getElementById("ggttGroupName").value="";document.getElementById("ggttGroupMembers").innerHTML=chatNames().filter(x=>x.role!==lockedRole).map(x=>`<label class="ggtt-chat-member"><input type="checkbox" value="${x.role}"> ${safeChatText(x.name)}</label>`).join("");document.getElementById("ggttGroupModal").classList.add("show");});
+    document.getElementById("ggttChatComposer").addEventListener("submit",async e=>{
+      e.preventDefault();const text=chatTextEl.value.trim(),chat=independentChats.find(c=>c.id===activeIndependentChatId);if(!text||!chat)return;
+      chatSendEl.disabled=true;
+      try{
+        await addDoc(collection(db,"sohbetler",chat.id,"mesajlar"),{sender:lockedRole,senderName:getRoleLabel(lockedRole),text,participants:chat.participants||[],readBy:[lockedRole],createdAt:serverTimestamp()});
+        await updateDoc(doc(db,"sohbetler",chat.id),{lastMessage:text,lastMessageBy:lockedRole,lastMessageAt:serverTimestamp()});
+        chatTextEl.value="";
+      }catch(err){console.error(err);alert("Mesaj gönderilemedi. Firestore güvenlik kurallarını kontrol edin.");}
+      finally{chatSendEl.disabled=false;chatTextEl.focus();}
+    });
+    // Yeni birebir sohbet başlatma: aynı iki kişi arasında kayıt varsa onu açar, yoksa oluşturur.
+    document.getElementById("ggttNewDirectBtn").addEventListener("click",()=>{
+      const select=document.getElementById("ggttDirectPerson");
+      select.innerHTML=chatNames().filter(x=>x.role!==lockedRole).map(x=>`<option value="${safeChatText(x.role)}">${safeChatText(x.name)}</option>`).join("");
+      document.getElementById("ggttDirectModal").classList.add("show");
+    });
+    document.getElementById("ggttDirectCancel").addEventListener("click",()=>document.getElementById("ggttDirectModal").classList.remove("show"));
+    document.getElementById("ggttDirectCreate").addEventListener("click",async()=>{
+      const other=document.getElementById("ggttDirectPerson").value;if(!other)return;
+      const participants=[lockedRole,other].sort();
+      let existing=independentChats.find(c=>c.type!=="group"&&Array.isArray(c.participants)&&c.participants.length===2&&participants.every(x=>c.participants.includes(x)));
+      try{
+        let chatId=existing?.id;
+        if(!chatId){const ref=await addDoc(independentChatsRef,{type:"direct",participants,createdBy:lockedRole,createdAt:serverTimestamp(),lastMessage:"",lastMessageBy:"",lastMessageAt:serverTimestamp()});chatId=ref.id;independentChats.push({id:chatId,type:"direct",participants,createdBy:lockedRole,lastMessage:""});}
+        document.getElementById("ggttDirectModal").classList.remove("show");chatWindow.classList.add("open");
+        await openIndependentChat(chatId);
+      }catch(err){console.error(err);alert("Birebir sohbet açılamadı. Firestore güvenlik kurallarını kontrol edin.");}
+    });
+    document.getElementById("ggttNewGroupBtn").addEventListener("click",()=>{
+      document.getElementById("ggttGroupName").value="";
+      document.getElementById("ggttGroupMembers").innerHTML=chatNames().filter(x=>x.role!==lockedRole).map(x=>`<label class="ggtt-chat-member"><input type="checkbox" value="${safeChatText(x.role)}"> ${safeChatText(x.name)}</label>`).join("");
+      document.getElementById("ggttGroupModal").classList.add("show");
+    });
     document.getElementById("ggttGroupCancel").addEventListener("click",()=>document.getElementById("ggttGroupModal").classList.remove("show"));
-    document.getElementById("ggttGroupCreate").addEventListener("click",async()=>{const title=document.getElementById("ggttGroupName").value.trim();const selected=[...document.querySelectorAll("#ggttGroupMembers input:checked")].map(x=>x.value);const participants=[...new Set([lockedRole,...selected])];if(!title){alert("Grup adı girin.");return;}if(participants.length<2){alert("En az bir katılımcı seçin.");return;}try{const ref=await addDoc(independentChatsRef,{type:"group",title,participants,createdBy:lockedRole,createdAt:serverTimestamp(),lastMessage:"Grup oluşturuldu",lastMessageBy:lockedRole,lastMessageAt:serverTimestamp()});document.getElementById("ggttGroupModal").classList.remove("show");chatWindow.classList.add("open");await openIndependentChat(ref.id);}catch(err){console.error(err);alert("Grup oluşturulamadı. Firestore güvenlik kurallarını kontrol edin.");}});
+    document.getElementById("ggttGroupCreate").addEventListener("click",async()=>{
+      const title=document.getElementById("ggttGroupName").value.trim();const selected=[...document.querySelectorAll("#ggttGroupMembers input:checked")].map(x=>x.value);const participants=[...new Set([lockedRole,...selected])];
+      if(!title){alert("Grup adı girin.");return;}if(participants.length<2){alert("En az bir katılımcı seçin.");return;}
+      try{
+        const ref=await addDoc(independentChatsRef,{type:"group",title,participants,createdBy:lockedRole,createdAt:serverTimestamp(),lastMessage:"Grup oluşturuldu",lastMessageBy:lockedRole,lastMessageAt:serverTimestamp()});
+        independentChats.push({id:ref.id,type:"group",title,participants,createdBy:lockedRole,lastMessage:"Grup oluşturuldu"});
+        document.getElementById("ggttGroupModal").classList.remove("show");chatWindow.classList.add("open");
+        await openIndependentChat(ref.id);
+      }catch(err){console.error(err);alert("Grup oluşturulamadı. Firestore güvenlik kurallarını kontrol edin.");}
+    });
     document.getElementById("ggttGroupInfoBtn").addEventListener("click",()=>{const c=independentChats.find(x=>x.id===activeIndependentChatId);if(c)alert(`${c.title}\n\nKatılımcılar:\n${(c.participants||[]).map(getRoleLabel).join("\n")}`);});
-    // Sohbet balonu fare/dokunmatik ile ekranın istenen yerine taşınabilir.
-    (function enableChatDragging(){const saved=(()=>{try{return JSON.parse(localStorage.getItem("ggttChatLauncherPosition")||"null")}catch{return null}})();if(saved&&Number.isFinite(saved.left)&&Number.isFinite(saved.top)){chatLauncher.style.left=saved.left+"px";chatLauncher.style.top=saved.top+"px";chatLauncher.style.right="auto";chatLauncher.style.bottom="auto";}let start=null,moved=false;chatLauncher.addEventListener("pointerdown",e=>{start={x:e.clientX,y:e.clientY,left:chatLauncher.getBoundingClientRect().left,top:chatLauncher.getBoundingClientRect().top};moved=false;chatLauncher.setPointerCapture(e.pointerId);});chatLauncher.addEventListener("pointermove",e=>{if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dx)+Math.abs(dy)>5)moved=true;if(moved){const left=Math.max(4,Math.min(innerWidth-chatLauncher.offsetWidth-4,start.left+dx)),top=Math.max(4,Math.min(innerHeight-chatLauncher.offsetHeight-4,start.top+dy));chatLauncher.style.left=left+"px";chatLauncher.style.top=top+"px";chatLauncher.style.right="auto";chatLauncher.style.bottom="auto";}});chatLauncher.addEventListener("pointerup",()=>{if(moved){const r=chatLauncher.getBoundingClientRect();try{localStorage.setItem("ggttChatLauncherPosition",JSON.stringify({left:r.left,top:r.top}));}catch{} }start=null;});})();
-
+    // Sohbet balonu fare/dokunmatik ile taşınabilir; konum tarayıcıda saklanır.
+    (function enableChatDragging(){
+      const saved=(()=>{try{return JSON.parse(localStorage.getItem("ggttChatLauncherPosition")||"null")}catch{return null}})();
+      if(saved&&Number.isFinite(saved.left)&&Number.isFinite(saved.top)){chatLauncher.style.left=saved.left+"px";chatLauncher.style.top=saved.top+"px";chatLauncher.style.right="auto";chatLauncher.style.bottom="auto";}
+      let start=null,moved=false;
+      chatLauncher.addEventListener("pointerdown",e=>{start={x:e.clientX,y:e.clientY,left:chatLauncher.getBoundingClientRect().left,top:chatLauncher.getBoundingClientRect().top};moved=false;chatLauncher.setPointerCapture(e.pointerId);});
+      chatLauncher.addEventListener("pointermove",e=>{if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;if(moved){const left=Math.max(4,Math.min(innerWidth-chatLauncher.offsetWidth-4,start.left+dx)),top=Math.max(4,Math.min(innerHeight-chatLauncher.offsetHeight-4,start.top+dy));chatLauncher.style.left=left+"px";chatLauncher.style.top=top+"px";chatLauncher.style.right="auto";chatLauncher.style.bottom="auto";}});
+      chatLauncher.addEventListener("pointerup",()=>{if(moved){const r=chatLauncher.getBoundingClientRect();try{localStorage.setItem("ggttChatLauncherPosition",JSON.stringify({left:r.left,top:r.top}));}catch{} }start=null;});
+      chatLauncher.addEventListener("click",e=>{if(moved){e.preventDefault();e.stopImmediatePropagation();moved=false;}},true);
+    })();
 
     checkPinAuth();
   </script>
