@@ -3708,54 +3708,81 @@
       }
     });
 
-    // Sohbet simgesi fare veya dokunmatik ekranla sürüklenerek istenen yere taşınabilir.
+    // Sohbet simgesi fare veya dokunmatik ekranla ekranin istenen yerine tasinabilir.
+    // Konum CSS !important kurallarina ragmen uygulanir ve kullanici bazinda saklanir.
     (function enableDirectChatLauncherDrag() {
       const storageKey = `ggtt-direct-chat-position-${lockedRole}`;
       const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+      let dragging = false;
+      let moved = false;
+      let pointerId = null;
+      let startX = 0, startY = 0, originX = 0, originY = 0;
+
       function applyPosition(x, y) {
         const rect = directChatLauncher.getBoundingClientRect();
-        const halfW = rect.width / 2, halfH = rect.height / 2;
-        const px = clamp(x, halfW + 6, window.innerWidth - halfW - 6);
-        const py = clamp(y, halfH + 6, window.innerHeight - halfH - 6);
-        directChatLauncher.style.left = `${px}px`;
-        directChatLauncher.style.top = `${py}px`;
-        directChatLauncher.style.right = "auto";
-        directChatLauncher.style.bottom = "auto";
-        directChatLauncher.style.transform = "translate(-50%,-50%)";
-        return {x:px,y:py};
+        const halfW = rect.width / 2;
+        const halfH = rect.height / 2;
+        const px = clamp(x, halfW + 6, Math.max(halfW + 6, window.innerWidth - halfW - 6));
+        const py = clamp(y, halfH + 6, Math.max(halfH + 6, window.innerHeight - halfH - 6));
+        directChatLauncher.style.setProperty('left', `${px}px`, 'important');
+        directChatLauncher.style.setProperty('top', `${py}px`, 'important');
+        directChatLauncher.style.setProperty('right', 'auto', 'important');
+        directChatLauncher.style.setProperty('bottom', 'auto', 'important');
+        directChatLauncher.style.setProperty('transform', 'translate(-50%, -50%)', 'important');
+        return { x: px, y: py };
       }
+
       try {
-        const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
-        if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) applyPosition(saved.x, saved.y);
-      } catch (_) {}
-      let dragging = false, moved = false, startX = 0, startY = 0, originX = 0, originY = 0;
-      directChatLauncher.addEventListener("pointerdown", event => {
-        if (event.button !== undefined && event.button !== 0) return;
-        const rect = directChatLauncher.getBoundingClientRect();
-        dragging = true; moved = false;
-        startX = event.clientX; startY = event.clientY;
-        originX = rect.left + rect.width / 2; originY = rect.top + rect.height / 2;
-        directChatLauncher.setPointerCapture?.(event.pointerId);
-      });
-      directChatLauncher.addEventListener("pointermove", event => {
-        if (!dragging) return;
-        const dx = event.clientX - startX, dy = event.clientY - startY;
-        if (Math.abs(dx) + Math.abs(dy) > 7) moved = true;
-        if (moved) {
-          directChatLauncher.classList.add("is-dragging");
-          const position = applyPosition(originX + dx, originY + dy);
-          try { localStorage.setItem(storageKey, JSON.stringify(position)); } catch (_) {}
+        const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+        if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+          requestAnimationFrame(() => applyPosition(saved.x, saved.y));
         }
+      } catch (_) {}
+
+      directChatLauncher.addEventListener('pointerdown', event => {
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        event.preventDefault();
+        const rect = directChatLauncher.getBoundingClientRect();
+        dragging = true;
+        moved = false;
+        pointerId = event.pointerId;
+        startX = event.clientX;
+        startY = event.clientY;
+        originX = rect.left + rect.width / 2;
+        originY = rect.top + rect.height / 2;
+        directChatLauncher.classList.add('is-dragging');
+        try { directChatLauncher.setPointerCapture(event.pointerId); } catch (_) {}
       });
-      const finish = () => {
-        if (!dragging) return;
+
+      directChatLauncher.addEventListener('pointermove', event => {
+        if (!dragging || event.pointerId !== pointerId) return;
+        const dx = event.clientX - startX;
+        const dy = event.clientY - startY;
+        if (!moved && Math.hypot(dx, dy) < 8) return;
+        moved = true;
+        event.preventDefault();
+        const position = applyPosition(originX + dx, originY + dy);
+        try { localStorage.setItem(storageKey, JSON.stringify(position)); } catch (_) {}
+      });
+
+      function finishDrag(event) {
+        if (!dragging || (event && event.pointerId !== pointerId)) return;
         dragging = false;
-        directChatLauncher.classList.remove("is-dragging");
-        if (moved) directChatLauncher.dataset.wasDragged = "1";
-      };
-      directChatLauncher.addEventListener("pointerup", finish);
-      directChatLauncher.addEventListener("pointercancel", finish);
-      window.addEventListener("resize", () => {
+        directChatLauncher.classList.remove('is-dragging');
+        if (moved) {
+          directChatLauncher.dataset.wasDragged = '1';
+          try { localStorage.setItem(storageKey, JSON.stringify({
+            x: parseFloat(directChatLauncher.style.left),
+            y: parseFloat(directChatLauncher.style.top)
+          })); } catch (_) {}
+        }
+        pointerId = null;
+      }
+      directChatLauncher.addEventListener('pointerup', finishDrag);
+      directChatLauncher.addEventListener('pointercancel', finishDrag);
+      directChatLauncher.addEventListener('lostpointercapture', finishDrag);
+
+      window.addEventListener('resize', () => {
         const rect = directChatLauncher.getBoundingClientRect();
         const position = applyPosition(rect.left + rect.width / 2, rect.top + rect.height / 2);
         try { localStorage.setItem(storageKey, JSON.stringify(position)); } catch (_) {}
