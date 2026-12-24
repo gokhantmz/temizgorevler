@@ -2717,7 +2717,20 @@
     };
 
     function setActiveNavButton(btn) {
-      [navHomeBtn, navCompletedTasksBtn, navRequestedCompletedTasksBtn, navScoreReportBtn, navRecurringReportBtn, navOneTimeBtn, navRecurringBtn, navAdminBtn].forEach((b) => b.classList.remove("active"));
+      [
+        navHomeBtn,
+        navCompletedTasksBtn,
+        navRequestedCompletedTasksBtn,
+        navScoreReportBtn,
+        navRecurringReportBtn,
+        navOneTimeBtn,
+        navRecurringBtn,
+        document.getElementById("navScheduledBtn"),
+        navAdminBtn
+      ].forEach((b) => {
+        if (b) b.classList.remove("active");
+      });
+
       if (btn) btn.classList.add("active");
     }
 
