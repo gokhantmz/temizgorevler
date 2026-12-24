@@ -1329,6 +1329,23 @@
       box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
     }
 
+    /* Görev formu: Play simgesi ile açılan ayrıntı penceresi ve alt işlem alanı. */
+    .task-form-modal .modal-card{width:min(720px,calc(100vw - 28px));max-width:720px!important;padding:0!important;overflow:hidden;border-radius:18px!important}
+    .task-form-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 22px;background:linear-gradient(120deg,#fff7ed,#fff);border-bottom:1px solid #edf0f5}
+    .task-form-kicker{font-size:10px;font-weight:800;letter-spacing:.45px;color:#778397;margin-bottom:5px}
+    .task-form-head h3{margin:0;color:#172338;font-size:18px}
+    .task-form-close{border:0;background:#eef2f7;color:#475569;border-radius:9px;width:34px;height:34px;font-size:21px;cursor:pointer}
+    .task-form-body{padding:20px 22px;max-height:62vh;overflow:auto}
+    .task-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+    .task-form-field{padding:12px 14px;background:#f7f9fc;border:1px solid #e8edf4;border-radius:12px;min-width:0}
+    .task-form-field.full{grid-column:1/-1}
+    .task-form-label{display:block;font-size:11px;font-weight:800;color:#778397;margin-bottom:6px;text-transform:uppercase;letter-spacing:.35px}
+    .task-form-value{font-size:13px;color:#25344b;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+    .task-form-body .task-form-image{max-width:100%;max-height:280px;object-fit:contain;border-radius:10px;margin-top:8px}
+    .task-form-footer{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;padding:15px 22px;background:#fbfcfe;border-top:1px solid #edf0f5}
+    .task-form-footer button{margin:0!important}
+    @media(max-width:600px){.task-form-grid{grid-template-columns:1fr}.task-form-field.full{grid-column:auto}.task-form-head,.task-form-body,.task-form-footer{padding:15px}}
+
     .hidden {
       display: none !important;
     }
@@ -1487,14 +1504,14 @@
   </div>
 
   <!-- Görev Formu Modalı -->
-  <div id="taskFormModal" class="modal-backdrop hidden" style="display:none;" onclick="if(event.target===this)closeTaskFormModal()">
+  <div id="taskFormModal" class="modal-backdrop hidden task-form-modal" style="display:none;" onclick="if(event.target===this)closeTaskFormModal()">
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="taskFormModalTitle">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-        <h3 class="section-title" id="taskFormModalTitle">Görev Formu</h3>
-        <button type="button" class="cancel-btn" onclick="closeTaskFormModal()" aria-label="Kapat">Kapat ✕</button>
+      <div class="task-form-head">
+        <div><div class="task-form-kicker">GGTT • GÖREV FORMU</div><h3 id="taskFormModalTitle">Görev Formu</h3></div>
+        <button type="button" class="task-form-close" onclick="closeTaskFormModal()" aria-label="Kapat">×</button>
       </div>
-      <div id="taskFormModalBody"></div>
-      <div id="taskFormModalActions" class="actions"></div>
+      <div id="taskFormModalBody" class="task-form-body"></div>
+      <div id="taskFormModalActions" class="task-form-footer"></div>
     </div>
   </div>
 
@@ -3859,10 +3876,10 @@
       const isReview = task.status === "kontrol_bekliyor";
       const isReturned = task.status === "duzeltme_istendi";
       const status = isDone ? "Onaylandı" : isReview ? "Kontrol Bekliyor" : isReturned ? "Düzeltme İstendi" : "Atandı";
-      const field = (label, value) => `<div class="field-row"><span class="field-label">${label}:</span> ${escapeHtml(value || "-")}</div>`;
-      const image = task.imageData ? `<div class="field-row"><span class="field-label">Görev görseli:</span><br><img src="${task.imageData}" class="task-img-thumb" alt="Görev görseli" onclick="openImageLightbox(this.src)"></div>` : "";
+      const field = (label, value, full = false) => `<div class="task-form-field ${full ? "full" : ""}"><span class="task-form-label">${label}</span><div class="task-form-value">${escapeHtml(value || "-")}</div></div>`;
+      const image = task.imageData ? `<div class="task-form-field full"><span class="task-form-label">Görev görseli</span><img src="${task.imageData}" class="task-form-image" alt="Görev görseli" onclick="openImageLightbox(this.src)"></div>` : "";
       document.getElementById("taskFormModalTitle").textContent = task.title || "Görev Formu";
-      document.getElementById("taskFormModalBody").innerHTML = `${field("Görev başlığı",task.title)}${field("Görev açıklaması",task.detail)}${field("Sorumlu",getRoleLabel(task.assignee))}${field("Gönderen",getRoleLabel(task.createdBy || "gokhan"))}${field("Atama tarihi",formatDateTime(task.createdAt))}${field("Durum",status)}${field("Kaynak",task.sourceLabel || (task.recurringId ? "Tekrarlanan Görev Süreci" : task.sourceType === "scheduled" ? "Zamanlı Görev Süreci" : "Normal Görev Atama"))}${isReturned && task.reviewNote ? field("Düzeltme notu",task.reviewNote) : ""}${image}`;
+      document.getElementById("taskFormModalBody").innerHTML = `<div class="task-form-grid">${field("Görev başlığı",task.title,true)}${field("Görev açıklaması",task.detail,true)}${field("Sorumlu",getRoleLabel(task.assignee))}${field("Gönderen",getRoleLabel(task.createdBy || "gokhan"))}${field("Atama tarihi",formatDateTime(task.createdAt))}${field("Durum",status)}${field("Kaynak",task.sourceLabel || (task.recurringId ? "Tekrarlanan Görev Süreci" : task.sourceType === "scheduled" ? "Zamanlı Görev Süreci" : "Normal Görev Atama"),true)}${isReturned && task.reviewNote ? field("Düzeltme notu",task.reviewNote,true) : ""}${image}</div>`;
       const actions = [];
       if (mode === "mine" && !isDone && !isReview) {
         actions.push(`<button type="button" class="done" onclick="closeTaskFormModal();completeTask('${task.id}')">Tamamlandı / Kontrole Gönder</button>`);
