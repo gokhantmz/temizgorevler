@@ -1416,6 +1416,78 @@
     }
 
 
+    /* GGTT sol menü marka başlığı: RIVER tarzı kompakt kurumsal görünüm */
+    .ggtt-sidebar-head {
+      min-height:62px !important;
+      padding:2px 0 16px !important;
+      margin:0 0 14px !important;
+      display:flex !important;
+      align-items:center !important;
+      justify-content:space-between !important;
+      gap:10px !important;
+      border-bottom:1px solid rgba(226,237,255,.17) !important;
+    }
+    .ggtt-sidebar-brand {
+      min-width:0;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:0;
+      margin:0;
+      border:0;
+      background:transparent;
+      color:#f8fbff;
+      cursor:pointer;
+      text-align:left;
+    }
+    .ggtt-sidebar-logo {
+      width:38px;
+      height:38px;
+      flex:0 0 38px;
+      display:grid;
+      place-items:center;
+      border-radius:11px;
+      background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
+      border:1px solid rgba(255,255,255,.16);
+      box-shadow:0 5px 15px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.12);
+    }
+    .ggtt-sidebar-logo svg { width:27px; height:27px; fill:none; stroke:#ff941f; stroke-width:2.8; stroke-linecap:round; stroke-linejoin:round; }
+    .ggtt-sidebar-logo svg rect { fill:rgba(255,148,31,.07); }
+    .ggtt-sidebar-logo svg circle { fill:#ff941f; stroke:none; }
+    .ggtt-sidebar-wordmark { color:#f8fbff; font-size:24px; font-weight:850; letter-spacing:2.3px; line-height:1; }
+    .ggtt-sidebar-brand:hover .ggtt-sidebar-wordmark { color:#ffb15c; }
+    .ggtt-sidebar-pin {
+      width:38px !important;
+      min-width:38px !important;
+      height:38px !important;
+      padding:0 !important;
+      display:grid !important;
+      place-items:center !important;
+      border-radius:50% !important;
+      color:#dce8fb !important;
+      background:rgba(255,255,255,.075) !important;
+      border:1px solid rgba(255,255,255,.23) !important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 3px 10px rgba(0,0,0,.12);
+      transition:background .18s ease,border-color .18s ease,transform .18s ease !important;
+    }
+    .ggtt-sidebar-pin svg { width:19px !important; height:19px !important; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; transition:transform .2s ease; }
+    .ggtt-sidebar-pin:hover { background:rgba(37,99,235,.82) !important; border-color:rgba(147,197,253,.8) !important; transform:translateY(-1px); }
+    body.sidebar-collapsed .ggtt-sidebar-head { justify-content:center !important; padding-bottom:13px !important; }
+    body.sidebar-collapsed .ggtt-sidebar-brand { justify-content:center; }
+    body.sidebar-collapsed .ggtt-sidebar-wordmark { display:none; }
+    body.sidebar-collapsed .ggtt-sidebar-pin { position:absolute; right:6px; top:7px; width:25px !important; min-width:25px !important; height:25px !important; opacity:.0; }
+    body.sidebar-collapsed .sidebar-head-actions { position:absolute; top:7px; right:6px; width:auto !important; }
+    body.sidebar-collapsed .ggtt-sidebar-pin { opacity:1; }
+    body.sidebar-collapsed .ggtt-sidebar-pin svg { transform:rotate(180deg); }
+    @media (max-width:900px) {
+      body.sidebar-collapsed .ggtt-sidebar-head { justify-content:space-between !important; }
+      body.sidebar-collapsed .ggtt-sidebar-wordmark { display:inline; }
+      body.sidebar-collapsed .ggtt-sidebar-pin { position:static; width:38px !important; min-width:38px !important; height:38px !important; }
+      body.sidebar-collapsed .sidebar-head-actions { position:static; width:auto !important; }
+      body.sidebar-collapsed .ggtt-sidebar-pin svg { transform:none; }
+    }
+
+
     /* Görevi düzenleyerek yeniden oluşturma penceresi */
     .reschedule-modal-card { max-width: 560px; }
     .reschedule-modal-card .modal-subtitle { color: var(--muted); font-size: 13px; margin: -4px 0 14px; }
@@ -1707,10 +1779,17 @@
 
   <div class="app-shell">
     <aside id="sidebar" class="sidebar" aria-label="Sol menü">
-      <div class="sidebar-head">
-        <div class="sidebar-title">Menü</div>
+      <div class="sidebar-head ggtt-sidebar-head">
+        <button type="button" class="ggtt-sidebar-brand" id="sidebarBrandBtn" onclick="document.getElementById('navHomeBtn').click()" aria-label="GGTT ana sayfa" title="GGTT Görevler ana sayfa">
+          <span class="ggtt-sidebar-logo" aria-hidden="true">
+            <svg viewBox="0 0 48 48"><rect x="8" y="7" width="32" height="36" rx="7"/><path d="M17 17h15M17 25h15M17 33h9"/><circle cx="12" cy="17" r="1.5"/><circle cx="12" cy="25" r="1.5"/><circle cx="12" cy="33" r="1.5"/></svg>
+          </span>
+          <span class="ggtt-sidebar-wordmark">GGTT</span>
+        </button>
         <div class="sidebar-head-actions">
-          <button type="button" class="sidebar-close" id="closeSidebarBtn" onclick="toggleSidebar()" aria-label="Menüyü daralt" title="Menüyü daralt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button>
+          <button type="button" class="sidebar-close ggtt-sidebar-pin" id="closeSidebarBtn" onclick="toggleSidebar()" aria-label="Menüyü daralt" title="Menüyü daralt">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5h8l-1.2 5 3.2 3.1v1.2H6v-1.2l3.2-3.1L8 4.5Z"/><path d="M12 13.8v6.1"/></svg>
+          </button>
         </div>
       </div>
 
