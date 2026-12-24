@@ -4148,7 +4148,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
             <td><div class="task-name">${escapeHtml(t.title || "Başlıksız görev")}</div></td>
             <td><div class="task-detail">${escapeHtml(t.detail || "-")}</div></td>
             <td><div class="task-detail">${description2}</div></td>
-            <td><div class="task-sender-cell">${buildTaskPersonAvatar(t.createdBy || "gokhan")}<span>${creatorText}</span></div></td>
+            <td><div class="task-sender-cell">${buildTaskPersonAvatar(mode === "pending" ? (t.assignee || "gokhan") : (t.createdBy || "gokhan"))}<span>${mode === "pending" ? assigneeText : creatorText}</span></div></td>
             <td>${createdText}</td>
             <td><div class="task-actions task-icon-actions">
               <button type="button" class="task-open-icon" title="Görev formunu aç" aria-label="Görev formunu aç" onclick="openTaskFormModal('${t.id}','${mode}')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z" fill="currentColor" stroke="none"/></svg></button>
@@ -4164,7 +4164,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
       return `
         <div class="task-table-wrap">
           <table class="task-list-table task-river-style">
-            <thead><tr><th>Görev No</th><th>Görev Adı</th><th>Açıklama</th><th>Açıklama 2</th><th>Gönderen</th><th>Atama Tarihi</th><th>Eylemler</th></tr></thead>
+            <thead><tr><th>Görev No</th><th>Görev Adı</th><th>Açıklama</th><th>Açıklama 2</th><th>${mode === "pending" ? "Sorumlu" : "Gönderen"}</th><th>Atama Tarihi</th><th>Eylemler</th></tr></thead>
             <tbody>${rows}</tbody>
           </table>
         </div>`;
