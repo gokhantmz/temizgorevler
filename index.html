@@ -1490,7 +1490,13 @@
       }
     }
 
-  </style>
+  
+
+    /* Görev Atama ekranında üstteki tekrar başlığı kaldır; kart başlığı kalsın */
+    #assignView > .card:first-child {
+      display: none !important;
+    }
+</style>
 </head>
 <body>
   <div id="ggttSplash" role="status" aria-label="GGTT Görevler yükleniyor">
@@ -1892,7 +1898,7 @@
 
           <div id="oneTimeAssignPanel">
             <div class="card" id="createBox">
-              <h3 class="section-title">Yeni Görev Ata</h3>
+              <h3 class="section-title">Görev Atama</h3>
               <div class="sub-title">Görev bilgileri</div>
 
               <label for="titleInput">Görev başlığı</label>
