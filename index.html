@@ -296,6 +296,12 @@
     .admin-kpi strong{display:block;font-size:24px;color:#102344}.admin-kpi span{font-size:12px;color:#64748b}
     .admin-bar{height:9px;min-width:90px;background:#e5e7eb;border-radius:99px;overflow:hidden}.admin-bar i{display:block;height:100%;background:linear-gradient(90deg,#2563eb,#f97316);border-radius:99px}
     .admin-note{margin-top:12px;padding:10px 12px;background:#fff8e8;border:1px solid #fde4b2;border-radius:10px;color:#80520b;font-size:12px;line-height:1.5}
+    .storage-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+    .storage-kpi{padding:16px;border:1px solid #e2e8f0;border-radius:14px;background:linear-gradient(135deg,#fff,#f5f8ff)}
+    .storage-kpi strong{display:block;font-size:23px;color:#102344;margin-top:7px}.storage-kpi span{font-size:12px;color:#64748b}
+    .storage-user-list{display:grid;gap:9px;margin-top:12px}.storage-user-row{display:grid;grid-template-columns:130px 1fr 110px;gap:12px;align-items:center;padding:10px 12px;border:1px solid #e5eaf1;border-radius:10px}
+    .storage-meter{height:9px;background:#e8edf4;border-radius:99px;overflow:hidden}.storage-meter i{display:block;height:100%;background:linear-gradient(90deg,#2563eb,#f97316);border-radius:99px}
+    @media(max-width:700px){.storage-kpis{grid-template-columns:1fr}.storage-user-row{grid-template-columns:1fr;gap:6px}}
     @media(max-width:700px){.admin-kpis{grid-template-columns:1fr}.admin-toolbar{align-items:stretch}.admin-search{max-width:none}}
 
     .menu-btn {
@@ -1750,6 +1756,7 @@
             <button class="admin-tab active" type="button" data-admin-tab="users">Kullanıcı Yönetimi</button>
             <button class="admin-tab" type="button" data-admin-tab="performance">Performans Karşılaştırması</button>
             <button class="admin-tab" type="button" data-admin-tab="history">Görev Geçmişi</button>
+            <button class="admin-tab" type="button" data-admin-tab="storage">Depolama Kullanımı</button>
           </div>
           <div id="adminUsersPanel" class="card admin-panel">
             <div class="admin-toolbar"><div><h3 class="section-title" style="margin:0;">Kullanıcılar</h3><div class="meta">Mevcut aile kullanıcıları ve profil bilgileri.</div></div><input id="adminUserSearch" class="admin-search" placeholder="Kullanıcı ara..." /></div>
@@ -1765,6 +1772,13 @@
               <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Kullanıcı</th><th>Tamamlanan</th><th>Bekleyen</th><th>Toplam</th><th>Tamamlanma Oranı</th><th>Grafik</th></tr></thead><tbody id="adminPerformanceBody"></tbody></table></div>
               <div class="admin-note">Tamamlanma oranı = tamamlanan görev / (tamamlanan + bekleyen görev). Kendisine kendi atadığı görevler performans hesabına dahil edilmez. Tarih filtresi, tamamlanan görevlerde tamamlanma; bekleyen görevlerde atama tarihini esas alır.</div>
             </div>
+          </div>
+          <div id="adminStoragePanel" class="card admin-panel hidden">
+            <div class="admin-toolbar"><div><h3 class="section-title" style="margin:0;">Depolama Kullanımı</h3><div class="meta">Uygulamadaki görev görselleri ve profil fotoğraflarının ölçülebilen boyutları.</div></div><button type="button" class="edit" id="refreshStorageBtn">Yenile</button></div>
+            <div class="storage-kpis" id="storageKpis"></div>
+            <h4 style="margin:18px 0 8px;color:#102344;">Kullanıcı bazında görsel kullanımı</h4>
+            <div id="storageUsers" class="storage-user-list"></div>
+            <div class="admin-note" id="storageLimitNote">Bu görünüm, Firestore görev kayıtlarında saklanan imageData alanları ile profil fotoğraflarının tarayıcıdan hesaplanabilen yaklaşık boyutunu gösterir. Firebase Storage paketinin toplam kullanımı ve Firestore'un tüm veri/indeks boyutu bu HTML uygulamasından kesin olarak okunamaz. Gerçek kota ve faturalandırma durumu Firebase Console üzerinden kontrol edilmelidir. Gerçek Storage kullanımı için ayrıca Storage ölçüm altyapısı ve güvenli sunucu tarafı raporlama gerekir.</div>
           </div>
           <div id="adminHistoryPanel" class="card admin-panel hidden">
             <div class="admin-toolbar"><div><h3 class="section-title" style="margin:0;">Görev Geçmişi</h3><div class="meta">Tüm kullanıcıların görev kayıtları.</div></div><input id="adminHistorySearch" class="admin-search" placeholder="Görev veya kullanıcı ara..." /></div>
@@ -2697,6 +2711,8 @@
       document.getElementById("adminUsersPanel").classList.toggle("hidden", tab !== "users");
       document.getElementById("adminPerformancePanel").classList.toggle("hidden", tab !== "performance");
       document.getElementById("adminHistoryPanel").classList.toggle("hidden", tab !== "history");
+      document.getElementById("adminStoragePanel").classList.toggle("hidden", tab !== "storage");
+      if (tab === "storage") renderStorageUsage();
     }
 
     function adminTaskDate(task) {
@@ -2742,6 +2758,42 @@
       });
       document.getElementById("adminHistoryBody").innerHTML = history.map(t => `<tr><td>${escapeHtml(t.title || "Başlıksız görev")}</td><td>${escapeHtml(getRoleLabel(t.assignee))}</td><td>${escapeHtml(getRoleLabel(t.createdBy))}</td><td>${formatDateTime(t.createdAt)}</td><td>${formatDateTime(t.completedAt)}</td><td>${t.completedAt || t.status === "completed" || t.status === "tamamlandi" ? "Tamamlandı" : "Bekliyor"}</td></tr>`).join("") || `<tr><td colspan="6">Görev kaydı bulunamadı.</td></tr>`;
     }
+    function dataUrlApproxBytes(value) {
+      if (typeof value !== "string" || !value.startsWith("data:")) return 0;
+      const comma = value.indexOf(",");
+      if (comma < 0) return 0;
+      const payload = value.slice(comma + 1);
+      if (value.slice(0, comma).includes(";base64")) return Math.max(0, Math.floor(payload.length * 3 / 4) - (payload.endsWith("==") ? 2 : payload.endsWith("=") ? 1 : 0));
+      try { return new TextEncoder().encode(decodeURIComponent(payload)).length; } catch { return new TextEncoder().encode(payload).length; }
+    }
+    function formatStorageBytes(bytes) {
+      if (!bytes) return "0 B";
+      const units = ["B", "KB", "MB", "GB"];
+      const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+      return `${(bytes / Math.pow(1024, index)).toFixed(index ? 2 : 0)} ${units[index]}`;
+    }
+    function renderStorageUsage() {
+      if (!isAdmin) return;
+      const users = validRoles.map(role => ({ role, name: getRoleLabel(role), bytes: 0, files: 0 }));
+      const add = (owner, value) => {
+        const bytes = dataUrlApproxBytes(value);
+        if (!bytes) return;
+        const row = users.find(x => x.role === owner) || users[0];
+        row.bytes += bytes; row.files += 1;
+      };
+      latestTasks.forEach(task => add(task.createdBy || task.assignee, task.imageData));
+      latestRecurring.forEach(task => add(task.createdBy || task.assignee, task.imageData));
+      validRoles.forEach(role => add(role, (userProfiles[role] || defaultProfiles[role]).photo));
+      const totalBytes = users.reduce((n, u) => n + u.bytes, 0);
+      const totalFiles = users.reduce((n, u) => n + u.files, 0);
+      const taskImages = latestTasks.filter(t => dataUrlApproxBytes(t.imageData) > 0).length + latestRecurring.filter(t => dataUrlApproxBytes(t.imageData) > 0).length;
+      const profileImages = validRoles.filter(role => dataUrlApproxBytes((userProfiles[role] || defaultProfiles[role]).photo) > 0).length;
+      document.getElementById("storageKpis").innerHTML = `<div class="storage-kpi"><span>Ölçülebilen görsel verisi</span><strong>${formatStorageBytes(totalBytes)}</strong></div><div class="storage-kpi"><span>Toplam görsel / fotoğraf</span><strong>${totalFiles}</strong></div><div class="storage-kpi"><span>Görev görseli / profil fotoğrafı</span><strong>${taskImages} / ${profileImages}</strong></div>`;
+      const maxBytes = Math.max(1, ...users.map(u => u.bytes));
+      document.getElementById("storageUsers").innerHTML = users.map(u => `<div class="storage-user-row"><strong>${escapeHtml(u.name)}</strong><div class="storage-meter"><i style="width:${Math.round(u.bytes / maxBytes * 100)}%"></i></div><span>${formatStorageBytes(u.bytes)} · ${u.files} dosya</span></div>`).join("");
+    }
+    document.getElementById("refreshStorageBtn")?.addEventListener("click", renderStorageUsage);
+
     navAdminBtn?.addEventListener("click", () => showAdminView());
     document.getElementById("adminMenuGroup").style.display = isAdmin ? "block" : "none";
     document.querySelectorAll(".admin-tab").forEach(b => b.addEventListener("click", () => selectAdminTab(b.dataset.adminTab)));
