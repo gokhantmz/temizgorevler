@@ -3284,7 +3284,7 @@
       });
       document.querySelectorAll(`[data-chat-count="${taskId}"]`).forEach((el) => {
         const count = (chatMessagesByTask.get(taskId) || []).length;
-        el.textContent = count > 0 ? `Sohbet (${count})` : "Sohbet";
+        el.textContent = count > 0 ? String(count) : "";
       });
     }
 
