@@ -1325,6 +1325,22 @@
     }
 
 
+
+/* Eylemler: play, görev sohbeti ve kullanıcının seçtiği lacivert/turuncu hızlı işlem ikonu */
+.task-quick-wrap{position:relative;display:inline-flex;align-items:center;flex:0 0 auto}
+.task-quick-icon{width:38px!important;height:38px!important;min-width:38px!important;padding:0!important;margin:0!important;border:1px solid #dbe3ef!important;border-radius:11px!important;background:#10243f!important;color:#f97316!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important;box-shadow:0 3px 9px rgba(16,36,63,.16)!important;transition:transform .16s ease,background .16s ease,box-shadow .16s ease!important}
+.task-quick-icon:hover,.task-quick-icon[aria-expanded="true"]{background:#183454!important;transform:translateY(-1px);box-shadow:0 6px 14px rgba(16,36,63,.22)!important}
+.task-quick-icon:focus-visible{outline:3px solid rgba(249,115,22,.35)!important;outline-offset:2px}
+.task-quick-menu{position:absolute;right:0;top:calc(100% + 9px);z-index:12000;width:218px;padding:7px;background:#fff;border:1px solid #dce4ef;border-radius:13px;box-shadow:0 16px 38px rgba(15,35,65,.2);display:none}
+.task-quick-menu.open{display:block;animation:taskQuickIn .14s ease-out}
+.task-quick-menu:before{content:"";position:absolute;right:13px;top:-6px;width:11px;height:11px;background:#fff;border-left:1px solid #dce4ef;border-top:1px solid #dce4ef;transform:rotate(45deg)}
+.task-quick-menu button{width:100%!important;display:flex!important;align-items:center!important;gap:10px!important;padding:10px 11px!important;margin:0!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#24344b!important;text-align:left!important;font-size:12px!important;font-weight:700!important;cursor:pointer!important;box-shadow:none!important}
+.task-quick-menu button:hover{background:#fff3e8!important;color:#d95d08!important}
+.task-quick-menu button svg{width:16px;height:16px;flex:0 0 16px;color:#f97316}
+.task-quick-menu .quick-menu-separator{height:1px;background:#edf1f6;margin:5px 3px}
+@keyframes taskQuickIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:700px){.task-quick-menu{right:0;position:fixed;top:auto;bottom:78px;right:12px}}
+
     .task-open-icon,.task-chat-icon{width:38px!important;height:38px!important;min-width:38px!important;padding:0!important;border-radius:11px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border:1px solid #dce4ef!important;background:#fff!important;color:#34445c!important;cursor:pointer!important;position:relative!important;box-shadow:0 2px 7px rgba(20,35,55,.06)!important}
     .task-open-icon:hover{background:#fff3e8!important;border-color:#f6a66a!important;color:#e9650b!important}
     .task-chat-icon:hover{background:#eff6ff!important;border-color:#9fc2f5!important;color:#2563eb!important}
@@ -1667,85 +1683,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 
 .task-river-style{min-width:1050px!important}.task-river-style th,.task-river-style td{vertical-align:middle!important}.task-river-style th{white-space:nowrap!important}.task-river-style td:nth-child(1){width:78px;color:#778397;font-variant-numeric:tabular-nums}.task-river-style td:nth-child(2){min-width:170px}.task-river-style td:nth-child(3),.task-river-style td:nth-child(4){min-width:180px;max-width:280px}.task-river-style td:nth-child(5){min-width:145px}.task-sender-cell{display:flex;align-items:center;gap:9px;white-space:nowrap;font-size:12px}.task-sender-cell .task-person-avatar{width:30px;height:30px;flex:0 0 30px}.task-icon-actions{display:flex!important;align-items:center!important;gap:9px!important;min-width:100px!important}.task-icon-actions .chat-box{display:flex!important;align-items:center!important}.task-icon-actions .chat-panel{position:fixed!important;z-index:10000!important;right:24px!important;bottom:82px!important;width:min(380px,calc(100vw - 32px))!important;max-height:65vh!important;box-shadow:0 18px 50px #14213b30!important}
 
-
-
-/* GGTT ortak kapatma butonu: SVG ile gerçek geometrik merkezleme */
-.task-form-close,
-#ggttChatClose,
-.lightbox-close {
-  width:36px !important;
-  height:36px !important;
-  min-width:36px !important;
-  min-height:36px !important;
-  padding:0 !important;
-  margin:0 !important;
-  box-sizing:border-box !important;
-  display:grid !important;
-  place-items:center !important;
-  flex:0 0 36px !important;
-  border:1px solid #304665 !important;
-  border-radius:11px !important;
-  background:#142943 !important;
-  color:#ff8a1f !important;
-  font-size:0 !important;
-  line-height:0 !important;
-  text-align:center !important;
-  cursor:pointer !important;
-  appearance:none !important;
-  -webkit-appearance:none !important;
-  box-shadow:0 3px 9px rgba(15,32,57,.16),inset 0 1px 0 rgba(255,255,255,.08) !important;
-  transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease !important;
-}
-.task-form-close svg,
-#ggttChatClose svg,
-.lightbox-close svg {
-  display:block !important;
-  width:16px !important;
-  height:16px !important;
-  min-width:16px !important;
-  min-height:16px !important;
-  margin:0 !important;
-  padding:0 !important;
-  overflow:visible !important;
-  fill:none !important;
-  stroke:#ff8a1f !important;
-  stroke-width:2.4 !important;
-  stroke-linecap:round !important;
-  stroke-linejoin:round !important;
-  flex:none !important;
-  pointer-events:none !important;
-}
-.task-form-close:hover,
-#ggttChatClose:hover,
-.lightbox-close:hover {
-  background:#203b5e !important;
-  border-color:#ff8a1f !important;
-  transform:translateY(-1px) !important;
-  box-shadow:0 6px 14px rgba(15,32,57,.22),0 0 0 3px rgba(255,138,31,.12) !important;
-}
-.task-form-close:active,
-#ggttChatClose:active,
-.lightbox-close:active {
-  background:#ff8617 !important;
-  border-color:#ff8617 !important;
-  transform:scale(.96) !important;
-}
-.task-form-close:active svg,
-#ggttChatClose:active svg,
-.lightbox-close:active svg { stroke:#fff !important; }
-.task-form-close:focus-visible,
-#ggttChatClose:focus-visible,
-.lightbox-close:focus-visible {
-  outline:3px solid rgba(255,138,31,.35) !important;
-  outline-offset:2px !important;
-}
-@media(max-width:520px){
-  .task-form-close,#ggttChatClose,.lightbox-close {
-    width:36px !important;height:36px !important;min-width:36px !important;min-height:36px !important;
-    flex-basis:36px !important;
-  }
-}
-
 </style>
 </head>
 <body>
@@ -1809,7 +1746,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 
   <!-- Büyük görsel görüntüleyici -->
   <div id="imageLightbox" class="lightbox-backdrop hidden" onclick="closeImageLightbox()">
-    <button type="button" class="lightbox-close" onclick="closeImageLightbox()" aria-label="Görseli kapat" title="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6L18 18M18 6L6 18"/></svg></button>
+    <button type="button" class="lightbox-close" onclick="closeImageLightbox()">Kapat ✕</button>
     <img id="lightboxImg" src="" alt="Görev görseli" onclick="event.stopPropagation()" />
   </div>
 
@@ -1817,7 +1754,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   <!-- Görev formu görüntüleme penceresi -->
   <div id="taskFormModal" class="modal-backdrop hidden task-form-modal" style="display:none;" onclick="if(event.target===this)closeTaskFormModal()">
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="taskFormModalTitle">
-      <div class="task-form-head"><div><div class="task-form-label">GGTT • GÖREV FORMU</div><h3 id="taskFormModalTitle">Görev Detayı</h3></div><button type="button" class="task-form-close" onclick="closeTaskFormModal()" aria-label="Kapat" title="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div>
+      <div class="task-form-head"><div><div class="task-form-label">GGTT • GÖREV FORMU</div><h3 id="taskFormModalTitle">Görev Detayı</h3></div><button type="button" class="task-form-close" onclick="closeTaskFormModal()" aria-label="Kapat">×</button></div>
       <div class="task-form-body" id="taskFormModalBody"></div>
       <div class="task-form-footer" id="taskFormModalActions"></div>
     </div>
@@ -2301,7 +2238,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   </button>
   <section id="ggttChatWindow" aria-label="Bağımsız sohbet paneli">
     <aside class="ggtt-chat-side">
-      <div class="ggtt-chat-side-head"><span>Konuşmalar</span><div class="ggtt-chat-side-actions"><button class="ggtt-chat-icon-btn" id="ggttNewDirectBtn" type="button" title="Yeni birebir sohbet">✉</button><button class="ggtt-chat-icon-btn" id="ggttNewGroupBtn" type="button" title="Grup oluştur">＋</button><button class="ggtt-chat-icon-btn" id="ggttChatClose" type="button" title="Kapat" aria-label="Sohbeti kapat"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div></div>
+      <div class="ggtt-chat-side-head"><span>Konuşmalar</span><div class="ggtt-chat-side-actions"><button class="ggtt-chat-icon-btn" id="ggttNewDirectBtn" type="button" title="Yeni birebir sohbet">✉</button><button class="ggtt-chat-icon-btn" id="ggttNewGroupBtn" type="button" title="Grup oluştur">＋</button><button class="ggtt-chat-icon-btn" id="ggttChatClose" type="button" title="Kapat">×</button></div></div>
       <input id="ggttChatSearch" type="search" placeholder="Kişi veya konuşma ara..." />
       <div id="ggttChatList"><div class="ggtt-chat-empty">Konuşmalar yükleniyor…</div></div>
     </aside>
@@ -3980,6 +3917,64 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
       return `<span class="task-person-avatar" title="${escapeHtml(profile.fullName || getRoleLabel(roleKey))}">${photo}</span>`;
     }
 
+    function buildTaskQuickMenu(task, mode) {
+      const id = task.id;
+      const item = (label, action, icon) => `<button type="button" role="menuitem" onclick="runTaskQuickAction('${id}','${mode}','${action}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg><span>${label}</span></button>`;
+      const icons = {
+        view: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+        edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/>',
+        done: '<path d="m5 12 4 4L19 6"/>',
+        repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
+        approve: '<path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="10"/>',
+        return: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-2"/>'
+      };
+      const parts = [item('Görev detayını aç','view',icons.view)];
+      const isDone = task.status === 'tamamlandi';
+      const isReview = task.status === 'kontrol_bekliyor';
+      if (mode === 'mine' && !isDone && !isReview) {
+        parts.push('<div class="quick-menu-separator"></div>');
+        parts.push(item('Tamamlandı · Kontrole Gönder','complete',icons.done));
+        parts.push(item('Tamamla ve Yeniden Kur','reschedule',icons.repeat));
+      }
+      if (mode === 'pending' && !isDone && !isReview && task.createdBy === lockedRole) {
+        parts.push('<div class="quick-menu-separator"></div>');
+        parts.push(item('Görevi Düzenle','edit',icons.edit));
+      }
+      if (mode === 'control' && isReview && task.createdBy === lockedRole) {
+        parts.push('<div class="quick-menu-separator"></div>');
+        parts.push(item('Onayla','approve',icons.approve));
+        parts.push(item('Düzeltme İste','return',icons.return));
+      }
+      return parts.join('');
+    }
+
+    window.toggleTaskQuickMenu = (event,id) => {
+      event.preventDefault(); event.stopPropagation();
+      const menu = document.getElementById(`taskQuickMenu_${id}`);
+      if (!menu) return;
+      const willOpen = !menu.classList.contains('open');
+      document.querySelectorAll('.task-quick-menu.open').forEach(el => el.classList.remove('open'));
+      document.querySelectorAll('.task-quick-icon[aria-expanded="true"]').forEach(el => el.setAttribute('aria-expanded','false'));
+      if (willOpen) { menu.classList.add('open'); const button = menu.parentElement.querySelector('.task-quick-icon'); if(button) button.setAttribute('aria-expanded','true'); }
+    };
+
+    window.runTaskQuickAction = async (id,mode,action) => {
+      document.querySelectorAll('.task-quick-menu.open').forEach(el => el.classList.remove('open'));
+      document.querySelectorAll('.task-quick-icon[aria-expanded="true"]').forEach(el => el.setAttribute('aria-expanded','false'));
+      if (action === 'view') { openTaskFormModal(id,mode); return; }
+      if (action === 'edit') { openEditTask(id); return; }
+      if (action === 'complete') { await completeTask(id); return; }
+      if (action === 'reschedule') { await completeAndReschedule(id); return; }
+      if (action === 'approve') { await approveTask(id); return; }
+      if (action === 'return') { await returnTaskForRevision(id); return; }
+    };
+
+    document.addEventListener('click', (event) => {
+      if (event.target.closest('.task-quick-wrap')) return;
+      document.querySelectorAll('.task-quick-menu.open').forEach(el => el.classList.remove('open'));
+      document.querySelectorAll('.task-quick-icon[aria-expanded="true"]').forEach(el => el.setAttribute('aria-expanded','false'));
+    });
+
     function buildTaskListTable(tasks, mode) {
       if (!tasks.length) {
         const emptyMessages = {
@@ -4017,6 +4012,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
             <td><div class="task-actions task-icon-actions">
               <button type="button" class="task-open-icon" title="Görev formunu aç" aria-label="Görev formunu aç" onclick="openTaskFormModal('${t.id}','${mode}')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z" fill="currentColor" stroke="none"/></svg></button>
               ${chatHtml}
+              <span class="task-quick-wrap">
+                <button type="button" class="task-quick-icon" title="Hızlı görev işlemleri" aria-label="Hızlı görev işlemleri" aria-expanded="false" aria-controls="taskQuickMenu_${t.id}" onclick="toggleTaskQuickMenu(event,'${t.id}')"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#10243f"/><circle cx="16" cy="12" r="2" fill="#10243f"/><circle cx="10" cy="18" r="2" fill="#10243f"/></svg></button>
+                <div class="task-quick-menu" id="taskQuickMenu_${t.id}" role="menu" aria-label="Görev hızlı işlemleri">${buildTaskQuickMenu(t,mode)}</div>
+              </span>
             </div></td>
           </tr>`;
       }).join("");
