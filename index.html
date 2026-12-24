@@ -1774,11 +1774,20 @@
             </div>
           </div>
           <div id="adminStoragePanel" class="card admin-panel hidden">
-            <div class="admin-toolbar"><div><h3 class="section-title" style="margin:0;">Depolama Kullanımı</h3><div class="meta">Uygulamadaki görev görselleri ve profil fotoğraflarının ölçülebilen boyutları.</div></div><button type="button" class="edit" id="refreshStorageBtn">Yenile</button></div>
+            <div class="admin-toolbar"><div><h3 class="section-title" style="margin:0;">Depolama Kullanımı</h3><div class="meta">Firestore toplam ölçümü ile uygulamadaki görsel kullanımını birbirinden ayrı gösterir.</div></div><button type="button" class="edit" id="refreshStorageBtn">Görsel Verisini Yenile</button></div>
+            <div class="storage-kpi" style="margin:14px 0;border-color:#bbf7d0;background:linear-gradient(135deg,#f0fdf4,#ffffff);">
+              <span>Firestore veri ve indeks toplamı · Son Google Cloud ölçümü</span>
+              <strong>28.045 KiB <small style="font-size:14px;font-weight:650;color:#475569;">(27,39 MiB)</small></strong>
+              <div style="margin-top:8px;font-size:12px;color:#64748b;">1 GiB ücretsiz depolama kotasının yaklaşık %2,67’si · Son manuel kontrol: 24.12.2026 08:29 (Türkiye saati)</div>
+              <div style="height:9px;background:#dcfce7;border-radius:99px;overflow:hidden;margin-top:9px;"><div style="height:100%;width:2.67%;background:#16a34a;border-radius:99px;"></div></div>
+              <div style="margin-top:8px;font-size:12px;color:#166534;">Bu değer Google Cloud Metrics Explorer ekranından alınmış son doğrulanmış ölçümdür; canlı bağlantı değildir ve yenileme düğmesi bu değeri güncellemez.</div>
+            </div>
+            <h4 style="margin:18px 0 8px;color:#102344;">Uygulamadaki görseller</h4>
+            <div class="meta">Aşağıdaki değerler görev görselleri ve profil fotoğraflarının tarayıcıda hesaplanabilen yaklaşık boyutlarıdır; Firestore toplamına eklenmemelidir.</div>
             <div class="storage-kpis" id="storageKpis"></div>
             <h4 style="margin:18px 0 8px;color:#102344;">Kullanıcı bazında görsel kullanımı</h4>
             <div id="storageUsers" class="storage-user-list"></div>
-            <div class="admin-note" id="storageLimitNote">Bu görünüm, Firestore görev kayıtlarında saklanan imageData alanları ile profil fotoğraflarının tarayıcıdan hesaplanabilen yaklaşık boyutunu gösterir. Firebase Storage paketinin toplam kullanımı ve Firestore'un tüm veri/indeks boyutu bu HTML uygulamasından kesin olarak okunamaz. Gerçek kota ve faturalandırma durumu Firebase Console üzerinden kontrol edilmelidir. Gerçek Storage kullanımı için ayrıca Storage ölçüm altyapısı ve güvenli sunucu tarafı raporlama gerekir.</div>
+            <div class="admin-note" id="storageLimitNote">Önemli: Firestore toplamı yukarıda son Google Cloud ölçümü olarak ayrıca gösterilir. Görsel verisi bölümü yalnızca uygulamada erişilebilen imageData ve profil fotoğraflarını yaklaşık hesaplar; iki değer aynı kapsamda değildir. Firestore metriğini otomatik ve güncel almak için Google Cloud Monitoring API erişimini güvenli sunucu tarafında sağlayan bir Cloud Function/servis hesabı bağlantısı kurulmalıdır. Bu bağlantı kurulmadığı için burada canlı değer veya otomatik yenileme iddiası yoktur. Firebase Storage kullanımı bu ölçümün kapsamına dahil değildir.</div>
           </div>
           <div id="adminHistoryPanel" class="card admin-panel hidden">
             <div class="admin-toolbar"><div><h3 class="section-title" style="margin:0;">Görev Geçmişi</h3><div class="meta">Tüm kullanıcıların görev kayıtları.</div></div><input id="adminHistorySearch" class="admin-search" placeholder="Görev veya kullanıcı ara..." /></div>
