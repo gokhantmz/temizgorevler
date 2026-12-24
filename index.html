@@ -3315,7 +3315,8 @@
 
       return `
         <div class="chat-box">
-          <button type="button" class="chat-toggle-btn icon-action-btn chat-icon-action" onclick="toggleTaskChat('${t.id}')" title="Mesajları aç/kapat" aria-label="Mesajları aç/kapat">
+          <button type="button" class="chat-toggle-btn icon-action-btn chat-icon-action" onclick="toggleTaskChat('${t.id}')" title="Sohbeti aç" aria-label="Sohbeti aç">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/></svg>
             <span class="chat-count-badge" data-chat-count="${t.id}">${count > 0 ? count : ""}</span>
           </button>
           <div class="chat-panel ${isOpen ? "" : "hidden"}" data-chat-panel="${t.id}">
