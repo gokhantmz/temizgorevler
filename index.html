@@ -1486,6 +1486,18 @@
     <img id="lightboxImg" src="" alt="Görev görseli" onclick="event.stopPropagation()" />
   </div>
 
+  <!-- Görev Formu Modalı -->
+  <div id="taskFormModal" class="modal-backdrop hidden" style="display:none;" onclick="if(event.target===this)closeTaskFormModal()">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="taskFormModalTitle">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <h3 class="section-title" id="taskFormModalTitle">Görev Formu</h3>
+        <button type="button" class="cancel-btn" onclick="closeTaskFormModal()" aria-label="Kapat">Kapat ✕</button>
+      </div>
+      <div id="taskFormModalBody"></div>
+      <div id="taskFormModalActions" class="actions"></div>
+    </div>
+  </div>
+
   <!-- Görev Düzenle Modalı -->
   <div id="editTaskModal" class="modal-backdrop hidden" style="display:none;">
     <div class="modal-card">
@@ -3616,19 +3628,7 @@
           ? `<img src="${t.imageData}" class="task-img-thumb" alt="Görev görseli" onclick="openImageLightbox(this.src)" />`
           : "";
 
-        const actions = [`<button type="button" class="icon-action-btn task-open-action" onclick="openTaskFormModal('${t.id}', '${mode}')" title="Görev formunu aç" aria-label="Görev formunu aç"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7Z"/></svg></button>`];
-        if (mode === "mine" && !isDone && !isReview) {
-          actions.push(`<button type="button" class="done" onclick="completeTask('${t.id}')"><span class="done-main-label">Tamamlandı</span><span class="done-sub-label">Kontrole Gönder</span></button>`);
-          actions.push(`<button type="button" class="edit" onclick="completeAndReschedule('${t.id}')">Tamamla ve Yeniden Kur</button>`);
-        }
-        if (mode === "pending" && !isDone && !isReview && t.createdBy === lockedRole) {
-          actions.push(`<button type="button" class="edit" onclick="openEditTask('${t.id}')">Düzenle</button>`);
-        }
-        if (mode === "control" && isReview && t.createdBy === lockedRole) {
-          actions.push(`<button type="button" class="done" onclick="approveTask('${t.id}')">Onayla</button>`);
-          actions.push(`<button type="button" class="edit" onclick="returnTaskForRevision('${t.id}')">Düzeltme İste</button>`);
-        }
-        const actionHtml = actions.join("");
+        const actionHtml = `<button type="button" class="icon-action-btn task-open-action" onclick="openTaskFormModal('${t.id}', '${mode}')" title="Görev formunu aç" aria-label="Görev formunu aç"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7Z"/></svg></button>`;
         const personRole = mode === "mine" ? (t.createdBy || "gokhan") : (t.assignee || "gokhan");
         const personAvatar = buildTaskPersonAvatar(personRole);
         const personName = mode === "mine" ? creatorText : assigneeText;
@@ -3851,6 +3851,39 @@
 
     let editingTaskId = null;
     let editingTaskOriginalAssignee = null;
+    const taskFormModal = document.getElementById("taskFormModal");
+    window.closeTaskFormModal = () => {
+      taskFormModal.classList.add("hidden");
+      taskFormModal.style.display = "none";
+    };
+    window.openTaskFormModal = (id, mode = "mine") => {
+      const task = latestTasks.find((item) => item.id === id);
+      if (!task) return;
+      const isDone = task.status === "tamamlandi";
+      const isReview = task.status === "kontrol_bekliyor";
+      const isReturned = task.status === "duzeltme_istendi";
+      const status = isDone ? "Onaylandı" : isReview ? "Kontrol Bekliyor" : isReturned ? "Düzeltme İstendi" : "Atandı";
+      const field = (label, value) => `<div class="field-row"><span class="field-label">${label}:</span> ${escapeHtml(value || "-")}</div>`;
+      const image = task.imageData ? `<div class="field-row"><span class="field-label">Görev görseli:</span><br><img src="${task.imageData}" class="task-img-thumb" alt="Görev görseli" onclick="openImageLightbox(this.src)"></div>` : "";
+      document.getElementById("taskFormModalTitle").textContent = task.title || "Görev Formu";
+      document.getElementById("taskFormModalBody").innerHTML = `${field("Görev başlığı",task.title)}${field("Görev açıklaması",task.detail)}${field("Sorumlu",getRoleLabel(task.assignee))}${field("Gönderen",getRoleLabel(task.createdBy || "gokhan"))}${field("Atama tarihi",formatDateTime(task.createdAt))}${field("Durum",status)}${field("Kaynak",task.sourceLabel || (task.recurringId ? "Tekrarlanan Görev Süreci" : task.sourceType === "scheduled" ? "Zamanlı Görev Süreci" : "Normal Görev Atama"))}${isReturned && task.reviewNote ? field("Düzeltme notu",task.reviewNote) : ""}${image}`;
+      const actions = [];
+      if (mode === "mine" && !isDone && !isReview) {
+        actions.push(`<button type="button" class="done" onclick="closeTaskFormModal();completeTask('${task.id}')">Tamamlandı / Kontrole Gönder</button>`);
+        actions.push(`<button type="button" class="edit" onclick="closeTaskFormModal();completeAndReschedule('${task.id}')">Tamamla ve Yeniden Kur</button>`);
+      }
+      if (mode === "pending" && !isDone && !isReview && task.createdBy === lockedRole) {
+        actions.push(`<button type="button" class="edit" onclick="closeTaskFormModal();openEditTask('${task.id}')">Düzenle</button>`);
+      }
+      if (mode === "control" && isReview && task.createdBy === lockedRole) {
+        actions.push(`<button type="button" class="done" onclick="closeTaskFormModal();approveTask('${task.id}')">Onayla</button>`);
+        actions.push(`<button type="button" class="edit" onclick="closeTaskFormModal();returnTaskForRevision('${task.id}')">Düzeltme İste</button>`);
+      }
+      document.getElementById("taskFormModalActions").innerHTML = actions.join("");
+      taskFormModal.classList.remove("hidden");
+      taskFormModal.style.display = "flex";
+    };
+
     const editTaskModal = document.getElementById("editTaskModal");
     const editTitleInput = document.getElementById("editTitleInput");
     const editDetailInput = document.getElementById("editDetailInput");
