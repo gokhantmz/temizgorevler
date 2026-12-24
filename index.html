@@ -1669,42 +1669,81 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 
 
 
-/* GGTT ortak kapatma butonu: lacivert zemin + turuncu X */
+/* GGTT ortak kapatma butonu: SVG ile gerçek geometrik merkezleme */
 .task-form-close,
 #ggttChatClose,
 .lightbox-close {
-  width:36px !important; height:36px !important; min-width:36px !important;
-  padding:0 !important; display:inline-grid !important;
-  place-items:center !important; box-sizing:border-box !important;
-  border:1px solid #304665 !important; border-radius:11px !important;
-  background:linear-gradient(145deg,#1d2d46,#102039) !important;
-  color:#ff8a1f !important; font-size:23px !important;
-  font-weight:500 !important; line-height:1 !important;
-  text-align:center !important; cursor:pointer !important;
-  box-shadow:0 3px 9px rgba(15,32,57,.16), inset 0 1px 0 rgba(255,255,255,.08) !important;
+  width:36px !important;
+  height:36px !important;
+  min-width:36px !important;
+  min-height:36px !important;
+  padding:0 !important;
+  margin:0 !important;
+  box-sizing:border-box !important;
+  display:grid !important;
+  place-items:center !important;
+  flex:0 0 36px !important;
+  border:1px solid #304665 !important;
+  border-radius:11px !important;
+  background:#142943 !important;
+  color:#ff8a1f !important;
+  font-size:0 !important;
+  line-height:0 !important;
+  text-align:center !important;
+  cursor:pointer !important;
+  appearance:none !important;
+  -webkit-appearance:none !important;
+  box-shadow:0 3px 9px rgba(15,32,57,.16),inset 0 1px 0 rgba(255,255,255,.08) !important;
   transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease !important;
+}
+.task-form-close svg,
+#ggttChatClose svg,
+.lightbox-close svg {
+  display:block !important;
+  width:16px !important;
+  height:16px !important;
+  min-width:16px !important;
+  min-height:16px !important;
+  margin:0 !important;
+  padding:0 !important;
+  overflow:visible !important;
+  fill:none !important;
+  stroke:#ff8a1f !important;
+  stroke-width:2.4 !important;
+  stroke-linecap:round !important;
+  stroke-linejoin:round !important;
+  flex:none !important;
+  pointer-events:none !important;
 }
 .task-form-close:hover,
 #ggttChatClose:hover,
 .lightbox-close:hover {
-  background:linear-gradient(145deg,#2b4264,#1b3150) !important;
-  border-color:#ff8a1f !important; color:#ff9b3d !important;
+  background:#203b5e !important;
+  border-color:#ff8a1f !important;
   transform:translateY(-1px) !important;
   box-shadow:0 6px 14px rgba(15,32,57,.22),0 0 0 3px rgba(255,138,31,.12) !important;
 }
 .task-form-close:active,
 #ggttChatClose:active,
 .lightbox-close:active {
-  background:#ff8617 !important; border-color:#ff8617 !important; color:#fff !important;
+  background:#ff8617 !important;
+  border-color:#ff8617 !important;
   transform:scale(.96) !important;
 }
+.task-form-close:active svg,
+#ggttChatClose:active svg,
+.lightbox-close:active svg { stroke:#fff !important; }
 .task-form-close:focus-visible,
 #ggttChatClose:focus-visible,
 .lightbox-close:focus-visible {
-  outline:3px solid rgba(255,138,31,.35) !important; outline-offset:2px !important;
+  outline:3px solid rgba(255,138,31,.35) !important;
+  outline-offset:2px !important;
 }
 @media(max-width:520px){
-  .task-form-close,#ggttChatClose,.lightbox-close{width:34px!important;height:34px!important;min-width:34px!important}
+  .task-form-close,#ggttChatClose,.lightbox-close {
+    width:36px !important;height:36px !important;min-width:36px !important;min-height:36px !important;
+    flex-basis:36px !important;
+  }
 }
 
 </style>
@@ -1770,7 +1809,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 
   <!-- Büyük görsel görüntüleyici -->
   <div id="imageLightbox" class="lightbox-backdrop hidden" onclick="closeImageLightbox()">
-    <button type="button" class="lightbox-close" onclick="closeImageLightbox()">Kapat ✕</button>
+    <button type="button" class="lightbox-close" onclick="closeImageLightbox()" aria-label="Görseli kapat" title="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6L18 18M18 6L6 18"/></svg></button>
     <img id="lightboxImg" src="" alt="Görev görseli" onclick="event.stopPropagation()" />
   </div>
 
@@ -1778,7 +1817,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   <!-- Görev formu görüntüleme penceresi -->
   <div id="taskFormModal" class="modal-backdrop hidden task-form-modal" style="display:none;" onclick="if(event.target===this)closeTaskFormModal()">
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="taskFormModalTitle">
-      <div class="task-form-head"><div><div class="task-form-label">GGTT • GÖREV FORMU</div><h3 id="taskFormModalTitle">Görev Detayı</h3></div><button type="button" class="task-form-close" onclick="closeTaskFormModal()" aria-label="Kapat">×</button></div>
+      <div class="task-form-head"><div><div class="task-form-label">GGTT • GÖREV FORMU</div><h3 id="taskFormModalTitle">Görev Detayı</h3></div><button type="button" class="task-form-close" onclick="closeTaskFormModal()" aria-label="Kapat" title="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div>
       <div class="task-form-body" id="taskFormModalBody"></div>
       <div class="task-form-footer" id="taskFormModalActions"></div>
     </div>
@@ -2262,7 +2301,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   </button>
   <section id="ggttChatWindow" aria-label="Bağımsız sohbet paneli">
     <aside class="ggtt-chat-side">
-      <div class="ggtt-chat-side-head"><span>Konuşmalar</span><div class="ggtt-chat-side-actions"><button class="ggtt-chat-icon-btn" id="ggttNewDirectBtn" type="button" title="Yeni birebir sohbet">✉</button><button class="ggtt-chat-icon-btn" id="ggttNewGroupBtn" type="button" title="Grup oluştur">＋</button><button class="ggtt-chat-icon-btn" id="ggttChatClose" type="button" title="Kapat">×</button></div></div>
+      <div class="ggtt-chat-side-head"><span>Konuşmalar</span><div class="ggtt-chat-side-actions"><button class="ggtt-chat-icon-btn" id="ggttNewDirectBtn" type="button" title="Yeni birebir sohbet">✉</button><button class="ggtt-chat-icon-btn" id="ggttNewGroupBtn" type="button" title="Grup oluştur">＋</button><button class="ggtt-chat-icon-btn" id="ggttChatClose" type="button" title="Kapat" aria-label="Sohbeti kapat"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div></div>
       <input id="ggttChatSearch" type="search" placeholder="Kişi veya konuşma ara..." />
       <div id="ggttChatList"><div class="ggtt-chat-empty">Konuşmalar yükleniyor…</div></div>
     </aside>
