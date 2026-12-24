@@ -842,6 +842,11 @@
     .task-list-table .task-actions .icon-action-btn:hover { background: #f1f5f9; border-color: #94a3b8; }
     .task-list-table .task-actions .icon-action-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .task-list-table .task-actions .task-open-action svg { fill: currentColor; stroke: none; }
+    .task-list-table .task-actions .task-quick-wrap { position: relative; display: inline-flex; }
+    .task-list-table .task-actions .task-quick-menu { position: absolute; z-index: 30; top: calc(100% + 7px); left: 50%; transform: translateX(-50%); min-width: 205px; padding: 7px; border: 1px solid #dbe2ea; border-radius: 10px; background: #fff; box-shadow: 0 10px 28px rgba(15,23,42,.16); display: none; }
+    .task-list-table .task-actions .task-quick-menu.open { display: flex; flex-direction: column; gap: 5px; }
+    .task-list-table .task-actions .task-quick-menu button { width: 100%; margin: 0; text-align: left; justify-content: flex-start; white-space: nowrap; }
+    .task-list-table .task-actions .task-quick-menu .quick-empty { padding: 8px 10px; color: #64748b; font-size: 12px; }
     .task-list-table .task-actions .chat-count-badge { position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 10px; background: #2563eb; color: white; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
     .task-list-table .task-chat-cell { padding-top: 0; background: #fcfcfd; }
     .task-list-table .task-chat-cell .chat-box { margin: 0; }
@@ -3616,6 +3621,36 @@
       return `<span class="task-person-avatar" title="${escapeHtml(profile.fullName || getRoleLabel(roleKey))}">${photo}</span>`;
     }
 
+    function buildTaskQuickMenu(task, mode) {
+      const isDone = task.status === "tamamlandi";
+      const isReview = task.status === "kontrol_bekliyor";
+      const actions = [];
+      if (mode === "mine" && !isDone && !isReview) {
+        actions.push(`<button type="button" class="done" onclick="closeTaskQuickMenus();completeTask('${task.id}')">Tamamlandı / Kontrole Gönder</button>`);
+        actions.push(`<button type="button" class="edit" onclick="closeTaskQuickMenus();completeAndReschedule('${task.id}')">Tamamla ve Yeniden Kur</button>`);
+      }
+      if (mode === "pending" && !isDone && !isReview && task.createdBy === lockedRole) {
+        actions.push(`<button type="button" class="edit" onclick="closeTaskQuickMenus();openEditTask('${task.id}')">Düzenle</button>`);
+      }
+      if (mode === "control" && isReview && task.createdBy === lockedRole) {
+        actions.push(`<button type="button" class="done" onclick="closeTaskQuickMenus();approveTask('${task.id}')">Onayla</button>`);
+        actions.push(`<button type="button" class="edit" onclick="closeTaskQuickMenus();returnTaskForRevision('${task.id}')">Düzeltme İste</button>`);
+      }
+      return actions.length ? actions.join("") : `<span class="quick-empty">Kullanılabilir hızlı işlem yok.</span>`;
+    }
+
+    window.closeTaskQuickMenus = () => {
+      document.querySelectorAll(".task-quick-menu.open").forEach((menu) => menu.classList.remove("open"));
+    };
+    window.toggleTaskQuickMenu = (event, menuId) => {
+      event.stopPropagation();
+      const menu = document.getElementById(menuId);
+      if (!menu) return;
+      const wasOpen = menu.classList.contains("open");
+      closeTaskQuickMenus();
+      if (!wasOpen) menu.classList.add("open");
+    };
+
     function buildTaskListTable(tasks, mode) {
       if (!tasks.length) {
         const emptyMessages = {
@@ -3635,13 +3670,14 @@
         const assigneeText = escapeHtml(getRoleLabel(t.assignee));
         const creatorText = escapeHtml(getRoleLabel(t.createdBy || "gokhan"));
         const createdText = escapeHtml(formatDateTime(t.createdAt));
-        const statusText = isDone ? "Onaylandı" : isReview ? "Kontrol Bekliyor" : isReturned ? "Düzeltme İstendi" : "Atandı";
+        const statusText = mode === "mine" ? "Aksiyon Bekliyor" : isDone ? "Onaylandı" : isReview ? "Kontrol Bekliyor" : isReturned ? "Düzeltme İstendi" : "Atandı";
         const statusClass = isDone ? "done" : isReview ? "review" : isReturned ? "returned" : "";
         const imageHtml = t.imageData
           ? `<img src="${t.imageData}" class="task-img-thumb" alt="Görev görseli" onclick="openImageLightbox(this.src)" />`
           : "";
 
-        const actionHtml = `<button type="button" class="icon-action-btn task-open-action" onclick="openTaskFormModal('${t.id}', '${mode}')" title="Görev formunu aç" aria-label="Görev formunu aç"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7Z"/></svg></button>`;
+        const quickMenuId = `taskQuickMenu_${t.id}`;
+        const actionHtml = `<button type="button" class="icon-action-btn task-open-action" onclick="openTaskFormModal('${t.id}', '${mode}')" title="Görev formunu aç" aria-label="Görev formunu aç"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7Z"/></svg></button><span class="task-quick-wrap"><button type="button" class="icon-action-btn" onclick="toggleTaskQuickMenu(event, '${quickMenuId}')" title="Hızlı işlem menüsü" aria-label="Hızlı işlem menüsü"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M6 7l1 13h10l1-13M9 7V4h6v3M9 11v5M15 11v5"/></svg></button><span class="task-quick-menu" id="${quickMenuId}">${buildTaskQuickMenu(t, mode)}</span></span>`;
         const personRole = mode === "mine" ? (t.createdBy || "gokhan") : (t.assignee || "gokhan");
         const personAvatar = buildTaskPersonAvatar(personRole);
         const personName = mode === "mine" ? creatorText : assigneeText;
@@ -3661,7 +3697,7 @@
                 </div>
               </div>
             </td>
-            <td>${assigneeText}</td>
+            ${mode === "mine" ? "" : `<td>${assigneeText}</td>`}
             <td>${creatorText}</td>
             <td>${createdText}</td>
             <td><span class="task-status ${statusClass}">${statusText}</span></td>
@@ -3673,7 +3709,7 @@
         <div class="task-table-wrap">
           <table class="task-list-table">
             <thead><tr>
-              <th>Görev</th><th>Sorumlu</th><th>Gönderen</th><th>Atama Tarihi</th><th>Durum</th><th>Eylemler</th>
+              <th>Görev</th>${mode === "mine" ? "" : "<th>Sorumlu</th>"}<th>Gönderen</th><th>Atama Tarihi</th><th>Durum</th><th>Eylemler</th>
             </tr></thead>
             <tbody>${rows}</tbody>
           </table>
