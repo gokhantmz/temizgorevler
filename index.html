@@ -1576,6 +1576,7 @@
         <div class="folder-items" id="folderTasks">
           <button type="button" class="side-btn" id="navOneTimeBtn" title="Görev Atama"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg><span class="nav-label">Görev Atama</span><span class="sidebar-icon-tip">Görev Atama</span></button>
           <button type="button" class="side-btn" id="navRecurringBtn" title="Tekrarlanan Görev Atama"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-5l2-2M4 17h5l-2 2"/><path d="M5 9a7 7 0 0 1 12-3l2 2M19 15a7 7 0 0 1-12 3l-2-2"/></svg><span class="nav-label">Tekrarlanan Görev Atama</span><span class="sidebar-icon-tip">Tekrarlanan Görev Atama</span></button>
+          <button type="button" class="side-btn" id="navScheduledBtn" title="Zamanlı Görevler">◷ <span class="nav-label">Zamanlı Görevler</span></button>
         </div>
       </div>
 
@@ -1744,6 +1745,19 @@
             <button type="button" class="edit" id="newRecurringFromReportBtn">Yeni Tekrarlanan Görev</button>
           </div>
           <div id="recurringReportList"></div>
+        </section>
+
+        <section id="scheduledView" class="hidden">
+          <div class="card" style="max-width:720px">
+            <h3 class="section-title">Yeni Zamanlı Görev Oluştur</h3>
+            <label for="scheduledTitle">Görev başlığı</label><input id="scheduledTitle">
+            <label for="scheduledDetail">Görev açıklaması</label><textarea id="scheduledDetail"></textarea>
+            <label for="scheduledAssignee">Sorumlu</label><select id="scheduledAssignee"></select>
+            <label for="scheduledAt">Atanma tarihi</label><input id="scheduledAt" type="date">
+            <div class="meta" style="margin:8px 0 12px;">Görev, seçilen tarihte Türkiye saatiyle 07.00'de atanır. Bugün için 07.00 geçtikten sonra kayıt oluşturulamaz.</div>
+            <button type="button" class="submit-btn" id="saveScheduledBtn">Zamanlı Görevi Kaydet</button>
+          </div>
+          <div class="card"><h3 class="section-title">Bekleyen Zamanlı Görevler</h3><div id="scheduledList"></div></div>
         </section>
 
         <!-- Yönetici Paneli -->
@@ -1948,6 +1962,7 @@
     const db = getFirestore(app);
     const tasksRef = collection(db, "gorevler");
     const recurringRef = collection(db, "tekrarlanan_gorevler");
+    const scheduledRef = collection(db, "zamanli_gorevler");
     const presenceRef = collection(db, "kullanici_durumlari");
     const profilesRef = collection(db, "kullanici_profilleri");
 
@@ -3301,6 +3316,8 @@
             assignee,
             createdBy: lockedRole,
             status: "atandi",
+            sourceType: "normal",
+            sourceLabel: "Normal Görev Atama",
             createdAt: serverTimestamp(),
             completedAt: null
           })
@@ -3441,6 +3458,8 @@
             status: "atandi",
             repeatKey,
             recurringId: rule.id,
+            sourceType: "recurring",
+            sourceLabel: "Tekrarlanan Görev Süreci",
             scheduledTime: rule.time || "09:00",
             createdAt: serverTimestamp(),
             completedAt: null
@@ -3549,7 +3568,7 @@
           <div class="field-row"><span class="field-label">Görev açıklama:</span> ${escapeHtml(t.detail || "-")}</div>
           ${imageHtml}
           <div class="field-row"><span class="field-label">Sorumlu:</span> ${escapeHtml(assigneeText)}</div>
-          <div class="meta">Gönderen: ${escapeHtml(creatorText)}${t.scheduledTime ? ` • Saat: ${escapeHtml(t.scheduledTime)}` : ""}</div>
+          <div class="meta">Gönderen: ${escapeHtml(creatorText)}${t.scheduledTime ? ` • Saat: ${escapeHtml(t.scheduledTime)}` : ""} • Kaynak: ${escapeHtml(t.sourceLabel || (t.recurringId ? "Tekrarlanan Görev Süreci" : "Normal Görev Atama"))}</div>
           <div class="timing-box">
             <div><span class="timing-label">Atanma zamanı:</span> ${escapeHtml(createdText)}</div>
             <div><span class="timing-label">Tamamlanma zamanı:</span> ${escapeHtml(completedText)}</div>
@@ -3595,6 +3614,7 @@
         const actions = [];
         if (mode === "mine" && !isDone && !isReview) {
           actions.push(`<button type="button" class="done" onclick="completeTask('${t.id}')"><span class="done-main-label">Tamamlandı</span><span class="done-sub-label">Kontrole Gönder</span></button>`);
+          actions.push(`<button type="button" class="edit" onclick="completeAndReschedule('${t.id}')">Tamamla ve Yeniden Kur</button>`);
         }
         if (mode === "pending" && !isDone && !isReview && t.createdBy === lockedRole) {
           actions.push(`<button type="button" class="edit" onclick="openEditTask('${t.id}')">Düzenle</button>`);
@@ -3618,7 +3638,7 @@
                 <div class="task-person-content">
                   <div class="task-name">${escapeHtml(t.title || "-")}</div>
                   <div class="task-detail">${escapeHtml(t.detail || "-")}</div>
-                  <div class="meta">${mode === "mine" ? "Gönderen" : "Sorumlu"}: ${personName}</div>
+                  <div class="meta">${mode === "mine" ? "Gönderen" : "Sorumlu"}: ${personName} • Kaynak: ${escapeHtml(t.sourceLabel || (t.recurringId ? "Tekrarlanan Görev Süreci" : "Normal Görev Atama"))}</div>
                   ${reviewNote}${submittedText}${imageHtml}
                 </div>
               </div>
@@ -4005,6 +4025,93 @@
       }
       await deleteDoc(doc(db, "tekrarlanan_gorevler", id));
     };
+
+
+    // Zamanlı görevler: seçilen tarihte Türkiye saatiyle 07.00'de atanır.
+    const scheduledView = document.getElementById("scheduledView");
+    const scheduledList = document.getElementById("scheduledList");
+    const scheduledAssignee = document.getElementById("scheduledAssignee");
+    const scheduledTitle = document.getElementById("scheduledTitle");
+    const scheduledDetail = document.getElementById("scheduledDetail");
+    const scheduledAt = document.getElementById("scheduledAt");
+    let latestScheduled = [];
+
+    function getIstanbulDateTimeParts(){
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+      }).formatToParts(new Date());
+      return Object.fromEntries(parts.filter(p => p.type !== "literal").map(p => [p.type, p.value]));
+    }
+    function getIstanbulDateKey(){
+      const p = getIstanbulDateTimeParts();
+      return `${p.year}-${p.month}-${p.day}`;
+    }
+    function getEarliestScheduledDate(){
+      const p = getIstanbulDateTimeParts();
+      const today = `${p.year}-${p.month}-${p.day}`;
+      if (Number(p.hour) < 7) return today;
+      const d = new Date(Date.UTC(Number(p.year), Number(p.month)-1, Number(p.day)+1));
+      return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,"0")}-${String(d.getUTCDate()).padStart(2,"0")}`;
+    }
+    function refreshScheduledDateMinimum(){
+      scheduledAt.min = getEarliestScheduledDate();
+      if (scheduledAt.value && scheduledAt.value < scheduledAt.min) scheduledAt.value = scheduledAt.min;
+    }
+    function isValidScheduledDate(dateKey){
+      return /^\d{4}-\d{2}-\d{2}$/.test(dateKey) && dateKey >= getEarliestScheduledDate();
+    }
+
+    scheduledAssignee.innerHTML = validRoles.map(r => `<option value="${r}">${escapeHtml(getRoleLabel(r))}</option>`).join("");
+    scheduledAssignee.value = "gokhan";
+    refreshScheduledDateMinimum();
+    scheduledAt.addEventListener("focus", refreshScheduledDateMinimum);
+    scheduledAt.addEventListener("click", refreshScheduledDateMinimum);
+
+    document.getElementById("navScheduledBtn").addEventListener("click", () => {
+      hideMainViews(); scheduledView.classList.remove("hidden");
+      document.querySelectorAll(".side-btn").forEach(b=>b.classList.remove("active"));
+      document.getElementById("navScheduledBtn").classList.add("active");
+      refreshScheduledDateMinimum();
+      renderScheduledList(); if(window.innerWidth<901) toggleSidebar(false);
+    });
+
+    function renderScheduledList(){
+      const pending=latestScheduled.filter(x=>x.status==="bekliyor");
+      scheduledList.innerHTML=pending.length?pending.map(x=>`<div class="card"><strong>${escapeHtml(x.title)}</strong><div class="meta">Sorumlu: ${escapeHtml(getRoleLabel(x.assignee))} · Atanma tarihi: ${escapeHtml(x.scheduledDate || x.runAt || "Tarih belirtilmemiş")}</div><div>${escapeHtml(x.detail||"")}</div><button class="delete" onclick="cancelScheduledTask('${x.id}')">İptal</button></div>`).join(""):`<div class="empty-state">Bekleyen zamanlı görev yok.</div>`;
+    }
+
+    document.getElementById("saveScheduledBtn").addEventListener("click",async()=>{
+      const title=scheduledTitle.value.trim(), scheduledDate=scheduledAt.value, assignee=scheduledAssignee.value;
+      refreshScheduledDateMinimum();
+      if(!title || !scheduledDate || !isValidScheduledDate(scheduledDate)){
+        alert("Başlık girin ve atanma için uygun bir tarih seçin. Bugün yalnızca Türkiye saatiyle 07.00 öncesinde seçilebilir.");
+        return;
+      }
+      try{
+        await addDoc(scheduledRef,{title,detail:scheduledDetail.value.trim(),imageData:"",assignee,createdBy:lockedRole,scheduledDate,status:"bekliyor",sourceType:"scheduled",sourceLabel:"Zamanlı Görev Süreci",createdAt:serverTimestamp()});
+        scheduledTitle.value="";scheduledDetail.value="";scheduledAt.value="";
+        refreshScheduledDateMinimum();
+        alert("Zamanlı görev kaydedildi. Seçilen tarihte saat 07.00'de atanacak.");
+      }catch(error){
+        console.error("Zamanlı görev kaydedilemedi:",error);
+        alert("Zamanlı görev kaydedilemedi. Lütfen tekrar deneyin.");
+      }
+    });
+
+    window.cancelScheduledTask=async(id)=>{if(confirm("Zamanlı görev iptal edilsin mi?"))await updateDoc(doc(db,"zamanli_gorevler",id),{status:"iptal",cancelledAt:serverTimestamp()});};
+
+    window.completeAndReschedule=async(id)=>{
+      const t=latestTasks.find(x=>x.id===id);if(!t||t.assignee!==lockedRole||["tamamlandi","kontrol_bekliyor"].includes(t.status))return;
+      const next=prompt("Yeni atanma tarihi (YYYY-MM-DD):");if(!next)return;
+      if(!isValidScheduledDate(next)){alert("Uygun bir gelecek tarihi girin. Bugün yalnızca Türkiye saatiyle 07.00 öncesinde seçilebilir.");return;}
+      const who=prompt("Sorumlu kullanıcı (gokhan/gamze/toprak/tugra). Varsayılan mevcut sorumlu:",t.assignee);if(!who)return;
+      if(!validRoles.includes(who)){alert("Geçersiz kullanıcı.");return;}
+      await addDoc(scheduledRef,{title:t.title,detail:t.detail||"",imageData:t.imageData||"",assignee:who,createdBy:t.createdBy||lockedRole,scheduledDate:next,status:"bekliyor",sourceType:"scheduled",sourceLabel:"Zamanlı Görev Süreci",createdAt:serverTimestamp(),basedOnTaskId:id});
+      const entry={action:"kontrole_gonderildi",by:lockedRole,byName:getRoleLabel(lockedRole),at:new Date().toISOString()};
+      await updateDoc(doc(db,"gorevler",id),{status:"kontrol_bekliyor",submittedAt:serverTimestamp(),completedAt:null,reviewNote:"",reviewHistory:arrayUnion(entry)});
+    };
+    onSnapshot(query(scheduledRef,orderBy("createdAt","desc")),snap=>{latestScheduled=snap.docs.map(d=>({id:d.id,...d.data()}));renderScheduledList();});
 
     checkPinAuth();
   </script>
