@@ -3996,10 +3996,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
       menu.style.top = top + 'px';
     }
 
-    window.toggleTaskQuickMenu = (event,id) => {
+    window.toggleTaskQuickMenu = (event,menuId) => {
       if (event) { event.preventDefault(); event.stopPropagation(); }
-      const button = event?.currentTarget || document.querySelector(`.task-quick-icon[aria-controls="taskQuickMenu_${id}"]`);
-      const menu = document.getElementById(`taskQuickMenu_${id}`);
+      const button = event?.currentTarget || document.querySelector(`.task-quick-icon[aria-controls="${menuId}"]`);
+      const menu = document.getElementById(menuId);
       if (!menu || !button) { console.warn('Hızlı işlem menüsü veya butonu bulunamadı:', id); return; }
       const alreadyOpen = activeTaskQuickMenu === menu;
       closeTaskQuickMenu();
@@ -4045,6 +4045,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
       }
 
       const rows = tasks.map((t, index) => {
+        // Aynı görev farklı sekmelerde görünebilse bile menü DOM kimliği benzersiz olmalı.
+        const quickMenuId = `taskQuickMenu_${mode}_${t.id}`;
         const isDone = t.status === "tamamlandi";
         const isReview = t.status === "kontrol_bekliyor";
         const isReturned = t.status === "duzeltme_istendi";
@@ -4070,8 +4072,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
               <button type="button" class="task-open-icon" title="Görev formunu aç" aria-label="Görev formunu aç" onclick="openTaskFormModal('${t.id}','${mode}')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z" fill="currentColor" stroke="none"/></svg></button>
               ${chatHtml}
               <span class="task-quick-wrap">
-                <button type="button" class="task-quick-icon" title="Hızlı görev işlemleri" aria-label="Hızlı görev işlemleri" aria-expanded="false" aria-controls="taskQuickMenu_${t.id}" onclick="toggleTaskQuickMenu(event,'${t.id}')"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#10243f"/><circle cx="16" cy="12" r="2" fill="#10243f"/><circle cx="10" cy="18" r="2" fill="#10243f"/></svg></button>
-                <div class="task-quick-menu" id="taskQuickMenu_${t.id}" role="menu" aria-label="Görev hızlı işlemleri">${buildTaskQuickMenu(t,mode)}</div>
+                <button type="button" class="task-quick-icon" title="Hızlı görev işlemleri" aria-label="Hızlı görev işlemleri" aria-expanded="false" aria-controls="${quickMenuId}" onclick="toggleTaskQuickMenu(event,'${quickMenuId}')"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#10243f"/><circle cx="16" cy="12" r="2" fill="#10243f"/><circle cx="10" cy="18" r="2" fill="#10243f"/></svg></button>
+                <div class="task-quick-menu" id="${quickMenuId}" role="menu" aria-label="Görev hızlı işlemleri">${buildTaskQuickMenu(t,mode)}</div>
               </span>
             </div></td>
           </tr>`;
@@ -4171,9 +4173,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     }
 
     function renderPendingTasks(tasks) {
-      // Ana sayfada yalnızca kullanıcının başkalarına atadığı ve henüz
-      // tamamlanmamış görevler gösterilir. Tamamlananlar ayrı rapordadır.
-      const waitingTasks = tasks.filter((t) => t.createdBy === viewedRole && !["tamamlandi", "kontrol_bekliyor"].includes(t.status));
+      // Beklediğim Görevler: Kullanıcının BAŞKASINA atadığı, henüz tamamlanmamış görevler.
+      // Kendisine atadığı görev yalnızca Görevlerim sekmesinde görünür. Tamamlananlar ayrı rapordadır.
+      const waitingTasks = tasks.filter((t) =>
+        t.createdBy === viewedRole &&
+        t.assignee !== viewedRole &&
+        !["tamamlandi", "kontrol_bekliyor"].includes(t.status)
+      );
       if (!waitingTasks.length) {
         selectedPendingAssignee = "all";
         pendingSummary.innerHTML = `<button type="button" class="summary-chip active">Beklenen görev yok</button>`;
