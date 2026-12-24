@@ -1438,7 +1438,11 @@
       box-shadow:0 10px 28px rgba(43,83,190,.28),inset 0 1px 0 rgba(255,255,255,.24) !important;
       cursor:pointer; transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;
     }
-    .direct-chat-launcher:hover { transform:translateY(-50%) translateX(-3px); filter:saturate(1.08); box-shadow:0 14px 34px rgba(43,83,190,.34),inset 0 1px 0 rgba(255,255,255,.24) !important; }
+    .direct-chat-launcher:hover { filter:saturate(1.08); box-shadow:0 14px 34px rgba(43,83,190,.34),inset 0 1px 0 rgba(255,255,255,.24) !important; }
+    .direct-chat-launcher { touch-action:none; cursor:grab; user-select:none; }
+    .direct-chat-launcher.is-dragging { cursor:grabbing; transition:none !important; }
+    .direct-chat-contact-unread { display:inline-flex; align-items:center; justify-content:center; min-width:19px; height:19px; padding:0 5px; margin-left:5px; border-radius:999px; background:#ef4444; color:#fff; font-size:10px; font-weight:800; box-sizing:border-box; }
+    .direct-chat-contact-total { display:block; margin-top:2px; color:#a0a9b8; font-size:9px; font-weight:600; }
     .direct-chat-launcher > span:first-child { display:grid; place-items:center; width:26px; height:26px; font-size:0; }
     .direct-chat-launcher > span:first-child::before { content:""; width:23px; height:19px; display:block; border:2px solid #fff; border-radius:7px; position:relative; box-sizing:border-box; }
     .direct-chat-launcher > span:first-child::after { content:""; position:absolute; width:7px; height:7px; border-left:2px solid #fff; border-bottom:2px solid #fff; transform:skewY(-35deg); margin:17px 0 0 -12px; }
@@ -1675,8 +1679,8 @@
   </div>
 
   <!-- Görevlerden bağımsız birebir sohbet -->
-  <button type="button" id="directChatLauncher" class="direct-chat-launcher" aria-label="Bağımsız sohbeti aç">
-    <span aria-hidden="true">Sohbet</span><span id="directChatUnreadBadge" class="direct-chat-launcher-count">0</span>
+  <button type="button" id="directChatLauncher" class="direct-chat-launcher" aria-label="Bağımsız sohbeti aç" title="Sohbeti aç · Sürükleyerek taşı">
+    <span aria-hidden="true">Sohbet</span><span id="directChatUnreadBadge" class="direct-chat-launcher-count" aria-live="polite">0</span>
   </button>
   <section id="directChatWindow" class="direct-chat-window hidden" aria-label="Bağımsız sohbet">
     <aside class="direct-chat-sidebar">
@@ -3466,6 +3470,11 @@
     let directMessageUnsubscribe = null;
     let directMessages = [];
     let directChatHasError = false;
+    const directConversationStats = new Map();
+    const directStatsUnsubscribers = new Map();
+    const directSeenMessageIds = new Map();
+    let directAudioContext = null;
+    let directLastReadWrite = 0;
 
     function directConversationId(roleA, roleB) {
       return [roleA, roleB].sort().join("__");
@@ -3473,6 +3482,89 @@
 
     function directConversationTime(conversation) {
       return toDateSafe(conversation.lastMessageAt || conversation.updatedAt || conversation.createdAt);
+    }
+
+    function directUnreadField() { return `lastReadAt_${lockedRole}`; }
+
+    function updateDirectLauncherCount() {
+      const total = [...directConversationStats.values()].reduce((sum, item) => sum + (item.unread || 0), 0);
+      directChatUnreadBadge.textContent = total > 99 ? "99+" : String(total);
+      directChatUnreadBadge.style.display = total > 0 ? "inline-flex" : "none";
+      directChatLauncher.setAttribute("aria-label", total ? `Bağımsız sohbeti aç, ${total} okunmamış mesaj` : "Bağımsız sohbeti aç");
+    }
+
+    function playDirectMessageSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        directAudioContext = directAudioContext || new AudioCtx();
+        if (directAudioContext.state === "suspended") directAudioContext.resume();
+        const ctx = directAudioContext;
+        const oscillator = ctx.createOscillator();
+        const gain = ctx.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(880, ctx.currentTime);
+        oscillator.frequency.setValueAtTime(660, ctx.currentTime + 0.11);
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.24);
+        oscillator.connect(gain); gain.connect(ctx.destination);
+        oscillator.start(); oscillator.stop(ctx.currentTime + 0.25);
+      } catch (error) { console.warn("Bildirim sesi çalınamadı:", error); }
+    }
+
+    async function markDirectConversationRead(conversationId) {
+      if (!conversationId) return;
+      const now = Date.now();
+      if (now - directLastReadWrite < 700) return;
+      directLastReadWrite = now;
+      try {
+        await updateDoc(doc(db, "sohbetler", conversationId), {
+          [directUnreadField()]: serverTimestamp()
+        });
+        const stat = directConversationStats.get(conversationId);
+        if (stat) { stat.unread = 0; directConversationStats.set(conversationId, stat); }
+        updateDirectLauncherCount();
+        renderDirectConversationList();
+      } catch (error) {
+        console.warn("Sohbet okundu bilgisi güncellenemedi:", error);
+      }
+    }
+
+    function syncDirectConversationStats() {
+      const activeIds = new Set(directConversations.map(c => c.id));
+      for (const [id, unsub] of directStatsUnsubscribers.entries()) {
+        if (!activeIds.has(id)) { unsub(); directStatsUnsubscribers.delete(id); directConversationStats.delete(id); directSeenMessageIds.delete(id); }
+      }
+      directConversations.forEach(conversation => {
+        if (directStatsUnsubscribers.has(conversation.id)) return;
+        const otherRole = (conversation.participants || []).find(role => role !== lockedRole);
+        if (!otherRole) return;
+        const messagesQuery = query(collection(db, "sohbetler", conversation.id, "mesajlar"), orderBy("createdAt", "asc"));
+        let firstSnapshot = true;
+        const unsub = onSnapshot(messagesQuery, snapshot => {
+          const messages = snapshot.docs.map(item => ({id:item.id,...item.data()}));
+          const previousIds = directSeenMessageIds.get(conversation.id) || new Set();
+          const currentIds = new Set(messages.map(m => m.id));
+          const incomingNew = messages.filter(m => m.sender === otherRole && !previousIds.has(m.id));
+          const latestConversation = directConversations.find(item => item.id === conversation.id) || conversation;
+          const readAt = toDateSafe(latestConversation[directUnreadField()]);
+          const unread = messages.filter(m => m.sender === otherRole && (!readAt || (toDateSafe(m.createdAt)?.getTime() || 0) > readAt.getTime())).length;
+          const incomingTotal = messages.filter(m => m.sender === otherRole).length;
+          directConversationStats.set(conversation.id, { unread, incomingTotal, total: messages.length });
+          directSeenMessageIds.set(conversation.id, currentIds);
+          updateDirectLauncherCount();
+          renderDirectConversationList();
+          if (!firstSnapshot && incomingNew.length && !(activeDirectConversationId === conversation.id && !directChatWindow.classList.contains("hidden"))) {
+            playDirectMessageSound();
+          }
+          firstSnapshot = false;
+          if (activeDirectConversationId === conversation.id && !directChatWindow.classList.contains("hidden") && incomingNew.length) {
+            markDirectConversationRead(conversation.id);
+          }
+        }, error => console.error("Sohbet sayaçları okunamadı:", error));
+        directStatsUnsubscribers.set(conversation.id, unsub);
+      });
     }
 
     function renderDirectContact(role, conversation = null, active = false) {
@@ -3484,8 +3576,11 @@
       const preview = conversation ? (conversation.lastMessage || "Konuşmayı aç") : "Yeni konuşma başlat";
       const dt = conversation && directConversationTime(conversation);
       const time = dt ? dt.toLocaleTimeString("tr-TR", {hour:"2-digit",minute:"2-digit"}) : "";
+      const stat = conversation ? (directConversationStats.get(conversation.id) || {unread:0,incomingTotal:0,total:0}) : {unread:0,incomingTotal:0,total:0};
+      const unread = stat.unread > 0 ? `<span class="direct-chat-contact-unread">${stat.unread > 99 ? "99+" : stat.unread}</span>` : "";
+      const total = conversation ? `<span class="direct-chat-contact-total">${stat.incomingTotal} mesajı · ${stat.total} toplam</span>` : "";
       return `<button type="button" class="direct-chat-contact ${active ? "active" : ""}" data-direct-role="${role}">
-        ${avatar}<span class="direct-chat-contact-copy"><span class="direct-chat-contact-name">${escapeHtml(getRoleLabel(role))}</span><span class="direct-chat-contact-preview">${escapeHtml(preview)}</span></span><span class="direct-chat-contact-time">${escapeHtml(time)}</span>
+        ${avatar}<span class="direct-chat-contact-copy"><span class="direct-chat-contact-name">${escapeHtml(getRoleLabel(role))}${unread}</span><span class="direct-chat-contact-preview">${escapeHtml(preview)}</span>${total}</span><span class="direct-chat-contact-time">${escapeHtml(time)}</span>
       </button>`;
     }
 
@@ -3554,10 +3649,12 @@
         directChatInput.placeholder = `${getRoleLabel(otherRole)} kişisine mesaj yaz...`;
         renderDirectConversationList();
         renderDirectMessages();
+        await markDirectConversationRead(conversationId);
         const messagesQuery = query(collection(db, "sohbetler", conversationId, "mesajlar"), orderBy("createdAt", "asc"));
         directMessageUnsubscribe = onSnapshot(messagesQuery, snapshot => {
           directMessages = snapshot.docs.map(item => ({id:item.id,...item.data()}));
           renderDirectMessages();
+          if (!directChatWindow.classList.contains("hidden")) markDirectConversationRead(conversationId);
         }, error => {
           console.error("Bağımsız sohbet mesajları okunamadı:", error);
           directChatMessages.innerHTML = `<div class="direct-chat-error">Mesajlar yüklenemedi. Firestore erişim kurallarını kontrol edin.</div>`;
@@ -3598,6 +3695,7 @@
     });
 
     directChatLauncher.addEventListener("click", () => {
+      if (directChatLauncher.dataset.wasDragged === "1") { directChatLauncher.dataset.wasDragged = "0"; return; }
       directChatWindow.classList.toggle("hidden");
       if (!directChatWindow.classList.contains("hidden")) directChatSearch.focus();
     });
@@ -3610,11 +3708,66 @@
       }
     });
 
+    // Sohbet simgesi fare veya dokunmatik ekranla sürüklenerek istenen yere taşınabilir.
+    (function enableDirectChatLauncherDrag() {
+      const storageKey = `ggtt-direct-chat-position-${lockedRole}`;
+      const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+      function applyPosition(x, y) {
+        const rect = directChatLauncher.getBoundingClientRect();
+        const halfW = rect.width / 2, halfH = rect.height / 2;
+        const px = clamp(x, halfW + 6, window.innerWidth - halfW - 6);
+        const py = clamp(y, halfH + 6, window.innerHeight - halfH - 6);
+        directChatLauncher.style.left = `${px}px`;
+        directChatLauncher.style.top = `${py}px`;
+        directChatLauncher.style.right = "auto";
+        directChatLauncher.style.bottom = "auto";
+        directChatLauncher.style.transform = "translate(-50%,-50%)";
+        return {x:px,y:py};
+      }
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+        if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) applyPosition(saved.x, saved.y);
+      } catch (_) {}
+      let dragging = false, moved = false, startX = 0, startY = 0, originX = 0, originY = 0;
+      directChatLauncher.addEventListener("pointerdown", event => {
+        if (event.button !== undefined && event.button !== 0) return;
+        const rect = directChatLauncher.getBoundingClientRect();
+        dragging = true; moved = false;
+        startX = event.clientX; startY = event.clientY;
+        originX = rect.left + rect.width / 2; originY = rect.top + rect.height / 2;
+        directChatLauncher.setPointerCapture?.(event.pointerId);
+      });
+      directChatLauncher.addEventListener("pointermove", event => {
+        if (!dragging) return;
+        const dx = event.clientX - startX, dy = event.clientY - startY;
+        if (Math.abs(dx) + Math.abs(dy) > 7) moved = true;
+        if (moved) {
+          directChatLauncher.classList.add("is-dragging");
+          const position = applyPosition(originX + dx, originY + dy);
+          try { localStorage.setItem(storageKey, JSON.stringify(position)); } catch (_) {}
+        }
+      });
+      const finish = () => {
+        if (!dragging) return;
+        dragging = false;
+        directChatLauncher.classList.remove("is-dragging");
+        if (moved) directChatLauncher.dataset.wasDragged = "1";
+      };
+      directChatLauncher.addEventListener("pointerup", finish);
+      directChatLauncher.addEventListener("pointercancel", finish);
+      window.addEventListener("resize", () => {
+        const rect = directChatLauncher.getBoundingClientRect();
+        const position = applyPosition(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        try { localStorage.setItem(storageKey, JSON.stringify(position)); } catch (_) {}
+      });
+    })();
+
     directConversationUnsubscribe = onSnapshot(
       query(directChatsRef, where("participants", "array-contains", lockedRole)),
       snapshot => {
         directConversations = snapshot.docs.map(item => ({id:item.id,...item.data()}));
         directConversations.sort((a,b) => (directConversationTime(b)?.getTime() || 0) - (directConversationTime(a)?.getTime() || 0));
+        syncDirectConversationStats();
         renderDirectConversationList();
       },
       error => {
