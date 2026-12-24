@@ -1332,12 +1332,8 @@
 .task-quick-icon:hover,.task-quick-icon[aria-expanded="true"]{background:#183454!important;transform:translateY(-1px);box-shadow:0 6px 14px rgba(16,36,63,.22)!important}
 .task-quick-icon:focus-visible{outline:3px solid rgba(249,115,22,.35)!important;outline-offset:2px}
 .task-quick-menu{position:absolute;right:0;top:calc(100% + 9px);z-index:12000;width:218px;padding:7px;background:#fff;border:1px solid #dce4ef;border-radius:13px;box-shadow:0 16px 38px rgba(15,35,65,.2);display:none}
-/* Açılan hızlı işlem menüsünün ilk satır dahil diğer tablo satırlarının arkasında kalmasını önler. */
-.task-list-table tbody tr.task-quick-row-open{position:relative;z-index:12001}
-.task-list-table tbody tr.task-quick-row-open td:last-child{position:relative;z-index:12002}
-.task-list-table tbody tr.task-quick-row-open .task-quick-wrap{z-index:12003}
-.task-list-table tbody tr.task-quick-row-open .task-quick-menu{z-index:12004}
-
+/* Hızlı işlem menüsü tablo kaydırma alanının dışına taşınır; ilk satırda da kırpılmaz. */
+.task-quick-menu{position:fixed!important;z-index:30050!important;max-height:min(70vh,520px);overflow-y:auto;overscroll-behavior:contain}
 .task-quick-menu.open{display:block;animation:taskQuickIn .14s ease-out}
 .task-quick-menu:before{content:"";position:absolute;right:13px;top:-6px;width:11px;height:11px;background:#fff;border-left:1px solid #dce4ef;border-top:1px solid #dce4ef;transform:rotate(45deg)}
 .task-quick-menu button{width:100%!important;display:flex!important;align-items:center!important;gap:10px!important;padding:10px 11px!important;margin:0!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#24344b!important;text-align:left!important;font-size:12px!important;font-weight:700!important;cursor:pointer!important;box-shadow:none!important}
@@ -3954,27 +3950,73 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
       return parts.join('');
     }
 
+    let activeTaskQuickMenu = null;
+    let activeTaskQuickPlaceholder = null;
+    let activeTaskQuickButton = null;
+
+    function closeTaskQuickMenu() {
+      if (activeTaskQuickMenu) {
+        activeTaskQuickMenu.classList.remove('open');
+        activeTaskQuickMenu.style.position = '';
+        activeTaskQuickMenu.style.left = '';
+        activeTaskQuickMenu.style.top = '';
+        activeTaskQuickMenu.style.right = '';
+        activeTaskQuickMenu.style.bottom = '';
+        activeTaskQuickMenu.style.width = '';
+        if (activeTaskQuickPlaceholder && activeTaskQuickPlaceholder.parentNode) {
+          activeTaskQuickPlaceholder.parentNode.insertBefore(activeTaskQuickMenu, activeTaskQuickPlaceholder);
+          activeTaskQuickPlaceholder.remove();
+        } else if (activeTaskQuickMenu.parentNode === document.body) {
+          activeTaskQuickMenu.remove();
+        }
+      }
+      if (activeTaskQuickButton) activeTaskQuickButton.setAttribute('aria-expanded','false');
+      activeTaskQuickMenu = null;
+      activeTaskQuickPlaceholder = null;
+      activeTaskQuickButton = null;
+      document.querySelectorAll('.task-quick-row-open').forEach(el => el.classList.remove('task-quick-row-open'));
+    }
+
+    function positionTaskQuickMenu(menu, button) {
+      const rect = button.getBoundingClientRect();
+      const margin = 10;
+      const menuWidth = Math.min(240, window.innerWidth - margin * 2);
+      menu.style.width = menuWidth + 'px';
+      menu.style.position = 'fixed';
+      menu.style.right = 'auto';
+      menu.style.bottom = 'auto';
+      menu.style.left = Math.max(margin, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - margin)) + 'px';
+      menu.style.top = 'auto';
+      menu.classList.add('open');
+      const menuHeight = menu.getBoundingClientRect().height;
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const top = spaceBelow >= menuHeight + 14 || rect.top < menuHeight + 20
+        ? Math.min(window.innerHeight - menuHeight - margin, rect.bottom + 8)
+        : Math.max(margin, rect.top - menuHeight - 8);
+      menu.style.top = top + 'px';
+    }
+
     window.toggleTaskQuickMenu = (event,id) => {
       if (event) { event.preventDefault(); event.stopPropagation(); }
+      const button = event?.currentTarget || document.querySelector(`.task-quick-icon[aria-controls="taskQuickMenu_${id}"]`);
       const menu = document.getElementById(`taskQuickMenu_${id}`);
-      if (!menu) { console.warn('Hızlı işlem menüsü bulunamadı:', id); return; }
-      const willOpen = !menu.classList.contains('open');
-      document.querySelectorAll('.task-quick-menu.open').forEach(el => el.classList.remove('open'));
-      document.querySelectorAll('.task-quick-icon[aria-expanded="true"]').forEach(el => el.setAttribute('aria-expanded','false'));
-      document.querySelectorAll('.task-quick-row-open').forEach(el => el.classList.remove('task-quick-row-open'));
-      if (willOpen) {
-        menu.classList.add('open');
-        const wrap = menu.closest('.task-quick-wrap');
-        const button = wrap ? wrap.querySelector('.task-quick-icon') : null;
-        const row = menu.closest('tr');
-        if (button) button.setAttribute('aria-expanded','true');
-        if (row) row.classList.add('task-quick-row-open');
-      }
+      if (!menu || !button) { console.warn('Hızlı işlem menüsü veya butonu bulunamadı:', id); return; }
+      const alreadyOpen = activeTaskQuickMenu === menu;
+      closeTaskQuickMenu();
+      if (alreadyOpen) return;
+      activeTaskQuickMenu = menu;
+      activeTaskQuickButton = button;
+      activeTaskQuickPlaceholder = document.createComment('task-quick-menu-placeholder');
+      menu.parentNode.insertBefore(activeTaskQuickPlaceholder, menu);
+      document.body.appendChild(menu);
+      button.setAttribute('aria-expanded','true');
+      positionTaskQuickMenu(menu, button);
+      const row = button.closest('tr');
+      if (row) row.classList.add('task-quick-row-open');
     };
 
     window.runTaskQuickAction = async (id,mode,action) => {
-      document.querySelectorAll('.task-quick-menu.open').forEach(el => el.classList.remove('open'));
-      document.querySelectorAll('.task-quick-icon[aria-expanded="true"]').forEach(el => el.setAttribute('aria-expanded','false'));
+      closeTaskQuickMenu();
       if (action === 'view') { openTaskFormModal(id,mode); return; }
       if (action === 'edit') { openEditTask(id); return; }
       if (action === 'complete') { await completeTask(id); return; }
@@ -3984,11 +4026,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     };
 
     document.addEventListener('click', (event) => {
-      if (event.target.closest('.task-quick-wrap')) return;
-      document.querySelectorAll('.task-quick-menu.open').forEach(el => el.classList.remove('open'));
-      document.querySelectorAll('.task-quick-icon[aria-expanded="true"]').forEach(el => el.setAttribute('aria-expanded','false'));
-      document.querySelectorAll('.task-quick-row-open').forEach(el => el.classList.remove('task-quick-row-open'));
+      if (event.target.closest('.task-quick-wrap') || event.target.closest('.task-quick-menu')) return;
+      closeTaskQuickMenu();
     });
+    window.addEventListener('resize', () => { if (activeTaskQuickMenu && activeTaskQuickButton) positionTaskQuickMenu(activeTaskQuickMenu, activeTaskQuickButton); });
+    window.addEventListener('scroll', () => { if (activeTaskQuickMenu && activeTaskQuickButton) positionTaskQuickMenu(activeTaskQuickMenu, activeTaskQuickButton); }, true);
 
     function buildTaskListTable(tasks, mode) {
       if (!tasks.length) {
