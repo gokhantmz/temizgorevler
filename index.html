@@ -837,7 +837,10 @@
     .task-list-table .task-actions { display: flex; align-items: center; gap: 8px; min-width: 150px; white-space: nowrap; }
     .task-list-table .task-actions > button { width: auto; margin: 0; padding: 7px 10px; font-size: 12px; white-space: nowrap; flex: 0 0 auto; }
     .task-list-table .task-actions .chat-box { display: flex; align-items: center; margin: 0; padding: 0; border: 0; flex: 0 0 auto; }
-    .task-list-table .task-actions .chat-toggle-btn { display: inline-flex; align-items: center; justify-content: center; margin: 0; line-height: 1.2; min-height: 32px; }
+    .task-list-table .task-actions .chat-toggle-btn { display: inline-flex; align-items: center; justify-content: center; margin: 0; padding: 0; min-width: 0; min-height: 0; width: auto; height: auto; line-height: 1.2; background: transparent; border: 0; box-shadow: none; }
+    .task-list-table .task-actions .chat-toggle-btn:hover { background: transparent; }
+    .task-list-table .task-actions .chat-count-badge { position: static; display: inline-block; }
+    .task-list-table .task-actions .chat-count-badge:empty { display: none; }
     .task-list-table .task-actions .icon-action-btn { position: relative; width: 32px; height: 32px; min-width: 32px; padding: 3px; border: 0; border-radius: 5px; background: transparent; color: #626b73; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: none; }
     .task-list-table .task-actions .icon-action-btn:hover { background: #f1f3f5; color: #263746; }
     .task-list-table .task-actions .icon-action-btn svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -3312,8 +3315,7 @@
 
       return `
         <div class="chat-box">
-          <button type="button" class="chat-toggle-btn icon-action-btn chat-icon-action" onclick="toggleTaskChat('${t.id}')" title="Sohbeti aç/kapat" aria-label="Sohbeti aç/kapat">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v13H9l-5 3z"/></svg>
+          <button type="button" class="chat-toggle-btn icon-action-btn chat-icon-action" onclick="toggleTaskChat('${t.id}')" title="Mesajları aç/kapat" aria-label="Mesajları aç/kapat">
             <span class="chat-count-badge" data-chat-count="${t.id}">${count > 0 ? count : ""}</span>
           </button>
           <div class="chat-panel ${isOpen ? "" : "hidden"}" data-chat-panel="${t.id}">
