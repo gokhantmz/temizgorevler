@@ -837,11 +837,19 @@
     .task-list-table .task-actions { display: flex; align-items: center; gap: 8px; min-width: 150px; white-space: nowrap; }
     .task-list-table .task-actions > button { width: auto; margin: 0; padding: 7px 10px; font-size: 12px; white-space: nowrap; flex: 0 0 auto; }
     .task-list-table .task-actions .chat-box { display: flex; align-items: center; margin: 0; padding: 0; border: 0; flex: 0 0 auto; }
-    .task-list-table .task-actions .chat-toggle-btn { display: inline-flex; align-items: center; justify-content: center; margin: 0; line-height: 1.2; min-height: 32px; }
-    .task-list-table .task-actions .icon-action-btn { position: relative; width: 36px; height: 36px; min-width: 36px; padding: 7px; border: 1px solid #dbe2ea; border-radius: 9px; background: #fff; color: #334155; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-    .task-list-table .task-actions .icon-action-btn:hover { background: #f1f5f9; border-color: #94a3b8; }
-    .task-list-table .task-actions .icon-action-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    .task-list-table .task-actions .task-open-action svg { fill: currentColor; stroke: none; }
+    .task-list-table .task-actions .chat-toggle-btn { display: inline-flex; align-items: center; justify-content: center; margin: 0; padding: 0; min-width: 0; min-height: 0; width: auto; height: auto; line-height: 1.2; background: transparent; border: 0; box-shadow: none; }
+    .task-list-table .task-actions .chat-toggle-btn:hover { background: transparent; }
+    .task-list-table .task-actions .chat-count-badge { position: static; display: inline-block; }
+    .task-list-table .task-actions .chat-count-badge:empty { display: none; }
+    .task-list-table .task-actions .icon-action-btn { position: relative; width: 32px; height: 32px; min-width: 32px; padding: 3px; border: 0; border-radius: 5px; background: transparent; color: #626b73; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: none; }
+    .task-list-table .task-actions .icon-action-btn:hover { background: #f1f3f5; color: #263746; }
+    .task-list-table .task-actions .icon-action-btn svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .task-list-table .task-actions .task-open-action svg { fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .task-list-table .task-actions .task-quick-wrap { position: relative; display: inline-flex; }
+    .task-list-table .task-actions .task-quick-menu { position: absolute; z-index: 30; top: calc(100% + 7px); left: 50%; transform: translateX(-50%); min-width: 205px; padding: 7px; border: 1px solid #dbe2ea; border-radius: 10px; background: #fff; box-shadow: 0 10px 28px rgba(15,23,42,.16); display: none; }
+    .task-list-table .task-actions .task-quick-menu.open { display: flex; flex-direction: column; gap: 5px; }
+    .task-list-table .task-actions .task-quick-menu button { width: 100%; margin: 0; text-align: left; justify-content: flex-start; white-space: nowrap; }
+    .task-list-table .task-actions .task-quick-menu .quick-empty { padding: 8px 10px; color: #64748b; font-size: 12px; }
     .task-list-table .task-actions .chat-count-badge { position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 10px; background: #2563eb; color: white; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
     .task-list-table .task-chat-cell { padding-top: 0; background: #fcfcfd; }
     .task-list-table .task-chat-cell .chat-box { margin: 0; }
@@ -1329,6 +1337,23 @@
       box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
     }
 
+    /* Görev formu: Play simgesi ile açılan ayrıntı penceresi ve alt işlem alanı. */
+    .task-form-modal .modal-card{width:min(720px,calc(100vw - 28px));max-width:720px!important;padding:0!important;overflow:hidden;border-radius:18px!important}
+    .task-form-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 22px;background:linear-gradient(120deg,#fff7ed,#fff);border-bottom:1px solid #edf0f5}
+    .task-form-kicker{font-size:10px;font-weight:800;letter-spacing:.45px;color:#778397;margin-bottom:5px}
+    .task-form-head h3{margin:0;color:#172338;font-size:18px}
+    .task-form-close{border:0;background:#eef2f7;color:#475569;border-radius:9px;width:34px;height:34px;font-size:21px;cursor:pointer}
+    .task-form-body{padding:20px 22px;max-height:62vh;overflow:auto}
+    .task-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+    .task-form-field{padding:12px 14px;background:#f7f9fc;border:1px solid #e8edf4;border-radius:12px;min-width:0}
+    .task-form-field.full{grid-column:1/-1}
+    .task-form-label{display:block;font-size:11px;font-weight:800;color:#778397;margin-bottom:6px;text-transform:uppercase;letter-spacing:.35px}
+    .task-form-value{font-size:13px;color:#25344b;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+    .task-form-body .task-form-image{max-width:100%;max-height:280px;object-fit:contain;border-radius:10px;margin-top:8px}
+    .task-form-footer{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;padding:15px 22px;background:#fbfcfe;border-top:1px solid #edf0f5}
+    .task-form-footer button{margin:0!important}
+    @media(max-width:600px){.task-form-grid{grid-template-columns:1fr}.task-form-field.full{grid-column:auto}.task-form-head,.task-form-body,.task-form-footer{padding:15px}}
+
     .hidden {
       display: none !important;
     }
@@ -1486,6 +1511,18 @@
     <img id="lightboxImg" src="" alt="Görev görseli" onclick="event.stopPropagation()" />
   </div>
 
+  <!-- Görev Formu Modalı -->
+  <div id="taskFormModal" class="modal-backdrop hidden task-form-modal" style="display:none;" onclick="if(event.target===this)closeTaskFormModal()">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="taskFormModalTitle">
+      <div class="task-form-head">
+        <div><div class="task-form-kicker">GGTT • GÖREV FORMU</div><h3 id="taskFormModalTitle">Görev Formu</h3></div>
+        <button type="button" class="task-form-close" onclick="closeTaskFormModal()" aria-label="Kapat">×</button>
+      </div>
+      <div id="taskFormModalBody" class="task-form-body"></div>
+      <div id="taskFormModalActions" class="task-form-footer"></div>
+    </div>
+  </div>
+
   <!-- Görev Düzenle Modalı -->
   <div id="editTaskModal" class="modal-backdrop hidden" style="display:none;">
     <div class="modal-card">
@@ -1569,10 +1606,6 @@
           <button type="button" class="sidebar-close" id="closeSidebarBtn" onclick="toggleSidebar()" aria-label="Menüyü daralt" title="Menüyü daralt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button>
         </div>
       </div>
-
-      <button type="button" class="side-btn active" id="navHomeBtn" title="Ana Sayfa">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9M9 21v-7h6v7"/></svg><span class="nav-label">Ana Sayfa</span><span class="sidebar-icon-tip">Ana Sayfa</span>
-      </button>
 
       <div class="folder-group">
         <button type="button" class="folder-btn" onclick="toggleFolder('folderTasks', 'arrowTasks')" title="Süreçler">
@@ -2640,7 +2673,7 @@
     };
 
     function setActiveNavButton(btn) {
-      [navHomeBtn, navCompletedTasksBtn, navRequestedCompletedTasksBtn, navScoreReportBtn, navRecurringReportBtn, navOneTimeBtn, navRecurringBtn, navAdminBtn].forEach((b) => b.classList.remove("active"));
+      [navHomeBtn, navCompletedTasksBtn, navRequestedCompletedTasksBtn, navScoreReportBtn, navRecurringReportBtn, navOneTimeBtn, navRecurringBtn, navAdminBtn].forEach((b) => { if (b) b.classList.remove("active"); });
       if (btn) btn.classList.add("active");
     }
 
@@ -2829,7 +2862,7 @@
     document.getElementById("adminUserSearch").addEventListener("input", renderAdminPanel);
     document.getElementById("adminHistorySearch").addEventListener("input", renderAdminPanel);
 
-    navHomeBtn.addEventListener("click", () => showHomeView("myTasks"));
+    navHomeBtn?.addEventListener("click", () => showHomeView("myTasks"));
     navCompletedTasksBtn.addEventListener("click", showCompletedTasksView);
     navRequestedCompletedTasksBtn.addEventListener("click", showRequestedCompletedTasksView);
     navScoreReportBtn.addEventListener("click", showReportsView);
@@ -3254,7 +3287,7 @@
       });
       document.querySelectorAll(`[data-chat-count="${taskId}"]`).forEach((el) => {
         const count = (chatMessagesByTask.get(taskId) || []).length;
-        el.textContent = count > 0 ? `Sohbet (${count})` : "Sohbet";
+        el.textContent = count > 0 ? String(count) : "";
       });
     }
 
@@ -3282,8 +3315,8 @@
 
       return `
         <div class="chat-box">
-          <button type="button" class="chat-toggle-btn icon-action-btn chat-icon-action" onclick="toggleTaskChat('${t.id}')" title="Sohbeti aç/kapat" aria-label="Sohbeti aç/kapat">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z"/><path d="M8 10h8M8 14h5"/></svg>
+          <button type="button" class="chat-toggle-btn icon-action-btn chat-icon-action" onclick="toggleTaskChat('${t.id}')" title="Sohbeti aç" aria-label="Sohbeti aç">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/></svg>
             <span class="chat-count-badge" data-chat-count="${t.id}">${count > 0 ? count : ""}</span>
           </button>
           <div class="chat-panel ${isOpen ? "" : "hidden"}" data-chat-panel="${t.id}">
@@ -3591,6 +3624,36 @@
       return `<span class="task-person-avatar" title="${escapeHtml(profile.fullName || getRoleLabel(roleKey))}">${photo}</span>`;
     }
 
+    function buildTaskQuickMenu(task, mode) {
+      const isDone = task.status === "tamamlandi";
+      const isReview = task.status === "kontrol_bekliyor";
+      const actions = [];
+      if (mode === "mine" && !isDone && !isReview) {
+        actions.push(`<button type="button" class="done" onclick="closeTaskQuickMenus();completeTask('${task.id}')">Tamamlandı / Kontrole Gönder</button>`);
+        actions.push(`<button type="button" class="edit" onclick="closeTaskQuickMenus();completeAndReschedule('${task.id}')">Tamamla ve Yeniden Kur</button>`);
+      }
+      if (mode === "pending" && !isDone && !isReview && task.createdBy === lockedRole) {
+        actions.push(`<button type="button" class="edit" onclick="closeTaskQuickMenus();openEditTask('${task.id}')">Düzenle</button>`);
+      }
+      if (mode === "control" && isReview && task.createdBy === lockedRole) {
+        actions.push(`<button type="button" class="done" onclick="closeTaskQuickMenus();approveTask('${task.id}')">Onayla</button>`);
+        actions.push(`<button type="button" class="edit" onclick="closeTaskQuickMenus();returnTaskForRevision('${task.id}')">Düzeltme İste</button>`);
+      }
+      return actions.length ? actions.join("") : `<span class="quick-empty">Kullanılabilir hızlı işlem yok.</span>`;
+    }
+
+    window.closeTaskQuickMenus = () => {
+      document.querySelectorAll(".task-quick-menu.open").forEach((menu) => menu.classList.remove("open"));
+    };
+    window.toggleTaskQuickMenu = (event, menuId) => {
+      event.stopPropagation();
+      const menu = document.getElementById(menuId);
+      if (!menu) return;
+      const wasOpen = menu.classList.contains("open");
+      closeTaskQuickMenus();
+      if (!wasOpen) menu.classList.add("open");
+    };
+
     function buildTaskListTable(tasks, mode) {
       if (!tasks.length) {
         const emptyMessages = {
@@ -3610,25 +3673,14 @@
         const assigneeText = escapeHtml(getRoleLabel(t.assignee));
         const creatorText = escapeHtml(getRoleLabel(t.createdBy || "gokhan"));
         const createdText = escapeHtml(formatDateTime(t.createdAt));
-        const statusText = isDone ? "Onaylandı" : isReview ? "Kontrol Bekliyor" : isReturned ? "Düzeltme İstendi" : "Atandı";
+        const statusText = mode === "mine" ? "Aksiyon Bekliyor" : isDone ? "Onaylandı" : isReview ? "Kontrol Bekliyor" : isReturned ? "Düzeltme İstendi" : "Atandı";
         const statusClass = isDone ? "done" : isReview ? "review" : isReturned ? "returned" : "";
         const imageHtml = t.imageData
           ? `<img src="${t.imageData}" class="task-img-thumb" alt="Görev görseli" onclick="openImageLightbox(this.src)" />`
           : "";
 
-        const actions = [`<button type="button" class="icon-action-btn task-open-action" onclick="openTaskFormModal('${t.id}', '${mode}')" title="Görev formunu aç" aria-label="Görev formunu aç"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7Z"/></svg></button>`];
-        if (mode === "mine" && !isDone && !isReview) {
-          actions.push(`<button type="button" class="done" onclick="completeTask('${t.id}')"><span class="done-main-label">Tamamlandı</span><span class="done-sub-label">Kontrole Gönder</span></button>`);
-          actions.push(`<button type="button" class="edit" onclick="completeAndReschedule('${t.id}')">Tamamla ve Yeniden Kur</button>`);
-        }
-        if (mode === "pending" && !isDone && !isReview && t.createdBy === lockedRole) {
-          actions.push(`<button type="button" class="edit" onclick="openEditTask('${t.id}')">Düzenle</button>`);
-        }
-        if (mode === "control" && isReview && t.createdBy === lockedRole) {
-          actions.push(`<button type="button" class="done" onclick="approveTask('${t.id}')">Onayla</button>`);
-          actions.push(`<button type="button" class="edit" onclick="returnTaskForRevision('${t.id}')">Düzeltme İste</button>`);
-        }
-        const actionHtml = actions.join("");
+        const quickMenuId = `taskQuickMenu_${t.id}`;
+        const actionHtml = `<button type="button" class="icon-action-btn task-open-action" onclick="openTaskFormModal('${t.id}', '${mode}')" title="Görev formunu aç" aria-label="Görev formunu aç"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5 16 12l-6 3.5Z" fill="currentColor" stroke="none"/></svg></button><span class="task-quick-wrap"><button type="button" class="icon-action-btn" onclick="toggleTaskQuickMenu(event, '${quickMenuId}')" title="Hızlı işlem menüsü" aria-label="Hızlı işlem menüsü"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v11H3zM3 8l2-4h14l2 4M8 12h8M10 15h4"/></svg></button><span class="task-quick-menu" id="${quickMenuId}">${buildTaskQuickMenu(t, mode)}</span></span>`;
         const personRole = mode === "mine" ? (t.createdBy || "gokhan") : (t.assignee || "gokhan");
         const personAvatar = buildTaskPersonAvatar(personRole);
         const personName = mode === "mine" ? creatorText : assigneeText;
@@ -3648,7 +3700,7 @@
                 </div>
               </div>
             </td>
-            <td>${assigneeText}</td>
+            ${mode === "mine" ? "" : `<td>${assigneeText}</td>`}
             <td>${creatorText}</td>
             <td>${createdText}</td>
             <td><span class="task-status ${statusClass}">${statusText}</span></td>
@@ -3660,7 +3712,7 @@
         <div class="task-table-wrap">
           <table class="task-list-table">
             <thead><tr>
-              <th>Görev</th><th>Sorumlu</th><th>Gönderen</th><th>Atama Tarihi</th><th>Durum</th><th>Eylemler</th>
+              <th>Görev</th>${mode === "mine" ? "" : "<th>Sorumlu</th>"}<th>Gönderen</th><th>Atama Tarihi</th><th>Durum</th><th>Eylemler</th>
             </tr></thead>
             <tbody>${rows}</tbody>
           </table>
@@ -3851,6 +3903,39 @@
 
     let editingTaskId = null;
     let editingTaskOriginalAssignee = null;
+    const taskFormModal = document.getElementById("taskFormModal");
+    window.closeTaskFormModal = () => {
+      taskFormModal.classList.add("hidden");
+      taskFormModal.style.display = "none";
+    };
+    window.openTaskFormModal = (id, mode = "mine") => {
+      const task = latestTasks.find((item) => item.id === id);
+      if (!task) return;
+      const isDone = task.status === "tamamlandi";
+      const isReview = task.status === "kontrol_bekliyor";
+      const isReturned = task.status === "duzeltme_istendi";
+      const status = isDone ? "Onaylandı" : isReview ? "Kontrol Bekliyor" : isReturned ? "Düzeltme İstendi" : "Atandı";
+      const field = (label, value, full = false) => `<div class="task-form-field ${full ? "full" : ""}"><span class="task-form-label">${label}</span><div class="task-form-value">${escapeHtml(value || "-")}</div></div>`;
+      const image = task.imageData ? `<div class="task-form-field full"><span class="task-form-label">Görev görseli</span><img src="${task.imageData}" class="task-form-image" alt="Görev görseli" onclick="openImageLightbox(this.src)"></div>` : "";
+      document.getElementById("taskFormModalTitle").textContent = task.title || "Görev Formu";
+      document.getElementById("taskFormModalBody").innerHTML = `<div class="task-form-grid">${field("Görev başlığı",task.title,true)}${field("Görev açıklaması",task.detail,true)}${field("Sorumlu",getRoleLabel(task.assignee))}${field("Gönderen",getRoleLabel(task.createdBy || "gokhan"))}${field("Atama tarihi",formatDateTime(task.createdAt))}${field("Durum",status)}${field("Kaynak",task.sourceLabel || (task.recurringId ? "Tekrarlanan Görev Süreci" : task.sourceType === "scheduled" ? "Zamanlı Görev Süreci" : "Normal Görev Atama"),true)}${isReturned && task.reviewNote ? field("Düzeltme notu",task.reviewNote,true) : ""}${image}</div>`;
+      const actions = [];
+      if (mode === "mine" && !isDone && !isReview) {
+        actions.push(`<button type="button" class="done" onclick="closeTaskFormModal();completeTask('${task.id}')">Tamamlandı / Kontrole Gönder</button>`);
+        actions.push(`<button type="button" class="edit" onclick="closeTaskFormModal();completeAndReschedule('${task.id}')">Tamamla ve Yeniden Kur</button>`);
+      }
+      if (mode === "pending" && !isDone && !isReview && task.createdBy === lockedRole) {
+        actions.push(`<button type="button" class="edit" onclick="closeTaskFormModal();openEditTask('${task.id}')">Düzenle</button>`);
+      }
+      if (mode === "control" && isReview && task.createdBy === lockedRole) {
+        actions.push(`<button type="button" class="done" onclick="closeTaskFormModal();approveTask('${task.id}')">Onayla</button>`);
+        actions.push(`<button type="button" class="edit" onclick="closeTaskFormModal();returnTaskForRevision('${task.id}')">Düzeltme İste</button>`);
+      }
+      document.getElementById("taskFormModalActions").innerHTML = actions.join("");
+      taskFormModal.classList.remove("hidden");
+      taskFormModal.style.display = "flex";
+    };
+
     const editTaskModal = document.getElementById("editTaskModal");
     const editTitleInput = document.getElementById("editTitleInput");
     const editDetailInput = document.getElementById("editDetailInput");
