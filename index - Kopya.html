@@ -1,0 +1,4163 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GGTT Görevler</title>
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=3" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=3" />
+  <link rel="manifest" href="./manifest.json?v=3" />
+  <style>
+
+    /* GGTT Görevler açılış animasyonu */
+    #ggttSplash {
+      position: fixed; inset: 0; z-index: 20000; display: flex;
+      align-items: center; justify-content: center; flex-direction: column;
+      gap: 14px; padding: 24px; box-sizing: border-box;
+      background: radial-gradient(circle at 50% 38%, #1d3a5d 0%, #102744 48%, #0b1b30 100%);
+      color: #fff; opacity: 1; visibility: visible;
+      transition: opacity .38s ease, visibility .38s ease;
+    }
+    #ggttSplash.ggtt-splash-hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .ggtt-splash-logo {
+      width: 76px; height: 76px; border-radius: 22px; display: grid; place-items: center;
+      background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.18);
+      box-shadow: 0 12px 34px rgba(0,0,0,.22); animation: ggttLogoIn .55s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .ggtt-splash-logo svg { width: 48px; height: 48px; fill: none; stroke: #ff8a1d; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .ggtt-splash-title { margin: 0; font-size: clamp(28px,5vw,38px); letter-spacing: -.8px; font-weight: 800; animation: ggttTextIn .55s .18s both; }
+    .ggtt-splash-title span { color: #ff8a1d; }
+    .ggtt-splash-subtitle { margin: -7px 0 2px; color: #d5dfeb; font-size: 13px; letter-spacing: .2px; animation: ggttTextIn .55s .28s both; }
+    .ggtt-splash-family { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; animation: ggttTextIn .55s .38s both; }
+    .ggtt-splash-person { display: flex; align-items: center; gap: 7px; padding: 7px 11px 7px 7px; border: 1px solid rgba(255,255,255,.17); border-radius: 999px; background: rgba(255,255,255,.09); color: #f7f9fc; font-size: 12px; font-weight: 650; }
+    .ggtt-splash-avatar { width: 27px; height: 27px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 11px; }
+    .ggtt-splash-progress { width: 156px; height: 3px; overflow: hidden; border-radius: 99px; background: rgba(255,255,255,.18); margin-top: 8px; animation: ggttTextIn .5s .45s both; }
+    .ggtt-splash-progress span { display: block; width: 100%; height: 100%; transform: scaleX(0); transform-origin: left; background: linear-gradient(90deg,#ff8a1d,#ffd08a); animation: ggttProgress 1.45s .12s ease-out forwards; }
+    @keyframes ggttLogoIn { from { opacity:0; transform:translateY(12px) scale(.88); } to { opacity:1; transform:translateY(0) scale(1); } }
+    @keyframes ggttTextIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes ggttProgress { to { transform:scaleX(1); } }
+    @media (prefers-reduced-motion: reduce) { #ggttSplash *, #ggttSplash { animation:none !important; transition:none !important; } }
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --surface: #f9fafb;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --primary: #2563eb;
+      --primary-soft: #dbeafe;
+      --done: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --badge-bg: #e5e7eb;
+      --sidebar-bg: #1f2937;
+      --sidebar-text: #e5e7eb;
+      --sidebar-w: 270px;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sol Menü */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--sidebar-w);
+      height: 100vh;
+      background: var(--sidebar-bg);
+      color: var(--sidebar-text);
+      padding: 16px 14px;
+      box-sizing: border-box;
+      z-index: 9000;
+      transform: translateX(-100%);
+      transition: transform 0.2s ease;
+      overflow-y: auto;
+    }
+
+    .sidebar.open {
+      transform: translateX(0);
+    }
+
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.55);
+      z-index: 8999;
+    }
+
+    .sidebar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .sidebar-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .sidebar-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sidebar-pin,
+    .sidebar-close {
+      width: auto;
+      margin: 0;
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sidebar-pin.active {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .folder-group {
+      margin-top: 8px;
+    }
+
+    .folder-btn {
+      width: 100%;
+      margin: 2px 0;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #d1d5db;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-sizing: border-box;
+    }
+
+    .folder-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+    }
+
+    .folder-items {
+      padding-left: 10px;
+      margin-left: 6px;
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .side-btn {
+      width: 100%;
+      margin: 4px 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.06);
+      color: #f3f4f6;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      box-sizing: border-box;
+    }
+
+    .side-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .main-area {
+      flex: 1;
+      width: 100%;
+      padding: 16px;
+      box-sizing: border-box;
+      transition: margin-left 0.2s ease, width 0.2s ease;
+    }
+
+    @media (min-width: 901px) {
+      body.sidebar-pinned .sidebar {
+        transform: translateX(0);
+      }
+
+      body.sidebar-pinned .main-area {
+        margin-left: var(--sidebar-w);
+        width: calc(100% - var(--sidebar-w));
+      }
+
+      body.sidebar-pinned .sidebar-backdrop {
+        display: none !important;
+      }
+
+      body.sidebar-pinned .menu-btn {
+        display: none;
+      }
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-lockup { display:flex; align-items:center; gap:12px; min-width:0; }
+    .brand-mark { width:48px; height:48px; flex:0 0 48px; display:grid; place-items:center; border-radius:14px; background:linear-gradient(145deg,#fff7ed,#dbeafe); box-shadow:0 5px 14px rgba(15,23,42,.10); }
+    .brand-mark svg { width:40px; height:40px; fill:none; stroke:#f97316; stroke-width:4.4; stroke-linecap:round; stroke-linejoin:round; }
+    .brand-mark svg path:first-child { stroke:#f97316; stroke-width:4.4; }
+    .brand-copy h2 { margin:0; color:#102344; font-size:clamp(22px,2.4vw,30px); line-height:1.05; letter-spacing:-.7px; }
+    .brand-copy h2 span { color:#f97316; }
+    .brand-copy div { margin-top:5px; color:#52627c; font-size:12px; font-weight:600; letter-spacing:.2px; }
+    .sidebar-pin { display:flex; align-items:center; gap:7px; }
+    .switch-track { width:29px; height:16px; padding:2px; box-sizing:border-box; border-radius:99px; background:#64748b; display:inline-flex; align-items:center; transition:background .2s; }
+    .switch-thumb { width:12px; height:12px; border-radius:50%; background:#fff; transition:transform .2s; }
+    .sidebar-pin.active .switch-track { background:#2563eb; }
+    .sidebar-pin.active .switch-thumb { transform:translateX(13px); }
+    .sidebar-close { min-width:112px; }
+    @media (max-width:600px) { .brand-mark { width:40px;height:40px;flex-basis:40px; } .brand-mark svg { width:30px;height:30px; } .brand-copy div { font-size:10px; } }
+
+
+    /* GGTT Görevler marka bağlantısı ve kompakt görev formları */
+    .brand-lockup { cursor:pointer; border-radius:14px; padding:5px 9px; margin-left:-9px; transition:background .18s ease, box-shadow .18s ease, transform .18s ease; }
+    .brand-lockup:hover, .brand-lockup:focus-visible { background:#fff7ed; box-shadow:0 0 0 3px rgba(249,115,22,.13); transform:translateY(-1px); outline:none; }
+    .brand-lockup { position:relative; }
+    .brand-lockup:hover::after, .brand-lockup:focus-visible::after { content:"Ana Sayfaya Git"; position:absolute; left:10px; top:calc(100% + 7px); z-index:30; white-space:nowrap; padding:6px 10px; border-radius:7px; background:#102344; color:#fff; font-size:11px; font-weight:700; box-shadow:0 5px 16px rgba(15,23,42,.18); }
+    #assignView { max-width:720px; margin-left:0; }
+    #assignView > .card:first-child { max-width:680px; margin:0 0 12px; }
+    #oneTimeAssignPanel, #recurringAssignPanel { max-width:680px; }
+    #createBox, #recFormCard { width:100%; box-sizing:border-box; padding:20px; border:1px solid #e2e8f0; border-radius:16px; box-shadow:0 8px 24px rgba(15,35,68,.06); }
+    #createBox .section-title, #recFormCard .section-title { color:#102344; font-size:20px; margin:0 0 16px; padding:12px 14px; border-radius:11px; background:linear-gradient(100deg,#eaf2ff,#f8fbff); border-left:4px solid #f97316; }
+    #createBox .sub-title, #recFormCard .sub-title { color:#2563eb; font-weight:800; text-transform:uppercase; letter-spacing:.45px; margin-bottom:14px; }
+    #createBox textarea, #recFormCard textarea { min-height:112px; }
+    #createBox .assignee-grid, #recFormCard .assignee-grid { gap:9px; }
+    #createBox .assignee-chip, #recFormCard .assignee-chip { border-radius:10px; padding:11px 12px; }
+    #createBox .submit-btn, #recFormCard .submit-btn { margin-top:18px; min-height:46px; border-radius:10px; font-weight:800; }
+    #recurringReportView { max-width:900px; }
+    #recurringReportView .card { border-radius:14px; }
+    .recurring-report-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    @media (max-width:720px) { #assignView, #oneTimeAssignPanel, #recurringAssignPanel { max-width:100%; } #createBox,#recFormCard { padding:14px; } }
+
+    /* Yönetici paneli */
+    .admin-heading-card,.admin-panel{border:1px solid #e1e8f0;border-radius:16px;box-shadow:0 8px 24px rgba(15,35,68,.05)}
+    .admin-heading-card{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .admin-role-pill{background:#fff4df;color:#a85a00;border:1px solid #ffdfaa;border-radius:99px;padding:8px 13px;font-size:12px;font-weight:800}
+    .admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+    .admin-tab,.admin-period{width:auto;margin:0;padding:9px 14px;border:1px solid #d7e1ef;border-radius:10px;background:#fff;color:#334155;font-weight:700;cursor:pointer}
+    .admin-tab.active,.admin-period.active{background:#2563eb;color:#fff;border-color:#2563eb}
+    .admin-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+    .admin-search{max-width:260px;margin:0}
+    .admin-table-wrap{overflow-x:auto}
+    .admin-table{width:100%;border-collapse:collapse;min-width:720px}
+    .admin-table th,.admin-table td{padding:12px 11px;border-bottom:1px solid #e5eaf1;text-align:left;font-size:13px;white-space:nowrap}
+    .admin-table th{background:#f4f7fb;color:#334155;font-weight:800}
+    .admin-user-cell{display:flex;align-items:center;gap:9px;font-weight:750}
+    .admin-avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#e5efff;color:#1d4ed8;font-weight:800;overflow:hidden}
+    .admin-avatar img{width:100%;height:100%;object-fit:cover}
+    .admin-status{display:inline-block;padding:4px 9px;border-radius:99px;background:#dcfce7;color:#15803d;font-weight:800;font-size:11px}
+    .admin-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+    .admin-kpi{padding:14px;border:1px solid #e2e8f0;border-radius:12px;background:linear-gradient(135deg,#fff,#f5f8ff)}
+    .admin-kpi strong{display:block;font-size:24px;color:#102344}.admin-kpi span{font-size:12px;color:#64748b}
+    .admin-bar{height:9px;min-width:90px;background:#e5e7eb;border-radius:99px;overflow:hidden}.admin-bar i{display:block;height:100%;background:linear-gradient(90deg,#2563eb,#f97316);border-radius:99px}
+    .admin-note{margin-top:12px;padding:10px 12px;background:#fff8e8;border:1px solid #fde4b2;border-radius:10px;color:#80520b;font-size:12px;line-height:1.5}
+    .storage-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+    .storage-kpi{padding:16px;border:1px solid #e2e8f0;border-radius:14px;background:linear-gradient(135deg,#fff,#f5f8ff)}
+    .storage-kpi strong{display:block;font-size:23px;color:#102344;margin-top:7px}.storage-kpi span{font-size:12px;color:#64748b}
+    .storage-user-list{display:grid;gap:9px;margin-top:12px}.storage-user-row{display:grid;grid-template-columns:130px 1fr 110px;gap:12px;align-items:center;padding:10px 12px;border:1px solid #e5eaf1;border-radius:10px}
+    .storage-meter{height:9px;background:#e8edf4;border-radius:99px;overflow:hidden}.storage-meter i{display:block;height:100%;background:linear-gradient(90deg,#2563eb,#f97316);border-radius:99px}
+    @media(max-width:700px){.storage-kpis{grid-template-columns:1fr}.storage-user-row{grid-template-columns:1fr;gap:6px}}
+    @media(max-width:700px){.admin-kpis{grid-template-columns:1fr}.admin-toolbar{align-items:stretch}.admin-search{max-width:none}}
+
+    .menu-btn {
+      width: auto;
+      margin: 0;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .new-alert-badge {
+      width: auto;
+      margin: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #f59e0b;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Üst alan: marka ve sağ kontrol grubu aynı görsel yüksekliğe hizalanır */
+    .topbar { align-items: center; }
+    .topbar-left, .topbar-right { min-height: 56px; align-items: center; }
+    .brand-lockup { min-height: 56px; box-sizing: border-box; }
+    .presence-bar {
+      min-height: 48px;
+      box-sizing: border-box;
+      padding: 6px 12px;
+      gap: 7px;
+    }
+    .presence-pill { min-height: 30px; box-sizing: border-box; align-items: center; padding: 5px 8px; }
+    .notify-btn, .view-select, .profile-trigger {
+      min-height: 48px;
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .notify-btn, .view-select { padding: 0 15px; }
+    .profile-trigger { padding: 5px 14px 5px 7px; }
+    @media (max-width: 700px) {
+      .topbar-left, .topbar-right { min-height: 0; }
+      .brand-lockup { min-height: 48px; }
+      .presence-bar { min-height: 42px; }
+      .notify-btn, .view-select, .profile-trigger { min-height: 42px; }
+    }
+
+    /* Üst barda kompakt çevrim içi durumu */
+    .presence-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+
+    .presence-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--surface);
+      white-space: nowrap;
+    }
+
+    .presence-pill.online {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .presence-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #9ca3af;
+      flex-shrink: 0;
+    }
+
+    .presence-pill.online .presence-dot {
+      background: #16a34a;
+    }
+
+    .view-select {
+      width: auto;
+      margin-top: 0;
+      padding: 6px 12px;
+      font-size: 13px;
+      border-radius: 999px;
+      border: 1px solid #93c5fd;
+      background: var(--primary-soft);
+      color: #1e40af;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .notify-btn {
+      width: auto;
+      margin-top: 0;
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .notify-btn.enabled {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    .notify-btn.blocked {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    /* Sağ üst Profil dropdown */
+    .profile-menu-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .profile-trigger {
+      width: auto;
+      margin: 0;
+      padding: 4px 12px 4px 6px;
+      border-radius: 999px;
+      border: 1px solid #93c5fd;
+      background: var(--primary-soft);
+      color: #1e40af;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .profile-avatar-sm {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      object-fit: cover;
+      background: #2563eb;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      overflow: hidden;
+    }
+
+    .profile-dropdown {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: 240px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 12px 24px rgba(17, 24, 39, 0.14);
+      padding: 10px;
+      z-index: 9500;
+    }
+
+    .profile-dd-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 6px 10px;
+      border-bottom: 1px solid #e5e7eb;
+      margin-bottom: 8px;
+    }
+
+    .profile-avatar-md {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      object-fit: cover;
+      background: #2563eb;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .profile-dd-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .profile-dd-sub {
+      font-size: 12px;
+      color: var(--muted);
+      word-break: break-all;
+    }
+
+    .profile-dd-btn {
+      width: 100%;
+      margin: 4px 0 0;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .profile-dd-btn:hover {
+      background: #e5e7eb;
+    }
+
+    .profile-dd-btn.logout {
+      color: var(--danger);
+      background: #fef2f2;
+    }
+
+    .profile-dd-btn.logout:hover {
+      background: #fee2e2;
+    }
+
+    .profile-photo-preview {
+      width: 84px;
+      height: 84px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 2px solid #bfdbfe;
+      background: #2563eb;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 700;
+      overflow: hidden;
+    }
+
+    /* Ana Sayfa 2 Sekme */
+    .home-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+      background: #e5e7eb;
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .home-tab-btn {
+      margin: 0;
+      padding: 11px 12px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: #374151;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .home-tab-btn.active {
+      background: var(--card);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .tab-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--danger);
+    }
+
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+      background: #e5e7eb;
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .sub-tabs.four-col {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    @media (max-width: 600px) {
+      .sub-tabs.four-col {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .sidebar-pin {
+        display: none;
+      }
+    }
+
+    .sub-tab-btn {
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #374151;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0;
+    }
+
+    .sub-tab-btn.active {
+      background: var(--card);
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .summary-chip {
+      width: auto;
+      margin-top: 0;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .summary-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .summary-chip.total:not(.active) {
+      background: var(--primary-soft);
+      border-color: #93c5fd;
+      color: #1e40af;
+    }
+
+    .assignee-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .assignee-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      margin-top: 0;
+    }
+
+    .assignee-chip input[type="checkbox"] {
+      width: auto;
+      margin-top: 0;
+      transform: scale(1.15);
+    }
+
+    .assignee-chip.all-chip {
+      grid-column: 1 / -1;
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1e40af;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .section-title {
+      margin: 0 0 6px 0;
+      font-size: 17px;
+    }
+
+    .sub-title {
+      margin: 10px 0 4px 0;
+      font-size: 13px;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: #374151;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    input, textarea, select, button {
+      width: 100%;
+      padding: 10px 12px;
+      margin-top: 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 15px;
+      font-family: inherit;
+      box-sizing: border-box;
+    }
+
+    input, textarea, select {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    /* Raporlar tablosu & dikey çubuk grafik */
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .report-table th,
+    .report-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+    }
+
+    .report-table th {
+      background: var(--surface);
+      color: #374151;
+      font-weight: 700;
+    }
+
+    /* Görevler ve tamamlanan işler için RIVER benzeri liste görünümü */
+    .task-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .task-list-table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .task-list-table th,
+    .task-list-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+      vertical-align: middle;
+    }
+    .task-list-table th {
+      background: #f3f4f6;
+      color: #4b5563;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .task-list-table tbody tr:last-child td { border-bottom: 0; }
+    .task-list-table tbody tr:hover { background: #f9fafb; }
+    .task-list-table .task-name { font-weight: 700; color: #111827; }
+    .task-list-table .task-detail { color: var(--muted); font-size: 12px; margin-top: 4px; max-width: 360px; white-space: normal; }
+    .task-person-cell { display: flex; align-items: center; gap: 10px; min-width: 220px; }
+    .task-person-avatar { width: 60px; height: 60px; flex: 0 0 60px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: #e5e7eb; color: #374151; font-size: 16px; font-weight: 800; border: 1px solid #d1d5db; box-shadow: 0 2px 7px rgba(15, 35, 65, .12); }
+    .task-person-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .task-list-table td { padding-top: 14px; padding-bottom: 14px; }
+    .task-person-cell { gap: 12px; }
+    @media (max-width: 700px) { .task-person-avatar { width: 54px; height: 54px; flex-basis: 54px; } }
+    .task-person-content { min-width: 0; }
+    .task-list-table .task-actions { display: flex; align-items: center; gap: 8px; min-width: 150px; white-space: nowrap; }
+    .task-list-table .task-actions > button { width: auto; margin: 0; padding: 7px 10px; font-size: 12px; white-space: nowrap; flex: 0 0 auto; }
+    .task-list-table .task-actions .chat-box { display: flex; align-items: center; margin: 0; padding: 0; border: 0; flex: 0 0 auto; }
+    .task-list-table .task-actions .chat-toggle-btn { display: inline-flex; align-items: center; justify-content: center; margin: 0; padding: 0; min-width: 0; min-height: 0; width: auto; height: auto; line-height: 1.2; background: transparent; border: 0; box-shadow: none; }
+    .task-list-table .task-actions .chat-toggle-btn:hover { background: transparent; }
+    .task-list-table .task-actions .chat-count-badge { position: static; display: inline-block; }
+    .task-list-table .task-actions .chat-count-badge:empty { display: none; }
+    .task-list-table .task-actions .icon-action-btn { position: relative; width: 32px; height: 32px; min-width: 32px; padding: 3px; border: 0; border-radius: 5px; background: transparent; color: #626b73; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: none; }
+    .task-list-table .task-actions .icon-action-btn:hover { background: #f1f3f5; color: #263746; }
+    .task-list-table .task-actions .icon-action-btn svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .task-list-table .task-actions .task-open-action svg { fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .task-list-table .task-actions .task-quick-wrap { position: relative; display: inline-flex; }
+    .task-list-table .task-actions .task-quick-menu { position: absolute; z-index: 30; top: calc(100% + 7px); left: 50%; transform: translateX(-50%); min-width: 205px; padding: 7px; border: 1px solid #dbe2ea; border-radius: 10px; background: #fff; box-shadow: 0 10px 28px rgba(15,23,42,.16); display: none; }
+    .task-list-table .task-actions .task-quick-menu.open { display: flex; flex-direction: column; gap: 5px; }
+    .task-list-table .task-actions .task-quick-menu button { width: 100%; margin: 0; text-align: left; justify-content: flex-start; white-space: nowrap; }
+    .task-list-table .task-actions .task-quick-menu .quick-empty { padding: 8px 10px; color: #64748b; font-size: 12px; }
+    .task-list-table .task-actions .chat-count-badge { position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 10px; background: #2563eb; color: white; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
+    .task-list-table .task-chat-cell { padding-top: 0; background: #fcfcfd; }
+    .task-list-table .task-chat-cell .chat-box { margin: 0; }
+    .task-status { display: inline-block; padding: 4px 8px; border-radius: 999px; background: #e5e7eb; color: #374151; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .task-status.done { background: #dcfce7; color: #166534; }
+    .task-status.review { background: #fef3c7; color: #92400e; }
+    .task-status.returned { background: #ffedd5; color: #9a3412; }
+    @media (max-width: 700px) {
+      .task-list-table { min-width: 700px; }
+    }
+
+    .rank-badge {
+      display: inline-block;
+      min-width: 24px;
+      text-align: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .rank-1 { background: #fef3c7; color: #92400e; }
+    .rank-2 { background: #e5e7eb; color: #1f2937; }
+    .rank-3 { background: #ffedd5; color: #9a3412; }
+
+    .score-pill {
+      font-weight: 700;
+      color: #1e40af;
+      background: var(--primary-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .chart-svg {
+      width: 100%;
+      min-width: 520px;
+      height: 290px;
+      display: block;
+    }
+
+    /* Görsel yapıştırma ve önizleme */
+    .paste-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .img-preview-box {
+      position: relative;
+      display: inline-block;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      background: var(--surface);
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+
+    .img-preview-box img {
+      display: block;
+      max-width: 100%;
+      max-height: 360px;
+      border-radius: 6px;
+      object-fit: contain;
+    }
+
+    .img-remove-btn {
+      width: auto;
+      margin: 6px 0 0 0;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      border: none;
+      background: var(--danger);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .task-img-thumb {
+      display: block;
+      margin-top: 8px;
+      max-width: 100%;
+      max-height: 420px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+      object-fit: contain;
+      background: var(--surface);
+    }
+
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+
+    .lightbox-backdrop img {
+      max-width: 96vw;
+      max-height: 90vh;
+      border-radius: 8px;
+      object-fit: contain;
+      background: #111827;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      width: auto;
+      margin: 0;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(17, 24, 39, 0.8);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: auto;
+      margin-top: 0;
+      transform: scale(1.15);
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .day-chip {
+      margin-top: 0;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .day-chip.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .submit-btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 14px;
+      padding: 12px;
+    }
+
+    .cancel-btn {
+      background: #e5e7eb;
+      color: #1f2937;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      padding: 11px;
+    }
+
+    button.done .done-main-label { display:block; font-size:13px; line-height:1.15; font-weight:800; }
+    button.done .done-sub-label { display:block; margin-top:3px; font-size:10px; line-height:1.1; font-weight:600; opacity:.94; }
+    button.done:has(.done-sub-label) { min-width:112px; min-height:44px; padding:7px 12px; text-align:center; }
+
+    button.done {
+      background: var(--done);
+      color: #ffffff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0;
+    }
+
+    button.edit {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0;
+    }
+
+    button.pause {
+      background: var(--warn);
+      color: #ffffff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0;
+    }
+
+    button.delete {
+      background: var(--danger);
+      color: #ffffff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0;
+    }
+
+    .task-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: #1f2937;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge.done-badge {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge.paused-badge {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .field-row {
+      margin-top: 6px;
+      font-size: 14px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .field-label {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+      line-height: 1.55;
+    }
+
+    .timing-box {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed #e5e7eb;
+      font-size: 12px;
+      color: #374151;
+      line-height: 1.6;
+    }
+
+    .timing-label {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chat-box {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .chat-toggle-btn {
+      width: auto;
+      margin-top: 0;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      cursor: pointer;
+    }
+
+    .chat-panel {
+      margin-top: 8px;
+      background: var(--surface);
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .chat-header-note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .chat-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 210px;
+      overflow-y: auto;
+      margin-bottom: 8px;
+    }
+
+    .chat-msg {
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      font-size: 13px;
+    }
+
+    .chat-msg.mine {
+      background: #dbeafe;
+      border-color: #93c5fd;
+    }
+
+    .chat-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #4b5563;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .chat-input {
+      flex: 1;
+      margin-top: 0;
+      padding: 8px 10px;
+      font-size: 13px;
+      background: #ffffff;
+    }
+
+    .chat-send-btn {
+      width: auto;
+      margin-top: 0;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #ffffff;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chat-locked {
+      font-size: 12px;
+      color: var(--muted);
+      background: #f3f4f6;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-top: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 14px;
+      font-size: 14px;
+    }
+
+    /* Kullanıcı Giriş Paneli */
+    #pinOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.94);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      overflow-y: auto;
+      z-index: 9999;
+      padding: 20px 16px calc(24px + var(--kb-offset, 0px));
+      box-sizing: border-box;
+    }
+    .pin-card {
+      background: #ffffff;
+      color: #111827;
+      width: 100%;
+      max-width: 360px;
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin: auto 0;
+      text-align: center;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
+    }
+    .pin-card h2 { margin: 0 0 6px; font-size: 20px; }
+    .pin-sub { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+    .pin-card input {
+      width: 100%;
+      padding: 11px 12px;
+      margin: 6px 0;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 16px;
+      box-sizing: border-box;
+      text-align: left;
+    }
+    .pin-card button {
+      width: 100%;
+      padding: 11px;
+      margin-top: 10px;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #pinError { color: #dc2626; font-size: 14px; min-height: 20px; margin-top: 6px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9998;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-card {
+      background: var(--card);
+      color: var(--text);
+      width: 100%;
+      max-width: 460px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Görev formu: Play simgesi ile açılan ayrıntı penceresi ve alt işlem alanı. */
+    .task-form-modal .modal-card{width:min(720px,calc(100vw - 28px));max-width:720px!important;padding:0!important;overflow:hidden;border-radius:18px!important}
+    .task-form-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 22px;background:linear-gradient(120deg,#fff7ed,#fff);border-bottom:1px solid #edf0f5}
+    .task-form-kicker{font-size:10px;font-weight:800;letter-spacing:.45px;color:#778397;margin-bottom:5px}
+    .task-form-head h3{margin:0;color:#172338;font-size:18px}
+    .task-form-close{border:0;background:#eef2f7;color:#475569;border-radius:9px;width:34px;height:34px;font-size:21px;cursor:pointer}
+    .task-form-body{padding:20px 22px;max-height:62vh;overflow:auto}
+    .task-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+    .task-form-field{padding:12px 14px;background:#f7f9fc;border:1px solid #e8edf4;border-radius:12px;min-width:0}
+    .task-form-field.full{grid-column:1/-1}
+    .task-form-label{display:block;font-size:11px;font-weight:800;color:#778397;margin-bottom:6px;text-transform:uppercase;letter-spacing:.35px}
+    .task-form-value{font-size:13px;color:#25344b;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+    .task-form-body .task-form-image{max-width:100%;max-height:280px;object-fit:contain;border-radius:10px;margin-top:8px}
+    .task-form-footer{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;padding:15px 22px;background:#fbfcfe;border-top:1px solid #edf0f5}
+    .task-form-footer button{margin:0!important}
+    @media(max-width:600px){.task-form-grid{grid-template-columns:1fr}.task-form-field.full{grid-column:auto}.task-form-head,.task-form-body,.task-form-footer{padding:15px}}
+
+    .hidden {
+      display: none !important;
+    }
+  
+
+    /* GGTT son tasarım: RIVER benzeri daraltılabilir sol menü ve marka form dili */
+    .container { max-width:none !important; width:100%; margin:0 !important; }
+    .main-area { min-width:0; }
+    .topbar { justify-content:space-between; }
+    #assignView { width:100%; max-width:none !important; margin:0 !important; }
+    #assignView > .card:first-child { width:680px; max-width:100%; margin:0 0 12px !important; border:1px solid #e2e8f0; border-radius:13px; padding:14px 18px !important; box-shadow:0 2px 8px rgba(15,35,68,.05); }
+    #oneTimeAssignPanel, #recurringAssignPanel { width:680px; max-width:100% !important; margin:0 !important; }
+    #createBox, #recFormCard { width:100%; padding:18px !important; border:1px solid #dce3ed !important; border-radius:15px !important; background:#fff; box-shadow:0 7px 22px rgba(15,35,68,.07) !important; }
+    #createBox > .section-title, #recFormCard > .section-title { position:relative; display:flex; align-items:center; gap:11px; min-height:48px; margin:0 0 17px !important; padding:11px 14px 11px 48px !important; overflow:hidden; color:#102344 !important; font-size:18px !important; font-weight:800; border:0 !important; border-radius:10px !important; background:linear-gradient(100deg,#eaf2ff 0%,#f6f9ff 76%,#fff7ed 100%) !important; }
+    #createBox > .section-title::before, #recFormCard > .section-title::before { content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:#f97316; }
+    #createBox > .section-title::after, #recFormCard > .section-title::after { content:"✎"; position:absolute; left:15px; top:50%; transform:translateY(-50%); color:#2454b8; font-size:23px; font-weight:700; }
+    #createBox .sub-title, #recFormCard .sub-title { margin:0 0 13px !important; color:#245fc4 !important; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.45px; }
+    #createBox label, #recFormCard label { color:#26364e; font-weight:650; font-size:13px; }
+    #createBox input:not([type=checkbox]), #createBox textarea, #recFormCard input:not([type=checkbox]), #recFormCard textarea, #recFormCard select { border:1px solid #cbd5e1; border-radius:9px; background:#fbfcfe; padding:11px 12px; color:#172554; box-shadow:inset 0 1px 2px rgba(15,23,42,.025); }
+    #createBox input:focus, #createBox textarea:focus, #recFormCard input:focus, #recFormCard textarea:focus, #recFormCard select:focus { outline:none; border-color:#7aa7f8; box-shadow:0 0 0 3px rgba(37,99,235,.10); }
+    #createBox textarea, #recFormCard textarea { min-height:105px; }
+    #createBox .paste-hint, #recFormCard .paste-hint { color:#64748b; font-size:11px; margin:7px 0 13px; }
+    #createBox .assignee-grid, #recFormCard .assignee-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    #createBox .assignee-chip, #recFormCard .assignee-chip { display:flex; align-items:center; gap:9px; min-height:39px; padding:8px 10px; border:1px solid #d4dce8; border-radius:9px; background:#fbfcfe; color:#26364e; font-size:12px; font-weight:650; }
+    #createBox .assignee-chip.all-chip, #recFormCard .assignee-chip.all-chip { grid-column:1/-1; background:#edf5ff; border-color:#a8c9fb; color:#174a9b; }
+    #createBox .assignee-chip:has(input:checked), #recFormCard .assignee-chip:has(input:checked) { background:#eaf2ff; border-color:#91baff; }
+    #createBox .submit-btn, #recFormCard .submit-btn { width:100%; min-height:44px; margin-top:17px; border:0; border-radius:9px; background:linear-gradient(100deg,#1554c8,#245fd6); color:#fff; font-weight:800; box-shadow:0 3px 8px rgba(37,99,235,.18); }
+    #createBox .submit-btn:hover, #recFormCard .submit-btn:hover { filter:brightness(1.05); }
+    #recFormCard .days-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }
+    #recFormCard .day-chip { border-radius:7px; }
+    /* Otomatik daralan GGTT sol menüsü */
+    @media (min-width:901px) { .menu-btn { display:none !important; } }
+    .sidebar { transform:translateX(0); width:var(--sidebar-w); transition:width .24s ease, transform .24s ease, padding .24s ease; box-shadow:5px 0 22px rgba(15,23,42,.12); background:linear-gradient(180deg,#17283f 0%,#1f2937 100%); }
+    .main-area { margin-left:var(--sidebar-w); width:calc(100% - var(--sidebar-w)); transition:margin-left .24s ease,width .24s ease; }
+    .sidebar-head { min-height:42px; }
+    .sidebar-title { letter-spacing:.2px; }
+    .sidebar-close { width:38px; height:38px; padding:0; display:grid; place-items:center; border-radius:12px; font-size:23px; line-height:1; background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.18); transition:background .18s, transform .18s; }
+    .sidebar-close:hover { background:#2563eb; transform:scale(1.05); }
+    .folder-btn { justify-content:flex-start; gap:10px; min-height:44px; }
+    .folder-btn .nav-icon { width:23px; height:23px; flex:0 0 23px; color:#ff941f; }
+    .folder-btn .folder-label { flex:1; }
+    .folder-btn .folder-chevron { margin-left:auto; }
+    .side-btn { position:relative; display:flex; align-items:center; gap:11px; min-height:43px; }
+    .side-btn .nav-icon { width:21px; height:21px; flex:0 0 21px; color:#dbeafe; }
+    .side-btn .nav-label { display:block; white-space:normal; }
+    .sidebar-icon-tip { position:absolute; left:calc(100% + 12px); top:50%; transform:translateY(-50%); z-index:10000; display:none; white-space:nowrap; padding:8px 11px; border-radius:8px; background:#17283f; color:#fff; font-size:12px; font-weight:700; box-shadow:0 6px 18px rgba(15,23,42,.22); pointer-events:none; }
+    body.sidebar-collapsed .sidebar { width:72px; padding:14px 9px; }
+    body.sidebar-collapsed .main-area { margin-left:72px; width:calc(100% - 72px); }
+    body.sidebar-collapsed .sidebar-head { justify-content:center; padding-bottom:12px; }
+    body.sidebar-collapsed .sidebar-title, body.sidebar-collapsed .folder-label, body.sidebar-collapsed .folder-chevron, body.sidebar-collapsed .side-btn .nav-label, body.sidebar-collapsed .folder-items { display:none !important; }
+    body.sidebar-collapsed .sidebar-head-actions { width:100%; justify-content:center; }
+    body.sidebar-collapsed .sidebar-close { width:40px; height:40px; font-size:0; }
+    body.sidebar-collapsed .sidebar-close::before { content:"›"; font-size:25px; }
+    body.sidebar-collapsed .folder-btn, body.sidebar-collapsed .side-btn { justify-content:center; width:52px; height:48px; min-height:48px; margin:6px auto; padding:0; border-radius:12px; }
+    body.sidebar-collapsed .folder-btn .nav-icon, body.sidebar-collapsed .side-btn .nav-icon { width:23px; height:23px; flex:0 0 23px; }
+    body.sidebar-collapsed .folder-btn:hover .sidebar-icon-tip, body.sidebar-collapsed .side-btn:hover .sidebar-icon-tip { display:block; }
+    body.sidebar-collapsed .folder-group { margin-top:12px; }
+    body.sidebar-collapsed .side-btn.active { box-shadow:inset 3px 0 #ff941f,0 4px 12px rgba(37,99,235,.22); }
+    @media (max-width:900px) {
+      .sidebar { transform:translateX(-100%); width:var(--sidebar-w); }
+      .sidebar.open { transform:translateX(0); }
+      .main-area { margin-left:0 !important; width:100% !important; }
+      body.sidebar-collapsed .sidebar { width:var(--sidebar-w); padding:16px 14px; }
+      body.sidebar-collapsed .sidebar-title, body.sidebar-collapsed .folder-label, body.sidebar-collapsed .folder-chevron, body.sidebar-collapsed .side-btn .nav-label, body.sidebar-collapsed .folder-items { display:initial !important; }
+      body.sidebar-collapsed .sidebar-close::before { content:none; }
+      body.sidebar-collapsed .sidebar-close { font-size:23px; }
+      body.sidebar-collapsed .folder-btn, body.sidebar-collapsed .side-btn { width:100%; height:auto; min-height:43px; margin:4px 0; padding:9px 10px; justify-content:flex-start; }
+      body.sidebar-collapsed .sidebar-icon-tip { display:none !important; }
+      #assignView > .card:first-child, #oneTimeAssignPanel, #recurringAssignPanel { width:100%; }
+    }
+    @media (max-width:520px) { #createBox,#recFormCard { padding:13px !important; } #createBox .assignee-grid,#recFormCard .assignee-grid { grid-template-columns:1fr; } }
+
+
+    /* Son marka ve sol menü cilası */
+    .brand-copy { display:flex; align-items:center; gap:16px; min-width:0; }
+    .brand-copy h2 { white-space:nowrap; }
+    .brand-copy .brand-tagline { margin:0; padding-left:16px; border-left:1px solid #cbd5e1; color:#52627c; font-size:13px; font-weight:650; line-height:1.35; white-space:nowrap; }
+    .brand-mark { background:linear-gradient(145deg,#fffaf3,#eef4ff); }
+    .brand-mark svg { fill:none; stroke:#f97316; stroke-width:3.2; stroke-linecap:round; stroke-linejoin:round; }
+    .brand-mark svg rect { fill:rgba(249,115,22,.06); }
+    .brand-mark svg circle { fill:#f97316; stroke:none; }
+    .sidebar-close { min-width:0 !important; width:38px !important; height:38px !important; padding:0 !important; display:grid !important; place-items:center; border-radius:13px !important; color:#eaf2ff !important; background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.06)) !important; border:1px solid rgba(255,255,255,.20) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 4px 12px rgba(0,0,0,.12); transition:background .2s ease,border-color .2s ease,transform .2s ease,box-shadow .2s ease !important; }
+    .sidebar-close svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; transition:transform .22s ease; }
+    .sidebar-close:hover { background:linear-gradient(145deg,#2563eb,#1d4ed8) !important; border-color:rgba(147,197,253,.7) !important; transform:translateY(-1px); box-shadow:0 6px 16px rgba(37,99,235,.28); }
+    body.sidebar-collapsed .sidebar-close svg { transform:rotate(180deg); }
+    body.sidebar-collapsed .sidebar-close::before { content:none !important; }
+    @media (max-width:600px) {
+      .brand-copy { align-items:flex-start; flex-direction:column; gap:3px; }
+      .brand-copy .brand-tagline { padding:0; border:0; white-space:normal; font-size:10px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="ggttSplash" role="status" aria-label="GGTT Görevler yükleniyor">
+    <div class="ggtt-splash-logo" aria-hidden="true">
+      <svg viewBox="0 0 48 48"><rect x="7" y="6" width="34" height="37" rx="7"/><path d="M17 16h15M17 24h15M17 32h9"/><circle cx="12" cy="16" r="1.4"/><circle cx="12" cy="24" r="1.4"/><circle cx="12" cy="32" r="1.4"/></svg>
+    </div>
+    <h1 class="ggtt-splash-title">GGTT <span>Görevler</span></h1>
+    <p class="ggtt-splash-subtitle">Görev Yönetim ve Takip Sistemi</p>
+    <div class="ggtt-splash-family" aria-label="GGTT aile üyeleri">
+      <div class="ggtt-splash-person"><span class="ggtt-splash-avatar" style="background:#3985ee">G</span>Gökhan</div>
+      <div class="ggtt-splash-person"><span class="ggtt-splash-avatar" style="background:#9878e8">G</span>Gamze</div>
+      <div class="ggtt-splash-person"><span class="ggtt-splash-avatar" style="background:#31a879">T</span>Toprak</div>
+      <div class="ggtt-splash-person"><span class="ggtt-splash-avatar" style="background:#df8a36">T</span>Tuğra</div>
+    </div>
+    <div class="ggtt-splash-progress" aria-hidden="true"><span></span></div>
+  </div>
+  <script>
+    (function () {
+      function hideGgttSplash() {
+        var splash = document.getElementById('ggttSplash');
+        if (!splash) return;
+        window.setTimeout(function () {
+          splash.classList.add('ggtt-splash-hide');
+          window.setTimeout(function () { if (splash.parentNode) splash.parentNode.removeChild(splash); }, 450);
+        }, 1550);
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hideGgttSplash, { once: true });
+      else hideGgttSplash();
+    })();
+  </script>
+  <!-- Giriş Ekranı: Kullanıcı Adı veya E-posta + Şifre -->
+  <div id="pinOverlay" style="display:none;">
+    <div class="pin-card">
+      <h2>Temiz Görevler</h2>
+      <p class="pin-sub">Kullanıcı adı veya e-posta adresinle giriş yap</p>
+      <input
+        id="loginIdentifierInput"
+        type="text"
+        placeholder="Kullanıcı adı veya e-posta"
+        autocomplete="username"
+        autocapitalize="none"
+        autocorrect="off"
+        spellcheck="false"
+      />
+      <input
+        id="pinInput"
+        type="password"
+        placeholder="Şifre"
+        autocomplete="current-password"
+        autocapitalize="none"
+        autocorrect="off"
+      />
+      <label style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;margin-top:6px;">
+        <input id="pinRemember" type="checkbox" style="width:auto;margin:0;" checked /> Beni hatırla
+      </label>
+      <button id="pinSubmitBtn" type="button">Giriş Yap</button>
+      <div id="pinError"></div>
+    </div>
+  </div>
+
+  <!-- Büyük görsel görüntüleyici -->
+  <div id="imageLightbox" class="lightbox-backdrop hidden" onclick="closeImageLightbox()">
+    <button type="button" class="lightbox-close" onclick="closeImageLightbox()">Kapat ✕</button>
+    <img id="lightboxImg" src="" alt="Görev görseli" onclick="event.stopPropagation()" />
+  </div>
+
+  <!-- Görev Formu Modalı -->
+  <div id="taskFormModal" class="modal-backdrop hidden task-form-modal" style="display:none;" onclick="if(event.target===this)closeTaskFormModal()">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="taskFormModalTitle">
+      <div class="task-form-head">
+        <div><div class="task-form-kicker">GGTT • GÖREV FORMU</div><h3 id="taskFormModalTitle">Görev Formu</h3></div>
+        <button type="button" class="task-form-close" onclick="closeTaskFormModal()" aria-label="Kapat">×</button>
+      </div>
+      <div id="taskFormModalBody" class="task-form-body"></div>
+      <div id="taskFormModalActions" class="task-form-footer"></div>
+    </div>
+  </div>
+
+  <!-- Görev Düzenle Modalı -->
+  <div id="editTaskModal" class="modal-backdrop hidden" style="display:none;">
+    <div class="modal-card">
+      <h3 class="section-title">Görevi Düzenle</h3>
+      <label for="editTitleInput">Görev başlığı</label>
+      <input id="editTitleInput" />
+      <label for="editDetailInput">Görev açıklama</label>
+      <textarea id="editDetailInput" placeholder="Açıklama yazabilir veya buraya JPG/PNG görsel yapıştırabilirsin (Ctrl+V)..."></textarea>
+      <div class="paste-hint">İpucu: Kopyaladığın görseli açıklama kutusuna yapıştırabilirsin.</div>
+      <div id="editImagePreview" class="hidden"></div>
+      <label>Sorumlular (eklenen kişiler için ayrı görev oluşturulur)</label>
+      <div class="assignee-grid" id="editAssigneeCheckboxGroup">
+        <label class="assignee-chip all-chip">
+          <input type="checkbox" id="editAssigneeAll" />
+          Tümü (Herkese ata)
+        </label>
+        <label class="assignee-chip">
+          <input type="checkbox" class="edit-assignee-cb" value="gokhan" />
+          Gökhan Temiz
+        </label>
+        <label class="assignee-chip">
+          <input type="checkbox" class="edit-assignee-cb" value="gamze" />
+          Gamze Temiz
+        </label>
+        <label class="assignee-chip">
+          <input type="checkbox" class="edit-assignee-cb" value="toprak" />
+          Toprak Temiz
+        </label>
+        <label class="assignee-chip">
+          <input type="checkbox" class="edit-assignee-cb" value="tugra" />
+          Tuğra Temiz
+        </label>
+      </div>
+      <div class="actions">
+        <button type="button" class="edit" id="saveEditTaskBtn">Kaydet</button>
+        <button type="button" class="cancel-btn" style="margin-top:0;" id="cancelEditTaskBtn">İptal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kullanıcı Bilgilerini Düzenle Modalı -->
+  <div id="profileModal" class="modal-backdrop hidden" style="display:none;">
+    <div class="modal-card">
+      <h3 class="section-title">Kullanıcı Bilgilerini Düzenle</h3>
+      <div style="text-align:center;margin:10px 0;">
+        <div id="profPhotoPreviewWrap" class="profile-photo-preview">G</div>
+        <div style="margin-top:8px;">
+          <input id="profPhotoInput" type="file" accept="image/*" style="font-size:13px;padding:6px;" />
+          <button type="button" class="img-remove-btn hidden" id="profPhotoRemoveBtn">Fotoğrafı Kaldır</button>
+        </div>
+      </div>
+
+      <label for="profFullNameInput">Adı Soyadı</label>
+      <input id="profFullNameInput" placeholder="Ad Soyad" />
+
+      <label for="profUsernameInput">Kullanıcı Adı</label>
+      <input id="profUsernameInput" placeholder="ornek_kullanici" />
+
+      <label for="profEmailInput">E-posta Adresi</label>
+      <input id="profEmailInput" type="email" placeholder="ornek@temizgorevler.com" />
+
+      <label for="profPasswordInput">Şifre</label>
+      <input id="profPasswordInput" type="password" placeholder="Yeni şifre (boş bırakırsan değişmez)" />
+
+      <div id="profileSaveMsg" class="meta" style="color:#166534;font-weight:600;"></div>
+
+      <div class="actions">
+        <button type="button" class="edit" id="saveProfileBtn">Kaydet</button>
+        <button type="button" class="cancel-btn" style="margin-top:0;" id="cancelProfileBtn">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="sidebarBackdrop" class="sidebar-backdrop hidden" onclick="toggleSidebar(false)"></div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="Sol menü">
+      <div class="sidebar-head">
+        <div class="sidebar-title">Menü</div>
+        <div class="sidebar-head-actions">
+          <button type="button" class="sidebar-close" id="closeSidebarBtn" onclick="toggleSidebar()" aria-label="Menüyü daralt" title="Menüyü daralt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button>
+        </div>
+      </div>
+
+      <div class="folder-group">
+        <button type="button" class="folder-btn" onclick="toggleFolder('folderTasks', 'arrowTasks')" title="Süreçler">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg><span class="folder-label">Süreçler</span><span id="arrowTasks" class="folder-chevron">⌄</span><span class="sidebar-icon-tip">Süreçler</span>
+        </button>
+        <div class="folder-items" id="folderTasks">
+          <button type="button" class="side-btn" id="navOneTimeBtn" title="Görev Atama"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg><span class="nav-label">Görev Atama</span><span class="sidebar-icon-tip">Görev Atama</span></button>
+          <button type="button" class="side-btn" id="navRecurringBtn" title="Tekrarlanan Görev Atama"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-5l2-2M4 17h5l-2 2"/><path d="M5 9a7 7 0 0 1 12-3l2 2M19 15a7 7 0 0 1-12 3l-2-2"/></svg><span class="nav-label">Tekrarlanan Görev Atama</span><span class="sidebar-icon-tip">Tekrarlanan Görev Atama</span></button>
+          <button type="button" class="side-btn" id="navScheduledBtn" title="Zamanlı Görevler">◷ <span class="nav-label">Zamanlı Görevler</span></button>
+        </div>
+      </div>
+
+      <div class="folder-group">
+        <button type="button" class="folder-btn" onclick="toggleFolder('folderReports', 'arrowReports')" title="Raporlar">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="folder-label">Raporlar</span><span id="arrowReports" class="folder-chevron">⌄</span><span class="sidebar-icon-tip">Raporlar</span>
+        </button>
+        <div class="folder-items" id="folderReports">
+          <button type="button" class="side-btn" id="navCompletedTasksBtn" title="Benim Tamamladığım Görevler"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m7 12 3 3 7-7"/></svg><span class="nav-label">Benim Tamamladığım Görevler</span><span class="sidebar-icon-tip">Benim Tamamladığım Görevler</span></button>
+          <button type="button" class="side-btn" id="navRequestedCompletedTasksBtn" title="Talep Ettiğim ve Tamamlanan Görevler"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/><path d="m15 17 2 2 4-4"/></svg><span class="nav-label">Talep Ettiğim ve Tamamlanan Görevler</span><span class="sidebar-icon-tip">Talep Ettiğim ve Tamamlanan Görevler</span></button>
+          <button type="button" class="side-btn" id="navScoreReportBtn" title="Puanlama Raporu"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg><span class="nav-label">Puanlama Raporu</span><span class="sidebar-icon-tip">Puanlama Raporu</span></button>
+          <button type="button" class="side-btn" id="navRecurringReportBtn" title="Tekrarlanan Görevler Raporu"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18M8 13h3M8 17h7"/></svg><span class="nav-label">Tekrarlanan Görevler Raporu</span><span class="sidebar-icon-tip">Tekrarlanan Görevler Raporu</span></button>
+        </div>
+      </div>
+      <div class="folder-group" id="adminMenuGroup" style="display:none;">
+        <button type="button" class="side-btn" id="navAdminBtn" title="Yönetici Paneli">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3.5 7v5c0 5 3.5 8 8.5 9 5-1 8.5-4 8.5-9V7L12 3Z"/><path d="m8 12 2.5 2.5L16 9"/></svg><span class="nav-label">Yönetici Paneli</span><span class="sidebar-icon-tip">Yönetici Paneli</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <div class="container">
+        <div class="topbar">
+          <div class="topbar-left">
+            <button type="button" class="menu-btn" id="menuToggleBtn" onclick="toggleSidebar()">☰</button>
+            <button type="button" class="brand-lockup" id="brandHomeBtn" aria-label="Ana Sayfaya Git" title="Ana Sayfaya Git" style="border:0;background:transparent;text-align:left;color:inherit;">
+              <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="8" y="7" width="32" height="36" rx="6"/><path d="M17 17h15M17 25h15M17 33h9"/><circle cx="12" cy="17" r="1.4"/><circle cx="12" cy="25" r="1.4"/><circle cx="12" cy="33" r="1.4"/></svg></div>
+              <div class="brand-copy"><h2>GGTT <span>Görevler</span></h2><div class="brand-tagline">Görev Yönetim ve Takip Sistemi</div></div>
+            </button>
+            <button type="button" class="new-alert-badge hidden" id="newTaskAlertBtn" onclick="clearNewTaskAlert()">Yeni görev (0)</button>
+          </div>
+          <div class="topbar-right">
+            <div class="presence-bar" id="presenceBar" aria-label="Aile çevrim içi durumu"></div>
+            <button type="button" class="notify-btn" id="notifyBtn">Bildirimler gelecek</button>
+            <select class="view-select hidden" id="viewRoleSelect" aria-label="Görünüm seç">
+              <option value="gokhan">Görünüm: Gökhan Temiz</option>
+              <option value="gamze">Görünüm: Gamze Temiz</option>
+              <option value="toprak">Görünüm: Toprak Temiz</option>
+              <option value="tugra">Görünüm: Tuğra Temiz</option>
+            </select>
+
+            <!-- Sağ Üst Profil Açılır Menüsü -->
+            <div class="profile-menu-wrap" id="profileMenuWrap">
+              <button type="button" class="profile-trigger" id="profileTriggerBtn">
+                <span class="profile-avatar-sm" id="topProfileAvatar">G</span>
+                <span>Profil ▾</span>
+              </button>
+              <div class="profile-dropdown hidden" id="profileDropdown">
+                <div class="profile-dd-head">
+                  <div class="profile-avatar-md" id="ddProfileAvatar">G</div>
+                  <div>
+                    <div class="profile-dd-name" id="ddProfileName">Gökhan Temiz</div>
+                    <div class="profile-dd-sub" id="ddProfileEmail">@gokhan</div>
+                  </div>
+                </div>
+                <button type="button" class="profile-dd-btn" id="openProfileEditBtn">Kullanıcı Bilgilerini Düzenle</button>
+                <button type="button" class="profile-dd-btn logout" onclick="tgLogout()">Çıkış</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ana Sayfa: 2 sekme -->
+        <section id="homeView">
+          <div class="home-tabs" role="tablist">
+            <button type="button" class="home-tab-btn active" id="homeTabMyTasks">
+              <span id="homeTabMyTasksText">Görevlerim</span>
+              <span class="tab-dot hidden" id="myTasksNewDot"></span>
+            </button>
+            <button type="button" class="home-tab-btn" id="homeTabPending">
+              <span id="homeTabPendingText">Beklediğim Görevler</span>
+            </button>
+            <button type="button" class="home-tab-btn" id="homeTabControl">
+              <span id="homeTabControlText">Kontrol Etmem Gereken Görevler</span>
+            </button>
+          </div>
+
+          <div id="myTasksView">
+            <div id="taskList"></div>
+          </div>
+
+          <div id="pendingView" class="hidden">
+            <div id="pendingSummary" class="summary-bar"></div>
+            <div id="pendingList"></div>
+          </div>
+
+          <div id="controlView" class="hidden">
+            <div class="card" style="margin-bottom:12px;">
+              <h3 class="section-title" style="margin:0 0 5px;">Görev Kontrol ve Onay</h3>
+              <div class="meta" style="margin:0;">Sorumluların tamamlayıp onayınıza gönderdiği görevleri buradan inceleyebilirsiniz.</div>
+            </div>
+            <div id="controlList"></div>
+          </div>
+        </section>
+
+        <!-- Raporlar / Tamamladığım Görevler ekranı -->
+        <section id="completedTasksView" class="hidden">
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <h3 class="section-title" style="margin:0;">Benim Tamamladığım Görevler</h3>
+              <div class="meta" style="margin:4px 0 0;">Size atanan ve sizin tamamladığınız görevlerin listesi.</div>
+            </div>
+            <button type="button" class="cancel-btn" style="width:auto;margin:0;padding:8px 14px;" id="backFromCompletedTasksBtn">Ana Sayfaya Dön</button>
+          </div>
+          <div id="completedTasksList"></div>
+        </section>
+
+        <!-- Raporlar / Talep edilen ve tamamlanan görevler -->
+        <section id="requestedCompletedTasksView" class="hidden">
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <h3 class="section-title" style="margin:0;">Talep Ettiğim ve Tamamlanan Görevler</h3>
+              <div class="meta" style="margin:4px 0 0;">Başkalarına atadığınız ve sorumluların tamamladığı görevlerin listesi.</div>
+            </div>
+            <button type="button" class="cancel-btn" style="width:auto;margin:0;padding:8px 14px;" id="backFromRequestedCompletedTasksBtn">Ana Sayfaya Dön</button>
+          </div>
+          <div id="requestedCompletedTasksList"></div>
+        </section>
+
+        <!-- Raporlar / Puanlama Raporu ekranı -->
+        <section id="reportsView" class="hidden">
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <h3 class="section-title" style="margin:0;">Puanlama Raporu</h3>
+              <div class="meta" style="margin:4px 0 0;">Tamamlanan her görev <strong>1 puan</strong>. Kullanıcının kendine atadığı görevler puana dahil edilmez.</div>
+            </div>
+            <button type="button" class="cancel-btn" style="width:auto;margin:0;padding:8px 14px;" id="backFromReportsBtn">Ana Sayfaya Dön</button>
+          </div>
+
+          <div class="card">
+            <div class="sub-tabs four-col" role="tablist">
+              <button type="button" class="sub-tab-btn active" data-period="daily" id="repDailyBtn">Günlük</button>
+              <button type="button" class="sub-tab-btn" data-period="weekly" id="repWeeklyBtn">Haftalık</button>
+              <button type="button" class="sub-tab-btn" data-period="monthly" id="repMonthlyBtn">Aylık</button>
+              <button type="button" class="sub-tab-btn" data-period="yearly" id="repYearlyBtn">Yıllık</button>
+            </div>
+            <div id="reportMeta" class="meta" style="margin-top:0;margin-bottom:10px;"></div>
+            <div style="overflow-x:auto;">
+              <table class="report-table">
+                <thead>
+                  <tr>
+                    <th>Sıra</th>
+                    <th>Kullanıcı</th>
+                    <th>Puan</th>
+                    <th>Sayılan Görev</th>
+                  </tr>
+                </thead>
+                <tbody id="reportTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="section-title">Puan Sıralaması (Dikey Çubuk Grafik)</h3>
+            <div class="chart-wrap">
+              <svg id="scoreBarChart" class="chart-svg" viewBox="0 0 760 290" role="img" aria-label="Puanlama dikey çubuk grafiği"></svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tekrarlanan görevlerin ayrı yönetim/rapor ekranı -->
+        <section id="recurringReportView" class="hidden">
+          <div class="card recurring-report-toolbar">
+            <div><h3 class="section-title" style="margin:0;">Tekrarlanan Görevler</h3><div class="meta" style="margin:4px 0 0;">Tekrarlama planlarını görüntüleyin, düzenleyin, duraklatın veya silin.</div></div>
+            <button type="button" class="edit" id="newRecurringFromReportBtn">Yeni Tekrarlanan Görev</button>
+          </div>
+          <div id="recurringReportList"></div>
+        </section>
+
+        <section id="scheduledView" class="hidden">
+          <div class="card" style="max-width:720px">
+            <h3 class="section-title">Yeni Zamanlı Görev Oluştur</h3>
+            <label for="scheduledTitle">Görev başlığı</label><input id="scheduledTitle">
+            <label for="scheduledDetail">Görev açıklaması</label><textarea id="scheduledDetail"></textarea>
+            <label for="scheduledAssignee">Sorumlu</label><select id="scheduledAssignee"></select>
+            <label for="scheduledAt">Atanma tarihi ve saati</label><input id="scheduledAt" type="datetime-local">
+            <button type="button" class="submit-btn" id="saveScheduledBtn">Zamanlı Görevi Kaydet</button>
+          </div>
+          <div class="card"><h3 class="section-title">Bekleyen Zamanlı Görevler</h3><div id="scheduledList"></div></div>
+        </section>
+
+        <!-- Yönetici Paneli -->
+        <section id="adminView" class="hidden">
+          <div class="card admin-heading-card">
+            <div><h3 class="section-title" style="margin:0;">Yönetici Paneli</h3><div class="meta">Kullanıcıları, görev geçmişini ve performansı görüntüleyin.</div></div>
+            <span class="admin-role-pill">Yönetici: Gökhan Temiz</span>
+          </div>
+          <div class="admin-tabs" role="tablist">
+            <button class="admin-tab active" type="button" data-admin-tab="users">Kullanıcı Yönetimi</button>
+            <button class="admin-tab" type="button" data-admin-tab="performance">Performans Karşılaştırması</button>
+            <button class="admin-tab" type="button" data-admin-tab="history">Görev Geçmişi</button>
+            <button class="admin-tab" type="button" data-admin-tab="storage">Depolama Kullanımı</button>
+          </div>
+          <div id="adminUsersPanel" class="card admin-panel">
+            <div class="admin-toolbar"><div><h3 class="section-title" style="margin:0;">Kullanıcılar</h3><div class="meta">Mevcut aile kullanıcıları ve profil bilgileri.</div></div><input id="adminUserSearch" class="admin-search" placeholder="Kullanıcı ara..." /></div>
+            <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Kullanıcı</th><th>E-posta</th><th>Rol</th><th>Durum</th><th>Atanan Görev</th><th>Tamamlanan</th></tr></thead><tbody id="adminUsersBody"></tbody></table></div>
+            <div class="admin-note">Bu sürüm mevcut dört kullanıcı profilini yönetim görünümünde listeler. Yeni giriş hesabı oluşturma veya hesabı tamamen silme işlemi, mevcut yerel giriş altyapısında otomatik hesap açmaz.</div>
+          </div>
+          <div id="adminPerformancePanel" class="hidden">
+            <div class="card admin-panel">
+              <div class="admin-toolbar"><div><h3 class="section-title" style="margin:0;">Kullanıcı Performans Karşılaştırması</h3><div class="meta">Görev atanan kullanıcıların tamamlanan ve bekleyen işleri.</div></div>
+                <div class="admin-periods"><button class="admin-period active" data-admin-period="all">Tümü</button><button class="admin-period" data-admin-period="daily">Günlük</button><button class="admin-period" data-admin-period="weekly">Haftalık</button><button class="admin-period" data-admin-period="monthly">Aylık</button><button class="admin-period" data-admin-period="yearly">Yıllık</button></div>
+              </div>
+              <div class="admin-kpis" id="adminKpis"></div>
+              <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Kullanıcı</th><th>Tamamlanan</th><th>Bekleyen</th><th>Toplam</th><th>Tamamlanma Oranı</th><th>Grafik</th></tr></thead><tbody id="adminPerformanceBody"></tbody></table></div>
+              <div class="admin-note">Tamamlanma oranı = tamamlanan görev / (tamamlanan + bekleyen görev). Kendisine kendi atadığı görevler performans hesabına dahil edilmez. Tarih filtresi, tamamlanan görevlerde tamamlanma; bekleyen görevlerde atama tarihini esas alır.</div>
+            </div>
+          </div>
+          <div id="adminStoragePanel" class="card admin-panel hidden">
+            <div class="admin-toolbar"><div><h3 class="section-title" style="margin:0;">Depolama Kullanımı</h3><div class="meta">Firestore toplam ölçümü ile uygulamadaki görsel kullanımını birbirinden ayrı gösterir.</div></div><button type="button" class="edit" id="refreshStorageBtn">Görsel Verisini Yenile</button></div>
+            <div class="storage-kpi" style="margin:14px 0;border-color:#bbf7d0;background:linear-gradient(135deg,#f0fdf4,#ffffff);">
+              <span>Firestore veri ve indeks toplamı · Son Google Cloud ölçümü</span>
+              <strong>28.045 KiB <small style="font-size:14px;font-weight:650;color:#475569;">(27,39 MiB)</small></strong>
+              <div style="margin-top:8px;font-size:12px;color:#64748b;">1 GiB ücretsiz depolama kotasının yaklaşık %2,67’si · Son manuel kontrol: 24.12.2026 08:29 (Türkiye saati)</div>
+              <div style="height:9px;background:#dcfce7;border-radius:99px;overflow:hidden;margin-top:9px;"><div style="height:100%;width:2.67%;background:#16a34a;border-radius:99px;"></div></div>
+              <div style="margin-top:8px;font-size:12px;color:#166534;">Bu değer Google Cloud Metrics Explorer ekranından alınmış son doğrulanmış ölçümdür; canlı bağlantı değildir ve yenileme düğmesi bu değeri güncellemez.</div>
+            </div>
+            <h4 style="margin:18px 0 8px;color:#102344;">Uygulamadaki görseller</h4>
+            <div class="meta">Aşağıdaki değerler görev görselleri ve profil fotoğraflarının tarayıcıda hesaplanabilen yaklaşık boyutlarıdır; Firestore toplamına eklenmemelidir.</div>
+            <div class="storage-kpis" id="storageKpis"></div>
+            <h4 style="margin:18px 0 8px;color:#102344;">Kullanıcı bazında görsel kullanımı</h4>
+            <div id="storageUsers" class="storage-user-list"></div>
+            <div class="admin-note" id="storageLimitNote">Önemli: Firestore toplamı yukarıda son Google Cloud ölçümü olarak ayrıca gösterilir. Görsel verisi bölümü yalnızca uygulamada erişilebilen imageData ve profil fotoğraflarını yaklaşık hesaplar; iki değer aynı kapsamda değildir. Firestore metriğini otomatik ve güncel almak için Google Cloud Monitoring API erişimini güvenli sunucu tarafında sağlayan bir Cloud Function/servis hesabı bağlantısı kurulmalıdır. Bu bağlantı kurulmadığı için burada canlı değer veya otomatik yenileme iddiası yoktur. Firebase Storage kullanımı bu ölçümün kapsamına dahil değildir.</div>
+          </div>
+          <div id="adminHistoryPanel" class="card admin-panel hidden">
+            <div class="admin-toolbar"><div><h3 class="section-title" style="margin:0;">Görev Geçmişi</h3><div class="meta">Tüm kullanıcıların görev kayıtları.</div></div><input id="adminHistorySearch" class="admin-search" placeholder="Görev veya kullanıcı ara..." /></div>
+            <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Görev</th><th>Sorumlu</th><th>Gönderen</th><th>Atama Tarihi</th><th>Tamamlanma Tarihi</th><th>Durum</th></tr></thead><tbody id="adminHistoryBody"></tbody></table></div>
+          </div>
+        </section>
+
+        <!-- Sol menüden açılan Görev Atama ekranları -->
+        <section id="assignView" class="hidden">
+          <div class="card" style="max-width:680px;margin:0 0 12px;padding:12px 16px;">
+            <strong id="assignHeaderText">Görev Atama</strong>
+          </div>
+
+          <div id="oneTimeAssignPanel">
+            <div class="card" id="createBox">
+              <h3 class="section-title">Yeni Görev Ata</h3>
+              <div class="sub-title">Görev bilgileri</div>
+
+              <label for="titleInput">Görev başlığı</label>
+              <input id="titleInput" placeholder="Görev başlığı" />
+
+              <label for="detailInput">Görev açıklama</label>
+              <textarea id="detailInput" placeholder="Görev açıklamasını yazabilir veya kopyaladığın JPG/PNG görseli buraya yapıştırabilirsin (Ctrl+V)..."></textarea>
+              <div class="paste-hint">İpucu: Ekran görüntüsü veya JPG kopyalayıp açıklama kutusunda Ctrl+V (mobilde Yapıştır) yapabilirsin.</div>
+              <div id="createImagePreview" class="hidden"></div>
+
+              <label>Sorumlular (bir veya birden fazla seçebilirsin)</label>
+              <div class="assignee-grid" id="assigneeCheckboxGroup">
+                <label class="assignee-chip all-chip">
+                  <input type="checkbox" id="assigneeAll" />
+                  Tümü (Herkese aynı görevi ata)
+                </label>
+                <label class="assignee-chip">
+                  <input type="checkbox" class="assignee-cb" value="gokhan" />
+                  Gökhan Temiz
+                </label>
+                <label class="assignee-chip">
+                  <input type="checkbox" class="assignee-cb" value="gamze" />
+                  Gamze Temiz
+                </label>
+                <label class="assignee-chip">
+                  <input type="checkbox" class="assignee-cb" value="toprak" />
+                  Toprak Temiz
+                </label>
+                <label class="assignee-chip">
+                  <input type="checkbox" class="assignee-cb" value="tugra" />
+                  Tuğra Temiz
+                </label>
+              </div>
+
+              <button type="button" class="submit-btn" id="addBtn">Gönder</button>
+            </div>
+          </div>
+
+          <div id="recurringAssignPanel" class="hidden">
+            <div class="card" id="recFormCard">
+              <h3 class="section-title" id="recFormTitle">Tekrarlanan Görev Oluştur</h3>
+              <div class="sub-title">Kural ve hedef bilgiler</div>
+
+              <label for="recTitleInput">Görev başlığı</label>
+              <input id="recTitleInput" placeholder="Örn: Günlük kasa / kur kontrolü" />
+
+              <label for="recDetailInput">Görev açıklama</label>
+              <textarea id="recDetailInput" placeholder="Tekrarlanan görevin detayları veya yapıştırılmış görsel (Ctrl+V)..."></textarea>
+              <div class="paste-hint">İpucu: Kopyaladığın JPG/PNG görseli buraya yapıştırabilirsin.</div>
+              <div id="recImagePreview" class="hidden"></div>
+
+              <label>Sorumlular (bir veya birden fazla seçebilirsin)</label>
+              <div class="assignee-grid" id="recAssigneeCheckboxGroup">
+                <label class="assignee-chip all-chip">
+                  <input type="checkbox" id="recAssigneeAll" />
+                  Tümü (Herkese aynı tekrarlanan görevi ata)
+                </label>
+                <label class="assignee-chip">
+                  <input type="checkbox" class="rec-assignee-cb" value="gokhan" />
+                  Gökhan Temiz
+                </label>
+                <label class="assignee-chip">
+                  <input type="checkbox" class="rec-assignee-cb" value="gamze" />
+                  Gamze Temiz
+                </label>
+                <label class="assignee-chip">
+                  <input type="checkbox" class="rec-assignee-cb" value="toprak" />
+                  Toprak Temiz
+                </label>
+                <label class="assignee-chip">
+                  <input type="checkbox" class="rec-assignee-cb" value="tugra" />
+                  Tuğra Temiz
+                </label>
+              </div>
+
+              <label for="recFrequencyInput">Tekrar tipi</label>
+              <select id="recFrequencyInput">
+                <option value="daily">Her gün</option>
+                <option value="weekly">Haftanın günleri</option>
+                <option value="monthly">Ayın günü</option>
+              </select>
+
+              <div id="weeklyDaysBox" class="hidden">
+                <label>Haftanın günleri</label>
+                <div class="days-grid" id="daysGrid">
+                  <button type="button" class="day-chip" data-day="1">Pzt</button>
+                  <button type="button" class="day-chip" data-day="2">Sal</button>
+                  <button type="button" class="day-chip" data-day="3">Çar</button>
+                  <button type="button" class="day-chip" data-day="4">Per</button>
+                  <button type="button" class="day-chip" data-day="5">Cum</button>
+                  <button type="button" class="day-chip" data-day="6">Cmt</button>
+                  <button type="button" class="day-chip" data-day="0">Paz</button>
+                </div>
+              </div>
+
+              <div id="monthlyDayBox" class="hidden">
+                <label for="recMonthDayInput">Ayın günü (1–31)</label>
+                <input id="recMonthDayInput" type="number" min="1" max="31" value="1" />
+              </div>
+
+              <label for="recTimeInput">Saat</label>
+              <input id="recTimeInput" type="time" value="09:00" />
+
+              <label class="check-row" for="recEndlessInput">
+                <input id="recEndlessInput" type="checkbox" checked />
+                Süresiz tekrarlanacak
+              </label>
+
+              <div id="recEndDateBox" class="hidden">
+                <label for="recEndDateInput">Bitiş tarihi</label>
+                <input id="recEndDateInput" type="date" />
+              </div>
+
+              <button type="button" class="submit-btn" id="addRecBtn">Tekrarlanan Görev Kaydet</button>
+              <button type="button" class="cancel-btn hidden" id="cancelEditRecBtn">Düzenlemeden Vazgeç</button>
+            </div>
+
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, setDoc,
+      onSnapshot, query, orderBy, serverTimestamp, arrayUnion
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDfMOsZ3hzVY8W3rmVmA9MLXIo8qhLJMfA",
+      authDomain: "temizgorevler.firebaseapp.com",
+      projectId: "temizgorevler",
+      storageBucket: "temizgorevler.firebasestorage.app",
+      messagingSenderId: "620721997888",
+      appId: "1:620721997888:web:a4acfed1f4d1a93433f7a5",
+      measurementId: "G-1K7626LCSH"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const tasksRef = collection(db, "gorevler");
+    const recurringRef = collection(db, "tekrarlanan_gorevler");
+    const scheduledRef = collection(db, "zamanli_gorevler");
+    const presenceRef = collection(db, "kullanici_durumlari");
+    const profilesRef = collection(db, "kullanici_profilleri");
+
+    const defaultProfiles = {
+      gokhan: { role: "gokhan", username: "gokhan", fullName: "Gökhan Temiz", email: "gokhan@temizgorevler.com", password: "1234", legacyPins: ["1234"], photo: "" },
+      gamze:  { role: "gamze",  username: "gamze",  fullName: "Gamze Temiz",  email: "gamze@temizgorevler.com",  password: "1234", legacyPins: ["2345", "1234"], photo: "" },
+      toprak: { role: "toprak", username: "toprak", fullName: "Toprak Temiz", email: "toprak@temizgorevler.com", password: "1234", legacyPins: ["3456", "1234"], photo: "" },
+      tugra:  { role: "tugra",  username: "tugra",  fullName: "Tuğra Temiz",  email: "tugra@temizgorevler.com",  password: "1234", legacyPins: ["4567", "1234"], photo: "" }
+    };
+
+    let userProfiles = JSON.parse(JSON.stringify(defaultProfiles));
+
+    const roleColors = {
+      gokhan: "#2563eb",
+      gamze: "#db2777",
+      toprak: "#16a34a",
+      tugra: "#d97706"
+    };
+
+    const dayLabels = {
+      1: "Pzt",
+      2: "Sal",
+      3: "Çar",
+      4: "Per",
+      5: "Cum",
+      6: "Cmt",
+      0: "Paz"
+    };
+
+    const validRoles = Object.keys(defaultProfiles);
+
+    function getRoleLabel(role) {
+      return (userProfiles[role] && userProfiles[role].fullName) || (defaultProfiles[role] && defaultProfiles[role].fullName) || role;
+    }
+
+    function getInitials(name) {
+      const clean = String(name || "").trim();
+      if (!clean) return "?";
+      return clean.split(/\s+/).slice(0, 2).map((p) => p[0].toUpperCase()).join("");
+    }
+
+    function toDateSafe(ts) {
+      if (!ts) return null;
+      if (typeof ts.toDate === "function") return ts.toDate();
+      if (typeof ts.seconds === "number") return new Date(ts.seconds * 1000);
+      const parsed = new Date(ts);
+      return Number.isNaN(parsed.getTime()) ? null : parsed;
+    }
+
+    function formatDateTime(ts) {
+      const dt = toDateSafe(ts);
+      if (!dt) return "-";
+      return dt.toLocaleString("tr-TR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function formatDurationDHM(startTs, endTs) {
+      const start = toDateSafe(startTs);
+      const end = toDateSafe(endTs);
+      if (!start || !end) return "-";
+      const diffMs = Math.max(0, end.getTime() - start.getTime());
+      const totalMinutes = Math.floor(diffMs / 60000);
+      const days = Math.floor(totalMinutes / (60 * 24));
+      const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+      const minutes = totalMinutes % 60;
+      return `${days} gün ${hours} saat ${minutes} dakika`;
+    }
+
+    const params = new URLSearchParams(location.search);
+    const storageKey = "temizgorevler_kilitli_rol";
+
+    if (params.get("sifirla") === "1") {
+      localStorage.removeItem(storageKey);
+      localStorage.removeItem("tg_auth_user");
+    }
+
+    const authUser = localStorage.getItem("tg_auth_user");
+    const paramRole = (params.get("rol") || "").toLowerCase();
+    let lockedRole = validRoles.includes(authUser)
+      ? authUser
+      : (localStorage.getItem(storageKey) || (validRoles.includes(paramRole) ? paramRole : "gokhan"));
+
+    let isAdmin = lockedRole === "gokhan";
+    let viewedRole = lockedRole;
+    let editingRecurringId = null;
+    let selectedPendingAssignee = "all";
+    let currentReportPeriod = "daily";
+    let unreadNewTaskCount = 0;
+    let latestTasks = [];
+    let latestRecurring = [];
+    let latestPresenceMap = {};
+
+    const presenceBar = document.getElementById("presenceBar");
+    const profileMenuWrap = document.getElementById("profileMenuWrap");
+    const profileTriggerBtn = document.getElementById("profileTriggerBtn");
+    const profileDropdown = document.getElementById("profileDropdown");
+    const topProfileAvatar = document.getElementById("topProfileAvatar");
+    const ddProfileAvatar = document.getElementById("ddProfileAvatar");
+    const ddProfileName = document.getElementById("ddProfileName");
+    const ddProfileEmail = document.getElementById("ddProfileEmail");
+    const profileModal = document.getElementById("profileModal");
+    const profPhotoPreviewWrap = document.getElementById("profPhotoPreviewWrap");
+    const profPhotoInput = document.getElementById("profPhotoInput");
+    const profPhotoRemoveBtn = document.getElementById("profPhotoRemoveBtn");
+    const profFullNameInput = document.getElementById("profFullNameInput");
+    const profUsernameInput = document.getElementById("profUsernameInput");
+    const profEmailInput = document.getElementById("profEmailInput");
+    const profPasswordInput = document.getElementById("profPasswordInput");
+    const profileSaveMsg = document.getElementById("profileSaveMsg");
+    let draftProfilePhoto = "";
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function isPinOverlayVisible() {
+      const overlay = document.getElementById("pinOverlay");
+      return overlay && overlay.style.display !== "none";
+    }
+
+    async function writePresence(isOnline) {
+      if (!validRoles.includes(lockedRole)) return;
+      try {
+        await setDoc(
+          doc(db, "kullanici_durumlari", lockedRole),
+          {
+            role: lockedRole,
+            online: Boolean(isOnline),
+            lastSeen: serverTimestamp()
+          },
+          { merge: true }
+        );
+      } catch (_) {}
+    }
+
+    function formatLastSeenShort(ts) {
+      const dt = toDateSafe(ts);
+      if (!dt) return "hiç görülmedi";
+      return dt.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function renderPresenceBar() {
+      const nowMs = Date.now();
+      const onlineThresholdMs = 2 * 60 * 1000;
+
+      presenceBar.innerHTML = validRoles.map((role) => {
+        const entry = latestPresenceMap[role];
+        const lastSeenDt = entry ? toDateSafe(entry.lastSeen) : null;
+        const isOnline = Boolean(entry && entry.online && lastSeenDt && (nowMs - lastSeenDt.getTime()) <= onlineThresholdMs);
+        const fullName = getRoleLabel(role);
+        const firstName = fullName.split(" ")[0];
+        const title = isOnline
+          ? `${fullName} • Çevrim içi`
+          : `${fullName} • Son görülme: ${formatLastSeenShort(entry && entry.lastSeen)}`;
+        return `
+          <span class="presence-pill ${isOnline ? "online" : ""}" title="${escapeHtml(title)}">
+            <span class="presence-dot"></span>
+            ${escapeHtml(firstName)}
+          </span>
+        `;
+      }).join("");
+    }
+
+    function renderAvatarEl(el, profile) {
+      if (!el) return;
+      if (profile && profile.photo) {
+        el.innerHTML = `<img src="${profile.photo}" alt="Profil" style="width:100%;height:100%;object-fit:cover;display:block;" />`;
+      } else {
+        el.textContent = getInitials((profile && profile.fullName) || "");
+      }
+    }
+
+    function renderProfileUI() {
+      const p = userProfiles[lockedRole] || defaultProfiles[lockedRole];
+      renderAvatarEl(topProfileAvatar, p);
+      renderAvatarEl(ddProfileAvatar, p);
+      ddProfileName.textContent = p.fullName || p.role;
+      ddProfileEmail.textContent = p.email || `@${p.username}`;
+    }
+
+    function applySessionRole(role, persistRemember = true) {
+      lockedRole = validRoles.includes(role) ? role : "gokhan";
+      isAdmin = lockedRole === "gokhan";
+      viewedRole = lockedRole;
+      const adminMenu = document.getElementById("adminMenuGroup"); if (adminMenu) adminMenu.style.display = isAdmin ? "block" : "none";
+      selectedPendingAssignee = "all";
+      localStorage.setItem(storageKey, lockedRole);
+      if (persistRemember) {
+        localStorage.setItem("tg_auth_user", lockedRole);
+      }
+      syncRoleUI();
+      updateBadgeCount(latestTasks);
+      renderAll(latestTasks, latestRecurring);
+      writePresence(true);
+    }
+
+    // Giriş kontrolü (reload yapmadan anında açılır)
+    function checkPinAuth() {
+      const savedUser = localStorage.getItem("tg_auth_user");
+      const overlay = document.getElementById("pinOverlay");
+      const urlRol = (new URLSearchParams(window.location.search).get("rol") || "").toLowerCase();
+
+      if (urlRol && defaultProfiles[urlRol]) {
+        const p = userProfiles[urlRol] || defaultProfiles[urlRol];
+        document.getElementById("loginIdentifierInput").value = p.username || urlRol;
+      }
+
+      if (savedUser && validRoles.includes(savedUser) && (!urlRol || savedUser === urlRol)) {
+        overlay.style.display = "none";
+        lockedRole = savedUser;
+        isAdmin = lockedRole === "gokhan";
+        viewedRole = lockedRole;
+        syncRoleUI();
+        writePresence(true);
+        return;
+      }
+
+      overlay.style.display = "flex";
+    }
+
+    document.getElementById("pinSubmitBtn").addEventListener("click", () => {
+      const rawId = document.getElementById("loginIdentifierInput").value.trim().toLowerCase();
+      const normalizedId = rawId.replace(/\s+/g, "");
+      const pass = document.getElementById("pinInput").value.trim();
+      const remember = document.getElementById("pinRemember").checked;
+      const errorEl = document.getElementById("pinError");
+
+      const matchedRole = validRoles.find((r) => {
+        const p = userProfiles[r] || defaultProfiles[r];
+        const uname = (p.username || "").trim().toLowerCase();
+        const email = (p.email || "").trim().toLowerCase();
+        const prefix = email.split("@")[0];
+        return (
+          normalizedId === uname ||
+          normalizedId === email ||
+          normalizedId === prefix ||
+          normalizedId === r
+        );
+      });
+
+      if (!matchedRole) {
+        errorEl.textContent = "Kullanıcı adı veya e-posta bulunamadı.";
+        return;
+      }
+
+      const prof = userProfiles[matchedRole] || defaultProfiles[matchedRole];
+      const legacyPins = (defaultProfiles[matchedRole] && defaultProfiles[matchedRole].legacyPins) || [];
+      const passwordOk = pass === String(prof.password || "") || legacyPins.includes(pass);
+
+      if (!passwordOk) {
+        errorEl.textContent = "Hatalı şifre!";
+        return;
+      }
+
+      errorEl.textContent = "";
+      document.getElementById("pinOverlay").style.display = "none";
+      applySessionRole(matchedRole, remember);
+
+      try {
+        const targetUrl = new URL(window.location.href);
+        targetUrl.searchParams.set("rol", matchedRole);
+        window.history.replaceState({}, "", targetUrl.toString());
+      } catch (_) {}
+    });
+
+    document.getElementById("pinInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("pinSubmitBtn").click();
+      }
+    });
+
+    window.tgLogout = function () {
+      writePresence(false);
+      profileDropdown.classList.add("hidden");
+      localStorage.removeItem("tg_auth_user");
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinError").textContent = "";
+      document.getElementById("pinOverlay").style.display = "flex";
+    };
+
+    if (window.visualViewport) {
+      const syncPinViewport = () => {
+        const kb = Math.max(
+          0,
+          window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop
+        );
+        document.documentElement.style.setProperty("--kb-offset", `${Math.round(kb)}px`);
+      };
+      window.visualViewport.addEventListener("resize", syncPinViewport);
+      window.visualViewport.addEventListener("scroll", syncPinViewport);
+      syncPinViewport();
+    }
+
+    profileTriggerBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      profileDropdown.classList.toggle("hidden");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!profileMenuWrap.contains(e.target)) {
+        profileDropdown.classList.add("hidden");
+      }
+    });
+
+    function openProfileEditModal() {
+      profileDropdown.classList.add("hidden");
+      const p = userProfiles[lockedRole] || defaultProfiles[lockedRole];
+      profFullNameInput.value = p.fullName || "";
+      profUsernameInput.value = p.username || "";
+      profEmailInput.value = p.email || "";
+      profPasswordInput.value = "";
+      draftProfilePhoto = p.photo || "";
+      renderAvatarEl(profPhotoPreviewWrap, { fullName: p.fullName, photo: draftProfilePhoto });
+      profPhotoRemoveBtn.classList.toggle("hidden", !draftProfilePhoto);
+      profileSaveMsg.textContent = "";
+      profileModal.classList.remove("hidden");
+      profileModal.style.display = "flex";
+    }
+
+    function closeProfileEditModal() {
+      profileModal.classList.add("hidden");
+      profileModal.style.display = "none";
+      profPhotoInput.value = "";
+    }
+
+    document.getElementById("openProfileEditBtn").addEventListener("click", openProfileEditModal);
+    document.getElementById("cancelProfileBtn").addEventListener("click", closeProfileEditModal);
+    profileModal.addEventListener("click", (e) => {
+      if (e.target === profileModal) closeProfileEditModal();
+    });
+
+    function compressProfilePhoto(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Fotoğraf okunamadı"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Fotoğraf işlenemedi"));
+          img.onload = () => {
+            const size = 256;
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            resolve(canvas.toDataURL("image/jpeg", 0.82));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    profPhotoInput.addEventListener("change", async () => {
+      const file = profPhotoInput.files && profPhotoInput.files[0];
+      if (!file) return;
+      try {
+        draftProfilePhoto = await compressProfilePhoto(file);
+        renderAvatarEl(profPhotoPreviewWrap, { fullName: profFullNameInput.value, photo: draftProfilePhoto });
+        profPhotoRemoveBtn.classList.remove("hidden");
+      } catch (err) {
+        alert("Fotoğraf işlenemedi.");
+      }
+    });
+
+    profPhotoRemoveBtn.addEventListener("click", () => {
+      draftProfilePhoto = "";
+      profPhotoInput.value = "";
+      renderAvatarEl(profPhotoPreviewWrap, { fullName: profFullNameInput.value, photo: "" });
+      profPhotoRemoveBtn.classList.add("hidden");
+    });
+
+    document.getElementById("saveProfileBtn").addEventListener("click", async () => {
+      const fullName = profFullNameInput.value.trim();
+      const username = profUsernameInput.value.trim().toLowerCase();
+      const email = profEmailInput.value.trim().toLowerCase();
+      const newPassword = profPasswordInput.value.trim();
+
+      if (!fullName || !username || !email) {
+        profileSaveMsg.style.color = "#dc2626";
+        profileSaveMsg.textContent = "Ad soyad, kullanıcı adı ve e-posta boş bırakılamaz.";
+        return;
+      }
+
+      const current = userProfiles[lockedRole] || defaultProfiles[lockedRole];
+      const payload = {
+        role: lockedRole,
+        fullName,
+        username,
+        email,
+        photo: draftProfilePhoto || "",
+        password: newPassword ? newPassword : (current.password || defaultProfiles[lockedRole].password),
+        updatedAt: serverTimestamp()
+      };
+
+      try {
+        await setDoc(doc(db, "kullanici_profilleri", lockedRole), payload, { merge: true });
+        userProfiles[lockedRole] = { ...current, ...payload };
+        renderProfileUI();
+        renderPresenceBar();
+        renderAll(latestTasks, latestRecurring);
+        profileSaveMsg.style.color = "#166534";
+        profileSaveMsg.textContent = "Profil bilgileri kaydedildi.";
+        profPasswordInput.value = "";
+      } catch (err) {
+        profileSaveMsg.style.color = "#dc2626";
+        profileSaveMsg.textContent = "Kaydedilirken bir hata oluştu.";
+      }
+    });
+
+    onSnapshot(profilesRef, (snap) => {
+      snap.docs.forEach((d) => {
+        if (validRoles.includes(d.id)) {
+          userProfiles[d.id] = { ...defaultProfiles[d.id], ...d.data() };
+        }
+      });
+      renderProfileUI();
+      renderPresenceBar();
+      renderAll(latestTasks, latestRecurring);
+    });
+
+    onSnapshot(presenceRef, (snap) => {
+      const nextMap = {};
+      snap.docs.forEach((d) => {
+        nextMap[d.id] = d.data();
+      });
+      latestPresenceMap = nextMap;
+      renderPresenceBar();
+    });
+
+    setInterval(() => {
+      if (!isPinOverlayVisible() && document.visibilityState === "visible") {
+        writePresence(true);
+      }
+      renderPresenceBar();
+    }, 60000);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && !isPinOverlayVisible()) {
+        writePresence(true);
+      } else {
+        writePresence(false);
+      }
+    });
+
+    window.addEventListener("beforeunload", () => {
+      writePresence(false);
+    });
+
+    const newTaskAlertBtn = document.getElementById("newTaskAlertBtn");
+    const myTasksNewDot = document.getElementById("myTasksNewDot");
+
+    function renderNewTaskAlert() {
+      if (unreadNewTaskCount > 0) {
+        newTaskAlertBtn.textContent = `Yeni görev (${unreadNewTaskCount})`;
+        newTaskAlertBtn.classList.remove("hidden");
+        myTasksNewDot.classList.remove("hidden");
+      } else {
+        newTaskAlertBtn.classList.add("hidden");
+        myTasksNewDot.classList.add("hidden");
+      }
+    }
+
+    window.clearNewTaskAlert = () => {
+      unreadNewTaskCount = 0;
+      renderNewTaskAlert();
+      showHomeTab("myTasks");
+    };
+
+    window.toggleFolder = (folderId, arrowId) => {
+      const folder = document.getElementById(folderId);
+      const arrow = document.getElementById(arrowId);
+      const isHidden = folder.classList.toggle("hidden");
+      if (arrow) arrow.textContent = isHidden ? "▸" : "▾";
+    };
+
+    const closeSidebarBtn = document.getElementById("closeSidebarBtn");
+    const sidebar = document.getElementById("sidebar");
+    const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+    const SIDEBAR_COLLAPSED_KEY = "tg_sidebar_collapsed";
+    let isSidebarCollapsed = localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1";
+    function applySidebarPinState() {
+      document.body.classList.toggle("sidebar-collapsed", isSidebarCollapsed);
+      closeSidebarBtn.title = isSidebarCollapsed ? "Menüyü genişlet" : "Menüyü daralt";
+      closeSidebarBtn.setAttribute("aria-label", closeSidebarBtn.title);
+    }
+    applySidebarPinState();
+
+    // Yapıştırılan görsel verileri
+    let createImageData = "";
+    let recImageData = "";
+    let editImageData = "";
+
+    const createImagePreview = document.getElementById("createImagePreview");
+    const recImagePreview = document.getElementById("recImagePreview");
+    const editImagePreview = document.getElementById("editImagePreview");
+    const imageLightbox = document.getElementById("imageLightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+
+    window.openImageLightbox = (src) => {
+      if (!src) return;
+      lightboxImg.src = src;
+      imageLightbox.classList.remove("hidden");
+    };
+
+    window.closeImageLightbox = () => {
+      imageLightbox.classList.add("hidden");
+      lightboxImg.src = "";
+    };
+
+    function renderImagePreview(container, dataUrl, clearFnName) {
+      if (!dataUrl) {
+        container.innerHTML = "";
+        container.classList.add("hidden");
+        return;
+      }
+      container.classList.remove("hidden");
+      container.innerHTML = `
+        <div class="img-preview-box">
+          <img src="${dataUrl}" alt="Yapıştırılan görsel" onclick="openImageLightbox(this.src)" />
+          <button type="button" class="img-remove-btn" onclick="${clearFnName}()">Görseli Kaldır</button>
+        </div>
+      `;
+    }
+
+    window.clearCreateImage = () => {
+      createImageData = "";
+      renderImagePreview(createImagePreview, "", "clearCreateImage");
+    };
+
+    window.clearRecImage = () => {
+      recImageData = "";
+      renderImagePreview(recImagePreview, "", "clearRecImage");
+    };
+
+    window.clearEditImage = () => {
+      editImageData = "";
+      renderImagePreview(editImagePreview, "", "clearEditImage");
+    };
+
+    function compressPastedImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Görsel okunamadı"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Görsel işlenemedi"));
+          img.onload = () => {
+            const maxDim = 1200;
+            let width = img.width;
+            let height = img.height;
+            if (width > maxDim || height > maxDim) {
+              const ratio = Math.min(maxDim / width, maxDim / height);
+              width = Math.round(width * ratio);
+              height = Math.round(height * ratio);
+            }
+
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+
+            let quality = 0.82;
+            let dataUrl = canvas.toDataURL("image/jpeg", quality);
+            while (dataUrl.length > 780000 && quality > 0.4) {
+              quality -= 0.1;
+              dataUrl = canvas.toDataURL("image/jpeg", quality);
+            }
+            resolve(dataUrl);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function attachImagePasteHandler(textareaEl, onImageReady) {
+      textareaEl.addEventListener("paste", async (e) => {
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        for (const item of items) {
+          if (item.type && item.type.startsWith("image/")) {
+            e.preventDefault();
+            const file = item.getAsFile();
+            if (!file) return;
+            try {
+              const dataUrl = await compressPastedImage(file);
+              onImageReady(dataUrl);
+            } catch (err) {
+              console.error("Görsel yapıştırma hatası:", err);
+              alert("Görsel eklenirken bir sorun oluştu.");
+            }
+            return;
+          }
+        }
+      });
+    }
+
+    attachImagePasteHandler(document.getElementById("detailInput"), (dataUrl) => {
+      createImageData = dataUrl;
+      renderImagePreview(createImagePreview, createImageData, "clearCreateImage");
+    });
+
+    attachImagePasteHandler(document.getElementById("recDetailInput"), (dataUrl) => {
+      recImageData = dataUrl;
+      renderImagePreview(recImagePreview, recImageData, "clearRecImage");
+    });
+
+    attachImagePasteHandler(document.getElementById("editDetailInput"), (dataUrl) => {
+      editImageData = dataUrl;
+      renderImagePreview(editImagePreview, editImageData, "clearEditImage");
+    });
+
+    const navHomeBtn = document.getElementById("navHomeBtn");
+    const navCompletedTasksBtn = document.getElementById("navCompletedTasksBtn");
+    const navRequestedCompletedTasksBtn = document.getElementById("navRequestedCompletedTasksBtn");
+    const navScoreReportBtn = document.getElementById("navScoreReportBtn");
+    const navRecurringReportBtn = document.getElementById("navRecurringReportBtn");
+    const navAdminBtn = document.getElementById("navAdminBtn");
+    const adminView = document.getElementById("adminView");
+    let adminPeriod = "all";
+    const recurringReportView = document.getElementById("recurringReportView");
+    const recurringReportList = document.getElementById("recurringReportList");
+    const navOneTimeBtn = document.getElementById("navOneTimeBtn");
+    const navRecurringBtn = document.getElementById("navRecurringBtn");
+    const homeView = document.getElementById("homeView");
+    const homeTabMyTasks = document.getElementById("homeTabMyTasks");
+    const homeTabPending = document.getElementById("homeTabPending");
+    const homeTabControl = document.getElementById("homeTabControl");
+    const myTasksView = document.getElementById("myTasksView");
+    const pendingView = document.getElementById("pendingView");
+    const controlView = document.getElementById("controlView");
+    const controlList = document.getElementById("controlList");
+    const reportsView = document.getElementById("reportsView");
+    const completedTasksView = document.getElementById("completedTasksView");
+    const requestedCompletedTasksView = document.getElementById("requestedCompletedTasksView");
+    const assignView = document.getElementById("assignView");
+    const assignHeaderText = document.getElementById("assignHeaderText");
+    const oneTimeAssignPanel = document.getElementById("oneTimeAssignPanel");
+    const recurringAssignPanel = document.getElementById("recurringAssignPanel");
+    const homeTabMyTasksText = document.getElementById("homeTabMyTasksText");
+
+    window.toggleSidebar = (forceState) => {
+      const isDesktop = window.innerWidth >= 901;
+      if (isDesktop) {
+        isSidebarCollapsed = typeof forceState === "boolean" ? !forceState : !isSidebarCollapsed;
+        localStorage.setItem(SIDEBAR_COLLAPSED_KEY, isSidebarCollapsed ? "1" : "0");
+        applySidebarPinState();
+        return;
+      }
+      const nextState = typeof forceState === "boolean" ? forceState : !sidebar.classList.contains("open");
+      sidebar.classList.toggle("open", nextState);
+      sidebarBackdrop.classList.toggle("hidden", !nextState);
+    };
+
+    function setActiveNavButton(btn) {
+      [navHomeBtn, navCompletedTasksBtn, navRequestedCompletedTasksBtn, navScoreReportBtn, navRecurringReportBtn, navOneTimeBtn, navRecurringBtn, navAdminBtn].forEach((b) => { if (b) b.classList.remove("active"); });
+      if (btn) btn.classList.add("active");
+    }
+
+    function showHomeTab(tabName) {
+      const isPending = tabName === "pending";
+      const isControl = tabName === "control";
+      myTasksView.classList.toggle("hidden", isPending || isControl);
+      pendingView.classList.toggle("hidden", !isPending);
+      controlView.classList.toggle("hidden", !isControl);
+      homeTabMyTasks.classList.toggle("active", !isPending && !isControl);
+      homeTabPending.classList.toggle("active", isPending);
+      homeTabControl.classList.toggle("active", isControl);
+      if (!isPending) {
+        unreadNewTaskCount = 0;
+        renderNewTaskAlert();
+      }
+      if (isControl) renderControlTasks(latestTasks);
+    }
+
+    homeTabMyTasks.addEventListener("click", () => showHomeTab("myTasks"));
+    homeTabPending.addEventListener("click", () => showHomeTab("pending"));
+    homeTabControl.addEventListener("click", () => showHomeTab("control"));
+
+    function hideMainViews() {
+      homeView.classList.add("hidden");
+      reportsView.classList.add("hidden");
+      completedTasksView.classList.add("hidden");
+      requestedCompletedTasksView.classList.add("hidden");
+      assignView.classList.add("hidden");
+      recurringReportView.classList.add("hidden");
+      adminView.classList.add("hidden");
+    }
+
+    function showHomeView(defaultSubTab = "myTasks") {
+      hideMainViews();
+      homeView.classList.remove("hidden");
+      setActiveNavButton(navHomeBtn);
+      showHomeTab(defaultSubTab);
+      if (window.innerWidth < 901) toggleSidebar(false);
+    }
+
+    function showReportsView() {
+      hideMainViews();
+      reportsView.classList.remove("hidden");
+      setActiveNavButton(navScoreReportBtn);
+      renderReports(latestTasks);
+      if (window.innerWidth < 901) toggleSidebar(false);
+    }
+
+    function showRecurringReportView() {
+      hideMainViews();
+      recurringReportView.classList.remove("hidden");
+      setActiveNavButton(navRecurringReportBtn);
+      renderRecurringTasks(latestRecurring);
+      recurringReportList.innerHTML = recurringList.innerHTML;
+      if (window.innerWidth < 901) toggleSidebar(false);
+    }
+
+    function showCompletedTasksView() {
+      hideMainViews();
+      completedTasksView.classList.remove("hidden");
+      setActiveNavButton(navCompletedTasksBtn);
+      renderCompletedTasks(latestTasks);
+      if (window.innerWidth < 901) toggleSidebar(false);
+    }
+
+    function showRequestedCompletedTasksView() {
+      hideMainViews();
+      requestedCompletedTasksView.classList.remove("hidden");
+      setActiveNavButton(navRequestedCompletedTasksBtn);
+      renderRequestedCompletedTasks(latestTasks);
+      if (window.innerWidth < 901) toggleSidebar(false);
+    }
+
+    function showAssignMode(mode) {
+      const isRec = mode === "recurring";
+      hideMainViews();
+      assignView.classList.remove("hidden");
+      oneTimeAssignPanel.classList.toggle("hidden", isRec);
+      recurringAssignPanel.classList.toggle("hidden", !isRec);
+      assignHeaderText.textContent = isRec ? "Tekrarlanan Görev Atama" : "Görev Atama";
+      setActiveNavButton(isRec ? navRecurringBtn : navOneTimeBtn);
+      if (isRec) renderRecurringTasks(latestRecurring);
+      if (window.innerWidth < 901) toggleSidebar(false);
+    }
+
+    function showAdminView(tab = "users") {
+      if (!isAdmin) { alert("Bu ekran yalnızca yönetici tarafından görüntülenebilir."); return; }
+      hideMainViews(); adminView.classList.remove("hidden"); setActiveNavButton(navAdminBtn);
+      selectAdminTab(tab); renderAdminPanel();
+      if (window.innerWidth < 901) toggleSidebar(false);
+    }
+
+    function selectAdminTab(tab) {
+      document.querySelectorAll(".admin-tab").forEach(b => b.classList.toggle("active", b.dataset.adminTab === tab));
+      document.getElementById("adminUsersPanel").classList.toggle("hidden", tab !== "users");
+      document.getElementById("adminPerformancePanel").classList.toggle("hidden", tab !== "performance");
+      document.getElementById("adminHistoryPanel").classList.toggle("hidden", tab !== "history");
+      document.getElementById("adminStoragePanel").classList.toggle("hidden", tab !== "storage");
+      if (tab === "storage") renderStorageUsage();
+    }
+
+    function adminTaskDate(task) {
+      return task.completedAt || task.createdAt || task.assignedAt || task.created_at || null;
+    }
+    function isInAdminPeriod(task, period) {
+      if (period === "all") return true;
+      const dt = toDateSafe(adminTaskDate(task)); if (!dt) return false;
+      const now = new Date();
+      if (period === "daily") return dt.toDateString() === now.toDateString();
+      if (period === "weekly") { const start = new Date(now); start.setHours(0,0,0,0); start.setDate(start.getDate() - ((start.getDay()+6)%7)); return dt >= start; }
+      if (period === "monthly") return dt.getFullYear() === now.getFullYear() && dt.getMonth() === now.getMonth();
+      if (period === "yearly") return dt.getFullYear() === now.getFullYear();
+      return true;
+    }
+    function renderAdminPanel() {
+      if (!isAdmin) return;
+      const search = (document.getElementById("adminUserSearch")?.value || "").toLocaleLowerCase("tr-TR");
+      const userBody = document.getElementById("adminUsersBody");
+      userBody.innerHTML = validRoles.map(role => {
+        const p = userProfiles[role] || defaultProfiles[role];
+        const assigned = latestTasks.filter(t => t.assignee === role && t.createdBy !== role).length;
+        const completed = latestTasks.filter(t => t.assignee === role && t.createdBy !== role && (t.status === "completed" || t.status === "tamamlandi" || t.completedAt)).length;
+        const name = p.fullName || getRoleLabel(role);
+        if (search && !(name + " " + (p.email||"") + " " + role).toLocaleLowerCase("tr-TR").includes(search)) return "";
+        const avatar = p.photo ? `<span class="admin-avatar"><img src="${escapeHtml(p.photo)}" alt=""></span>` : `<span class="admin-avatar">${escapeHtml(getInitials(name))}</span>`;
+        return `<tr><td><div class="admin-user-cell">${avatar}<span>${escapeHtml(name)}</span></div></td><td>${escapeHtml(p.email || "-")}</td><td>${role === "gokhan" ? "Yönetici" : "Kullanıcı"}</td><td><span class="admin-status">Tanımlı</span></td><td>${assigned}</td><td>${completed}</td></tr>`;
+      }).join("") || `<tr><td colspan="6">Kullanıcı bulunamadı.</td></tr>`;
+
+      const scoped = latestTasks.filter(t => isInAdminPeriod(t, adminPeriod));
+      const rows = validRoles.map(role => {
+        const own = scoped.filter(t => t.assignee === role && t.createdBy !== role);
+        const done = own.filter(t => t.status === "completed" || t.status === "tamamlandi" || !!t.completedAt).length;
+        const pending = own.length - done;
+        const rate = own.length ? Math.round(done / own.length * 100) : 0;
+        return { role, name: getRoleLabel(role), done, pending, total: own.length, rate };
+      }).sort((a,b) => b.done-a.done);
+      document.getElementById("adminKpis").innerHTML = `<div class="admin-kpi"><strong>${rows.reduce((n,r)=>n+r.done,0)}</strong><span>Filtrede tamamlanan görev</span></div><div class="admin-kpi"><strong>${rows.reduce((n,r)=>n+r.pending,0)}</strong><span>Filtrede bekleyen görev</span></div><div class="admin-kpi"><strong>${rows.length ? Math.round(rows.reduce((n,r)=>n+r.rate,0)/rows.length) : 0}%</strong><span>Kullanıcıların ortalama tamamlanma oranı</span></div>`;
+      document.getElementById("adminPerformanceBody").innerHTML = rows.map(r => `<tr><td><strong>${escapeHtml(r.name)}</strong></td><td>${r.done}</td><td>${r.pending}</td><td>${r.total}</td><td><strong>${r.rate}%</strong></td><td><div class="admin-bar"><i style="width:${r.rate}%"></i></div></td></tr>`).join("");
+      const histSearch = (document.getElementById("adminHistorySearch")?.value || "").toLocaleLowerCase("tr-TR");
+      const history = [...latestTasks].sort((a,b)=>(toDateSafe(b.createdAt)?.getTime()||0)-(toDateSafe(a.createdAt)?.getTime()||0)).filter(t => {
+        const str = [t.title,t.assignee,getRoleLabel(t.assignee),t.createdBy,getRoleLabel(t.createdBy)].join(" ").toLocaleLowerCase("tr-TR"); return !histSearch || str.includes(histSearch);
+      });
+      document.getElementById("adminHistoryBody").innerHTML = history.map(t => `<tr><td>${escapeHtml(t.title || "Başlıksız görev")}</td><td>${escapeHtml(getRoleLabel(t.assignee))}</td><td>${escapeHtml(getRoleLabel(t.createdBy))}</td><td>${formatDateTime(t.createdAt)}</td><td>${formatDateTime(t.completedAt)}</td><td>${t.completedAt || t.status === "completed" || t.status === "tamamlandi" ? "Tamamlandı" : "Bekliyor"}</td></tr>`).join("") || `<tr><td colspan="6">Görev kaydı bulunamadı.</td></tr>`;
+    }
+    function dataUrlApproxBytes(value) {
+      if (typeof value !== "string" || !value.startsWith("data:")) return 0;
+      const comma = value.indexOf(",");
+      if (comma < 0) return 0;
+      const payload = value.slice(comma + 1);
+      if (value.slice(0, comma).includes(";base64")) return Math.max(0, Math.floor(payload.length * 3 / 4) - (payload.endsWith("==") ? 2 : payload.endsWith("=") ? 1 : 0));
+      try { return new TextEncoder().encode(decodeURIComponent(payload)).length; } catch { return new TextEncoder().encode(payload).length; }
+    }
+    function formatStorageBytes(bytes) {
+      if (!bytes) return "0 B";
+      const units = ["B", "KB", "MB", "GB"];
+      const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+      return `${(bytes / Math.pow(1024, index)).toFixed(index ? 2 : 0)} ${units[index]}`;
+    }
+    function renderStorageUsage() {
+      if (!isAdmin) return;
+      const users = validRoles.map(role => ({ role, name: getRoleLabel(role), bytes: 0, files: 0 }));
+      const add = (owner, value) => {
+        const bytes = dataUrlApproxBytes(value);
+        if (!bytes) return;
+        const row = users.find(x => x.role === owner) || users[0];
+        row.bytes += bytes; row.files += 1;
+      };
+      latestTasks.forEach(task => add(task.createdBy || task.assignee, task.imageData));
+      latestRecurring.forEach(task => add(task.createdBy || task.assignee, task.imageData));
+      validRoles.forEach(role => add(role, (userProfiles[role] || defaultProfiles[role]).photo));
+      const totalBytes = users.reduce((n, u) => n + u.bytes, 0);
+      const totalFiles = users.reduce((n, u) => n + u.files, 0);
+      const taskImages = latestTasks.filter(t => dataUrlApproxBytes(t.imageData) > 0).length + latestRecurring.filter(t => dataUrlApproxBytes(t.imageData) > 0).length;
+      const profileImages = validRoles.filter(role => dataUrlApproxBytes((userProfiles[role] || defaultProfiles[role]).photo) > 0).length;
+      document.getElementById("storageKpis").innerHTML = `<div class="storage-kpi"><span>Ölçülebilen görsel verisi</span><strong>${formatStorageBytes(totalBytes)}</strong></div><div class="storage-kpi"><span>Toplam görsel / fotoğraf</span><strong>${totalFiles}</strong></div><div class="storage-kpi"><span>Görev görseli / profil fotoğrafı</span><strong>${taskImages} / ${profileImages}</strong></div>`;
+      const maxBytes = Math.max(1, ...users.map(u => u.bytes));
+      document.getElementById("storageUsers").innerHTML = users.map(u => `<div class="storage-user-row"><strong>${escapeHtml(u.name)}</strong><div class="storage-meter"><i style="width:${Math.round(u.bytes / maxBytes * 100)}%"></i></div><span>${formatStorageBytes(u.bytes)} · ${u.files} dosya</span></div>`).join("");
+    }
+    document.getElementById("refreshStorageBtn")?.addEventListener("click", renderStorageUsage);
+
+    navAdminBtn?.addEventListener("click", () => showAdminView());
+    document.getElementById("adminMenuGroup").style.display = isAdmin ? "block" : "none";
+    document.querySelectorAll(".admin-tab").forEach(b => b.addEventListener("click", () => selectAdminTab(b.dataset.adminTab)));
+    document.querySelectorAll(".admin-period").forEach(b => b.addEventListener("click", () => { adminPeriod = b.dataset.adminPeriod; document.querySelectorAll(".admin-period").forEach(x=>x.classList.toggle("active",x===b)); renderAdminPanel(); }));
+    document.getElementById("adminUserSearch").addEventListener("input", renderAdminPanel);
+    document.getElementById("adminHistorySearch").addEventListener("input", renderAdminPanel);
+
+    navHomeBtn?.addEventListener("click", () => showHomeView("myTasks"));
+    navCompletedTasksBtn.addEventListener("click", showCompletedTasksView);
+    navRequestedCompletedTasksBtn.addEventListener("click", showRequestedCompletedTasksView);
+    navScoreReportBtn.addEventListener("click", showReportsView);
+    navRecurringReportBtn.addEventListener("click", showRecurringReportView);
+    document.getElementById("brandHomeBtn").addEventListener("click", () => showHomeView("myTasks"));
+    document.getElementById("newRecurringFromReportBtn").addEventListener("click", () => showAssignMode("recurring"));
+    navOneTimeBtn.addEventListener("click", () => showAssignMode("oneTime"));
+    navRecurringBtn.addEventListener("click", () => showAssignMode("recurring"));
+    document.getElementById("backFromReportsBtn").addEventListener("click", () => showHomeView("myTasks"));
+    document.getElementById("backFromCompletedTasksBtn").addEventListener("click", () => showHomeView("myTasks"));
+    document.getElementById("backFromRequestedCompletedTasksBtn").addEventListener("click", () => showHomeView("pending"));
+
+    const reportMeta = document.getElementById("reportMeta");
+    const reportTableBody = document.getElementById("reportTableBody");
+    const scoreBarChart = document.getElementById("scoreBarChart");
+
+    ["repDailyBtn", "repWeeklyBtn", "repMonthlyBtn", "repYearlyBtn"].forEach((id) => {
+      const btn = document.getElementById(id);
+      btn.addEventListener("click", () => {
+        currentReportPeriod = btn.dataset.period;
+        document.querySelectorAll("#reportsView .sub-tab-btn").forEach((b) => {
+          b.classList.toggle("active", b === btn);
+        });
+        renderReports(latestTasks);
+      });
+    });
+
+    function getStartOfWeek(date) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const day = d.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function isInPeriod(date, period, now) {
+      if (!date) return false;
+      if (period === "daily") {
+        return (
+          date.getFullYear() === now.getFullYear() &&
+          date.getMonth() === now.getMonth() &&
+          date.getDate() === now.getDate()
+        );
+      }
+      if (period === "weekly") {
+        const weekStart = getStartOfWeek(now);
+        const weekEnd = new Date(weekStart);
+        weekEnd.setDate(weekStart.getDate() + 7);
+        return date >= weekStart && date < weekEnd;
+      }
+      if (period === "monthly") {
+        return (
+          date.getFullYear() === now.getFullYear() &&
+          date.getMonth() === now.getMonth()
+        );
+      }
+      return date.getFullYear() === now.getFullYear();
+    }
+
+    function renderBarChart(sortedRows) {
+      const width = 760;
+      const height = 290;
+      const padLeft = 46;
+      const padRight = 24;
+      const padTop = 28;
+      const padBottom = 44;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      const maxVal = Math.max(1, ...sortedRows.map(([, p]) => p));
+      const gridLines = 4;
+      const parts = [];
+
+      for (let i = 0; i <= gridLines; i++) {
+        const val = Math.round((maxVal * i) / gridLines);
+        const y = padTop + plotH - (i / gridLines) * plotH;
+        parts.push(`<line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" stroke="#e5e7eb" stroke-width="1" />`);
+        parts.push(`<text x="${padLeft - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#6b7280">${val}</text>`);
+      }
+
+      const slotW = plotW / Math.max(1, sortedRows.length);
+      const barW = Math.min(76, slotW * 0.56);
+
+      sortedRows.forEach(([roleKey, points], i) => {
+        const cx = padLeft + i * slotW + slotW / 2;
+        const barH = (points / maxVal) * plotH;
+        const x = cx - barW / 2;
+        const y = padTop + plotH - barH;
+        const color = roleColors[roleKey] || "#2563eb";
+        const shortName = getRoleLabel(roleKey).split(" ")[0];
+
+        parts.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, barH).toFixed(1)}" rx="6" fill="${color}" />`);
+        parts.push(`<text x="${cx.toFixed(1)}" y="${(y - 7).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#111827">${points}</text>`);
+        parts.push(`<text x="${cx.toFixed(1)}" y="${height - 16}" text-anchor="middle" font-size="12" font-weight="600" fill="#374151">${escapeHtml(shortName)}</text>`);
+      });
+
+      scoreBarChart.innerHTML = parts.join("");
+    }
+
+    function renderReports(tasks) {
+      const now = new Date();
+      const periodLabels = {
+        daily: `Günlük rapor (${now.toLocaleDateString("tr-TR")})`,
+        weekly: "Haftalık rapor (Bu hafta)",
+        monthly: `Aylık rapor (${now.toLocaleDateString("tr-TR", { month: "long", year: "numeric" })})`,
+        yearly: `Yıllık rapor (${now.getFullYear()})`
+      };
+      reportMeta.textContent = periodLabels[currentReportPeriod] || "";
+
+      // Her kullanıcı için tamamlanan görev sayısını tutarız.
+      // 1 tamamlanan görev = 1 puan.
+      const scores = {};
+      validRoles.forEach((role) => {
+        scores[role] = 0;
+      });
+
+      // Aynı görev kaydı herhangi bir nedenle listeye birden fazla kez gelirse
+      // aynı görev ikinci kez puanlanmasın.
+      const countedTaskIds = new Set();
+
+      tasks.forEach((task) => {
+        const status = String(task.status || "").trim().toLocaleLowerCase("tr-TR");
+        if (status !== "tamamlandi") return;
+
+        const assignee = String(task.assignee || "").trim().toLocaleLowerCase("tr-TR");
+        const creator = String(task.createdBy || "").trim().toLocaleLowerCase("tr-TR");
+
+        // Sorumlusu tanımlı olmayan veya uygulamadaki kullanıcılar arasında
+        // bulunmayan görevler hiçbir kullanıcının puanına eklenmez.
+        if (!validRoles.includes(assignee)) return;
+
+        // Kullanıcının kendisine atadığı ve tamamladığı görev puanlanmaz.
+        if (creator && creator === assignee) return;
+
+        // Rapor dönemi, görevin tamamlandığı tarihe göre belirlenir.
+        // completedAt yoksa createdAt kullanmayız; çünkü atanma tarihi,
+        // tamamlanma tarihini temsil etmez ve raporu yanlış döneme taşıyabilir.
+        const completedDate = toDateSafe(task.completedAt);
+        if (!completedDate) return;
+        if (!isInPeriod(completedDate, currentReportPeriod, now)) return;
+
+        // Firestore belge kimliği üzerinden aynı görevi yalnızca bir kez say.
+        if (task.id) {
+          if (countedTaskIds.has(task.id)) return;
+          countedTaskIds.add(task.id);
+        }
+
+        scores[assignee] += 1;
+      });
+
+      const rows = Object.entries(scores)
+        .sort((a, b) => b[1] - a[1] || getRoleLabel(a[0]).localeCompare(getRoleLabel(b[0]), "tr"));
+
+      reportTableBody.innerHTML = rows.map(([roleKey, points], idx) => {
+        const rank = idx + 1;
+        const rankClass = rank === 1 ? "rank-1" : rank === 2 ? "rank-2" : rank === 3 ? "rank-3" : "";
+        return `
+          <tr>
+            <td><span class="rank-badge ${rankClass}">${rank}</span></td>
+            <td><strong>${escapeHtml(getRoleLabel(roleKey))}</strong></td>
+            <td><span class="score-pill">${points} puan</span></td>
+            <td>${points} görev</td>
+          </tr>
+        `;
+      }).join("");
+
+      renderBarChart(rows);
+    }
+
+    const viewRoleSelect = document.getElementById("viewRoleSelect");
+    const assigneeAllCb = document.getElementById("assigneeAll");
+    const assigneeCbs = Array.from(document.querySelectorAll(".assignee-cb"));
+    const recAssigneeAllCb = document.getElementById("recAssigneeAll");
+    const recAssigneeCbs = Array.from(document.querySelectorAll(".rec-assignee-cb"));
+    const editAssigneeAllCb = document.getElementById("editAssigneeAll");
+    const editAssigneeCbs = Array.from(document.querySelectorAll(".edit-assignee-cb"));
+    const notifyBtn = document.getElementById("notifyBtn");
+
+    function setupMultiAssigneeGroup(allCb, itemCbs) {
+      allCb.addEventListener("change", () => {
+        itemCbs.forEach((cb) => {
+          cb.checked = allCb.checked;
+        });
+      });
+
+      itemCbs.forEach((cb) => {
+        cb.addEventListener("change", () => {
+          allCb.checked = itemCbs.every((item) => item.checked);
+        });
+      });
+    }
+
+    function setMultiAssignees(allCb, itemCbs, roles) {
+      const normalized = Array.isArray(roles) && roles.length ? roles : [viewedRole];
+      itemCbs.forEach((cb) => {
+        cb.checked = normalized.includes(cb.value);
+      });
+      allCb.checked = itemCbs.every((cb) => cb.checked);
+    }
+
+    function getSelectedAssignees(itemCbs) {
+      return itemCbs.filter((cb) => cb.checked).map((cb) => cb.value);
+    }
+
+    setupMultiAssigneeGroup(assigneeAllCb, assigneeCbs);
+    setupMultiAssigneeGroup(recAssigneeAllCb, recAssigneeCbs);
+    setupMultiAssigneeGroup(editAssigneeAllCb, editAssigneeCbs);
+
+    function syncRoleUI() {
+      if (isAdmin) {
+        viewRoleSelect.classList.remove("hidden");
+        viewRoleSelect.value = viewedRole;
+      } else {
+        viewRoleSelect.classList.add("hidden");
+      }
+      renderProfileUI();
+      setMultiAssignees(assigneeAllCb, assigneeCbs, [viewedRole]);
+      if (!editingRecurringId) {
+        setMultiAssignees(recAssigneeAllCb, recAssigneeCbs, [viewedRole]);
+      }
+    }
+
+    viewRoleSelect.addEventListener("change", () => {
+      if (!isAdmin) return;
+      viewedRole = validRoles.includes(viewRoleSelect.value) ? viewRoleSelect.value : "gokhan";
+      selectedPendingAssignee = "all";
+      syncRoleUI();
+      updateBadgeCount(latestTasks);
+      renderAll(latestTasks, latestRecurring);
+    });
+
+    const baseTitle = "GGTT Görevler";
+    let isInitialSnapshot = true;
+    const seenTaskIds = new Set();
+
+    function updateNotifyButton() {
+      if (!("Notification" in window)) {
+        notifyBtn.textContent = "Bildirimler engelli";
+        notifyBtn.classList.add("blocked");
+        notifyBtn.disabled = true;
+        return;
+      }
+      notifyBtn.classList.remove("enabled", "blocked");
+      if (Notification.permission === "granted") {
+        notifyBtn.textContent = "Bildirimler açık";
+        notifyBtn.classList.add("enabled");
+      } else if (Notification.permission === "denied") {
+        notifyBtn.textContent = "Bildirimler engelli";
+        notifyBtn.classList.add("blocked");
+      } else {
+        notifyBtn.textContent = "Bildirimler gelecek";
+      }
+    }
+
+    notifyBtn.addEventListener("click", async () => {
+      if (!("Notification" in window)) return;
+      await Notification.requestPermission();
+      updateNotifyButton();
+    });
+    updateNotifyButton();
+
+    function playAlertSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = 920;
+        gain.gain.value = 0.12;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => {
+          osc.stop();
+          ctx.close();
+        }, 260);
+      } catch (_) {}
+    }
+
+    function notifyNewTask(task) {
+      const senderText = getRoleLabel(task.createdBy || "");
+      unreadNewTaskCount += 1;
+      renderNewTaskAlert();
+      playAlertSound();
+      if (navigator.vibrate) navigator.vibrate([150, 80, 150]);
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("Yeni Görev Atandı", {
+          body: `${senderText}: ${task.title || "Yeni görev"}`,
+          tag: `task-${task.id}`
+        });
+      }
+    }
+
+    const recFormCard = document.getElementById("recFormCard");
+    const recFormTitle = document.getElementById("recFormTitle");
+    const recTitleInput = document.getElementById("recTitleInput");
+    const recDetailInput = document.getElementById("recDetailInput");
+    const recFrequencyInput = document.getElementById("recFrequencyInput");
+    const weeklyDaysBox = document.getElementById("weeklyDaysBox");
+    const monthlyDayBox = document.getElementById("monthlyDayBox");
+    const recMonthDayInput = document.getElementById("recMonthDayInput");
+    const recTimeInput = document.getElementById("recTimeInput");
+    const recEndlessInput = document.getElementById("recEndlessInput");
+    const recEndDateBox = document.getElementById("recEndDateBox");
+    const recEndDateInput = document.getElementById("recEndDateInput");
+    const addRecBtn = document.getElementById("addRecBtn");
+    const cancelEditRecBtn = document.getElementById("cancelEditRecBtn");
+
+    const selectedDays = new Set([1]);
+
+    function syncDayChips() {
+      document.querySelectorAll(".day-chip").forEach((btn) => {
+        const d = Number(btn.dataset.day);
+        btn.classList.toggle("active", selectedDays.has(d));
+      });
+    }
+
+    document.querySelectorAll(".day-chip").forEach((btn) => {
+      const d = Number(btn.dataset.day);
+      btn.addEventListener("click", () => {
+        if (selectedDays.has(d)) {
+          if (selectedDays.size > 1) {
+            selectedDays.delete(d);
+          }
+        } else {
+          selectedDays.add(d);
+        }
+        syncDayChips();
+      });
+    });
+    syncDayChips();
+
+    function syncRecurringForm() {
+      const freq = recFrequencyInput.value;
+      weeklyDaysBox.classList.toggle("hidden", freq !== "weekly");
+      monthlyDayBox.classList.toggle("hidden", freq !== "monthly");
+      recEndDateBox.classList.toggle("hidden", recEndlessInput.checked);
+    }
+
+    function resetRecurringForm() {
+      editingRecurringId = null;
+      recFormTitle.textContent = "Tekrarlanan Görev Oluştur";
+      addRecBtn.textContent = "Tekrarlanan Görev Kaydet";
+      cancelEditRecBtn.classList.add("hidden");
+
+      recTitleInput.value = "";
+      recDetailInput.value = "";
+      clearRecImage();
+      setMultiAssignees(recAssigneeAllCb, recAssigneeCbs, [viewedRole]);
+      recFrequencyInput.value = "daily";
+      selectedDays.clear();
+      selectedDays.add(1);
+      syncDayChips();
+      recMonthDayInput.value = 1;
+      recTimeInput.value = "09:00";
+      recEndlessInput.checked = true;
+      recEndDateInput.value = "";
+      syncRecurringForm();
+    }
+
+    cancelEditRecBtn.addEventListener("click", resetRecurringForm);
+    recFrequencyInput.addEventListener("change", syncRecurringForm);
+    recEndlessInput.addEventListener("change", syncRecurringForm);
+    syncRecurringForm();
+
+    const taskList = document.getElementById("taskList");
+    const completedTasksList = document.getElementById("completedTasksList");
+    const requestedCompletedTasksList = document.getElementById("requestedCompletedTasksList");
+    const pendingList = document.getElementById("pendingList");
+    const pendingSummary = document.getElementById("pendingSummary");
+    const recurringList = document.getElementById("recurringReportList");
+    let isSyncingRecurring = false;
+
+    const openChatTaskIds = new Set();
+    const chatDrafts = new Map();
+    const chatMessagesByTask = new Map();
+    const chatListeners = new Map();
+
+    function canAccessTaskChat(task) {
+      const participants = [task.createdBy, task.assignee].filter(Boolean);
+      return participants.includes(lockedRole);
+    }
+
+    function subscribeTaskChat(taskId) {
+      if (chatListeners.has(taskId)) return;
+      const mq = query(
+        collection(db, "gorevler", taskId, "mesajlar"),
+        orderBy("createdAt", "asc")
+      );
+      const unsub = onSnapshot(mq, (snap) => {
+        const msgs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        chatMessagesByTask.set(taskId, msgs);
+        renderChatDomForTask(taskId);
+      });
+      chatListeners.set(taskId, unsub);
+    }
+
+    function renderChatMessagesHtml(taskId) {
+      const msgs = chatMessagesByTask.get(taskId) || [];
+      if (!msgs.length) {
+        return `<div class="chat-header-note">Henüz mesaj yok. İlk notu yazabilirsin.</div>`;
+      }
+      return msgs.map((m) => {
+        const isMine = m.sender === lockedRole;
+        const senderName = escapeHtml(getRoleLabel(m.sender) || m.senderName || "Kullanıcı");
+        const timeStr = escapeHtml(formatDateTime(m.createdAt));
+        return `
+          <div class="chat-msg ${isMine ? "mine" : ""}">
+            <div class="chat-meta"><span>${senderName}</span><span>${timeStr}</span></div>
+            <div>${escapeHtml(m.text || "")}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderChatDomForTask(taskId) {
+      document.querySelectorAll(`[data-chat-messages="${taskId}"]`).forEach((el) => {
+        el.innerHTML = renderChatMessagesHtml(taskId);
+        el.scrollTop = el.scrollHeight;
+      });
+      document.querySelectorAll(`[data-chat-count="${taskId}"]`).forEach((el) => {
+        const count = (chatMessagesByTask.get(taskId) || []).length;
+        el.textContent = count > 0 ? String(count) : "";
+      });
+    }
+
+    function buildTaskChatBlock(t) {
+      const creator = t.createdBy || "gokhan";
+      const assignee = t.assignee || creator;
+      const creatorName = getRoleLabel(creator);
+      const assigneeName = getRoleLabel(assignee);
+      const allowed = canAccessTaskChat(t);
+      const isOpen = openChatTaskIds.has(t.id);
+      const count = (chatMessagesByTask.get(t.id) || []).length;
+      const draft = escapeHtml(chatDrafts.get(t.id) || "");
+
+      if (!allowed) {
+        return `
+          <div class="chat-box">
+            <div class="chat-locked">Bu görüşme yalnızca <strong>${escapeHtml(creatorName)}</strong> ve <strong>${escapeHtml(assigneeName)}</strong> için açıktır.</div>
+          </div>
+        `;
+      }
+
+      const roomLabel = creator === assignee
+        ? `Kişisel not odası (${creatorName})`
+        : `Özel oda: ${creatorName} ↔ ${assigneeName}`;
+
+      return `
+        <div class="chat-box">
+          <button type="button" class="chat-toggle-btn icon-action-btn chat-icon-action" onclick="toggleTaskChat('${t.id}')" title="Sohbeti aç" aria-label="Sohbeti aç">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/></svg>
+            <span class="chat-count-badge" data-chat-count="${t.id}">${count > 0 ? count : ""}</span>
+          </button>
+          <div class="chat-panel ${isOpen ? "" : "hidden"}" data-chat-panel="${t.id}">
+            <div class="chat-header-note">${escapeHtml(roomLabel)}</div>
+            <div class="chat-messages" data-chat-messages="${t.id}">${renderChatMessagesHtml(t.id)}</div>
+            <div class="chat-form">
+              <input
+                type="text"
+                class="chat-input"
+                data-chat-input="${t.id}"
+                value="${draft}"
+                placeholder="Görevle ilgili mesaj yaz..."
+                oninput="updateChatDraft('${t.id}', this.value)"
+                onkeydown="if(event.key==='Enter'){event.preventDefault();sendTaskMessage('${t.id}');}"
+              />
+              <button type="button" class="chat-send-btn" onclick="sendTaskMessage('${t.id}')">Gönder</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    document.getElementById("addBtn").addEventListener("click", async () => {
+      const title = document.getElementById("titleInput").value.trim();
+      const detail = document.getElementById("detailInput").value.trim();
+      const assignees = getSelectedAssignees(assigneeCbs);
+      if (!title || !assignees.length) return;
+
+      await Promise.all(
+        assignees.map((assignee) =>
+          addDoc(tasksRef, {
+            title,
+            detail,
+            imageData: createImageData || "",
+            assignee,
+            createdBy: lockedRole,
+            status: "atandi",
+            sourceType: "normal",
+            sourceLabel: "Normal Görev Atama",
+            createdAt: serverTimestamp(),
+            completedAt: null
+          })
+        )
+      );
+
+      document.getElementById("titleInput").value = "";
+      document.getElementById("detailInput").value = "";
+      clearCreateImage();
+      setMultiAssignees(assigneeAllCb, assigneeCbs, [viewedRole]);
+      switchPendingSubTab("waiting");
+      showHomeView("pending");
+    });
+
+    addRecBtn.addEventListener("click", async () => {
+      const title = recTitleInput.value.trim();
+      const detail = recDetailInput.value.trim();
+      const assignees = getSelectedAssignees(recAssigneeCbs);
+      const frequency = recFrequencyInput.value;
+      const time = recTimeInput.value || "09:00";
+      const endless = recEndlessInput.checked;
+      const endDate = endless ? "" : (recEndDateInput.value || "");
+      const monthDay = Math.min(31, Math.max(1, Number(recMonthDayInput.value || 1)));
+      const days = Array.from(selectedDays).map(Number);
+
+      if (!title || !assignees.length) return;
+      if (!endless && !endDate) return;
+
+      const basePayload = {
+        title,
+        detail,
+        imageData: recImageData || "",
+        frequency,
+        days,
+        monthDay,
+        time,
+        endless,
+        endDate
+      };
+
+      if (editingRecurringId) {
+        const [firstAssignee, ...extraAssignees] = assignees;
+        await updateDoc(doc(db, "tekrarlanan_gorevler", editingRecurringId), {
+          ...basePayload,
+          assignee: firstAssignee
+        });
+        if (extraAssignees.length) {
+          await Promise.all(
+            extraAssignees.map((assignee) =>
+              addDoc(recurringRef, {
+                ...basePayload,
+                assignee,
+                createdBy: lockedRole,
+                paused: false,
+                createdAt: serverTimestamp()
+              })
+            )
+          );
+        }
+      } else {
+        await Promise.all(
+          assignees.map((assignee) =>
+            addDoc(recurringRef, {
+              ...basePayload,
+              assignee,
+              createdBy: lockedRole,
+              paused: false,
+              createdAt: serverTimestamp()
+            })
+          )
+        );
+      }
+
+      resetRecurringForm();
+    });
+
+    function formatDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function shouldTriggerToday(rule, now) {
+      if (!rule || rule.paused) return false;
+      const todayKey = formatDateKey(now);
+      if (!rule.endless && rule.endDate && todayKey > rule.endDate) return false;
+
+      if (!rule.time || !/^\d{2}:\d{2}$/.test(rule.time)) return false;
+      const [hh, mm] = rule.time.split(":").map(Number);
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+      const ruleMinutes = hh * 60 + mm;
+
+      if (nowMinutes < ruleMinutes) return false;
+
+      if (rule.frequency === "daily") return true;
+      if (rule.frequency === "weekly") {
+        const days = Array.isArray(rule.days) ? rule.days.map(Number) : [];
+        return days.includes(now.getDay());
+      }
+      if (rule.frequency === "monthly") {
+        const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+        const targetDay = Math.min(Number(rule.monthDay || 1), lastDay);
+        return now.getDate() === targetDay;
+      }
+      return false;
+    }
+
+    async function runRecurringCheck(rules, tasks) {
+      if (isSyncingRecurring || !rules.length) return;
+      isSyncingRecurring = true;
+      try {
+        const now = new Date();
+        const todayKey = formatDateKey(now);
+        const existingKeys = new Set(tasks.map((t) => t.repeatKey).filter(Boolean));
+
+        for (const rule of rules) {
+          if (!shouldTriggerToday(rule, now)) continue;
+          const repeatKey = `${rule.id}_${todayKey}`;
+          if (existingKeys.has(repeatKey)) continue;
+
+          const ruleCreated = toDateSafe(rule.createdAt);
+          if (ruleCreated && formatDateKey(ruleCreated) === todayKey) {
+            const [hh, mm] = rule.time.split(":").map(Number);
+            const ruleMinutes = hh * 60 + mm;
+            const createdMinutes = ruleCreated.getHours() * 60 + ruleCreated.getMinutes();
+            if (createdMinutes > ruleMinutes) continue;
+          }
+
+          existingKeys.add(repeatKey);
+
+          await addDoc(tasksRef, {
+            title: rule.title,
+            detail: rule.detail || "",
+            imageData: rule.imageData || "",
+            assignee: rule.assignee,
+            createdBy: rule.createdBy || "gokhan",
+            status: "atandi",
+            repeatKey,
+            recurringId: rule.id,
+            sourceType: "recurring",
+            sourceLabel: "Tekrarlanan Görev Süreci",
+            scheduledTime: rule.time || "09:00",
+            createdAt: serverTimestamp(),
+            completedAt: null
+          });
+        }
+      } finally {
+        isSyncingRecurring = false;
+      }
+    }
+
+    function updateBadgeCount(tasks) {
+      const activeCount = tasks.filter(
+        (t) => t.assignee === viewedRole && !["tamamlandi", "kontrol_bekliyor"].includes(t.status)
+      ).length;
+      const waitingCount = tasks.filter(
+        (t) => t.createdBy === viewedRole && !["tamamlandi", "kontrol_bekliyor"].includes(t.status)
+      ).length;
+      const controlCount = tasks.filter(
+        (t) => t.createdBy === viewedRole && t.status === "kontrol_bekliyor"
+      ).length;
+      const homeTabPendingText = document.getElementById("homeTabPendingText");
+      const homeTabControlText = document.getElementById("homeTabControlText");
+      homeTabMyTasksText.textContent = `Görevlerim (${activeCount})`;
+      homeTabPendingText.textContent = `Beklediğim Görevler (${waitingCount})`;
+      homeTabControlText.textContent = `Kontrol Etmem Gereken Görevler (${controlCount})`;
+      document.title = unreadNewTaskCount > 0
+        ? `🔔 (${unreadNewTaskCount}) ${baseTitle}`
+        : (activeCount > 0 ? `(${activeCount}) ${baseTitle}` : baseTitle);
+    }
+
+    const q = query(tasksRef, orderBy("createdAt", "desc"));
+    onSnapshot(q, (snap) => {
+      latestTasks = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+      latestTasks.forEach((t) => {
+        if (canAccessTaskChat(t)) {
+          subscribeTaskChat(t.id);
+        }
+      });
+
+      if (isInitialSnapshot) {
+        latestTasks.forEach((t) => seenTaskIds.add(t.id));
+        isInitialSnapshot = false;
+      } else {
+        snap.docChanges().forEach((change) => {
+          if (change.type === "added") {
+            const task = { id: change.doc.id, ...change.doc.data() };
+            if (!seenTaskIds.has(task.id)) {
+              seenTaskIds.add(task.id);
+              if (task.assignee === lockedRole && !["tamamlandi", "kontrol_bekliyor"].includes(task.status)) {
+                notifyNewTask(task);
+              }
+            }
+          }
+        });
+      }
+
+      updateBadgeCount(latestTasks);
+      renderAll(latestTasks, latestRecurring);
+      runRecurringCheck(latestRecurring, latestTasks);
+    });
+
+    const rq = query(recurringRef, orderBy("createdAt", "desc"));
+    onSnapshot(rq, (snap) => {
+      latestRecurring = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderRecurringTasks(latestRecurring);
+      runRecurringCheck(latestRecurring, latestTasks);
+    });
+
+    setInterval(() => {
+      runRecurringCheck(latestRecurring, latestTasks);
+      renderMyTasks(latestTasks);
+      renderPendingTasks(latestTasks);
+      renderCompletedTasks(latestTasks);
+      renderReports(latestTasks);
+    }, 60000);
+
+    function buildTaskCard(t, showCompleteButton, showEditButton = false) {
+      const isDone = t.status === "tamamlandi";
+      const assigneeText = getRoleLabel(t.assignee);
+      const creatorText = getRoleLabel(t.createdBy || "gokhan");
+      const createdText = formatDateTime(t.createdAt);
+      const completedText = isDone ? formatDateTime(t.completedAt) : "-";
+      const diffText = isDone
+        ? formatDurationDHM(t.createdAt, t.completedAt)
+        : formatDurationDHM(t.createdAt, new Date());
+
+      const buttons = [];
+      if (showCompleteButton && !isDone) {
+        buttons.push(`<button type="button" class="done" onclick="completeTask('${t.id}')">Tamamla</button>`);
+      }
+      if (showEditButton && t.createdBy === lockedRole && !isDone) {
+        buttons.push(`<button type="button" class="edit" onclick="openEditTask('${t.id}')">Düzenle</button>`);
+      }
+      const actionButtons = buttons.length ? `<div class="actions">${buttons.join("")}</div>` : "";
+      const imageHtml = t.imageData
+        ? `<img src="${t.imageData}" class="task-img-thumb" alt="Görev görseli" onclick="openImageLightbox(this.src)" />`
+        : "";
+
+      return `
+        <div class="card">
+          <div class="task-head">
+            <span class="badge ${isDone ? "done-badge" : ""}">${isDone ? "tamamlandi" : "atandi"}</span>
+          </div>
+          <div class="field-row"><span class="field-label">Görev başlığı:</span> <strong>${escapeHtml(t.title || "-")}</strong></div>
+          <div class="field-row"><span class="field-label">Görev açıklama:</span> ${escapeHtml(t.detail || "-")}</div>
+          ${imageHtml}
+          <div class="field-row"><span class="field-label">Sorumlu:</span> ${escapeHtml(assigneeText)}</div>
+          <div class="meta">Gönderen: ${escapeHtml(creatorText)}${t.scheduledTime ? ` • Saat: ${escapeHtml(t.scheduledTime)}` : ""} • Kaynak: ${escapeHtml(t.sourceLabel || (t.recurringId ? "Tekrarlanan Görev Süreci" : "Normal Görev Atama"))}</div>
+          <div class="timing-box">
+            <div><span class="timing-label">Atanma zamanı:</span> ${escapeHtml(createdText)}</div>
+            <div><span class="timing-label">Tamamlanma zamanı:</span> ${escapeHtml(completedText)}</div>
+            <div><span class="timing-label">${isDone ? "Tamamlanma süresi:" : "Geçen süre:"}</span> <strong>${escapeHtml(diffText)}</strong></div>
+          </div>
+          ${actionButtons}
+          ${buildTaskChatBlock(t)}
+        </div>
+      `;
+    }
+
+    function buildTaskPersonAvatar(roleKey) {
+      const profile = userProfiles[roleKey] || defaultProfiles[roleKey] || { fullName: getRoleLabel(roleKey) };
+      const photo = profile.photo ? `<img src="${escapeHtml(profile.photo)}" alt="${escapeHtml(profile.fullName || getRoleLabel(roleKey))}" />` : escapeHtml(getInitials(profile.fullName || getRoleLabel(roleKey)));
+      return `<span class="task-person-avatar" title="${escapeHtml(profile.fullName || getRoleLabel(roleKey))}">${photo}</span>`;
+    }
+
+    function buildTaskQuickMenu(task, mode) {
+      const isDone = task.status === "tamamlandi";
+      const isReview = task.status === "kontrol_bekliyor";
+      const actions = [];
+      if (mode === "mine" && !isDone && !isReview) {
+        actions.push(`<button type="button" class="done" onclick="closeTaskQuickMenus();completeTask('${task.id}')">Tamamlandı / Kontrole Gönder</button>`);
+        actions.push(`<button type="button" class="edit" onclick="closeTaskQuickMenus();completeAndReschedule('${task.id}')">Tamamla ve Yeniden Kur</button>`);
+      }
+      if (mode === "pending" && !isDone && !isReview && task.createdBy === lockedRole) {
+        actions.push(`<button type="button" class="edit" onclick="closeTaskQuickMenus();openEditTask('${task.id}')">Düzenle</button>`);
+      }
+      if (mode === "control" && isReview && task.createdBy === lockedRole) {
+        actions.push(`<button type="button" class="done" onclick="closeTaskQuickMenus();approveTask('${task.id}')">Onayla</button>`);
+        actions.push(`<button type="button" class="edit" onclick="closeTaskQuickMenus();returnTaskForRevision('${task.id}')">Düzeltme İste</button>`);
+      }
+      return actions.length ? actions.join("") : `<span class="quick-empty">Kullanılabilir hızlı işlem yok.</span>`;
+    }
+
+    window.closeTaskQuickMenus = () => {
+      document.querySelectorAll(".task-quick-menu.open").forEach((menu) => menu.classList.remove("open"));
+    };
+    window.toggleTaskQuickMenu = (event, menuId) => {
+      event.stopPropagation();
+      const menu = document.getElementById(menuId);
+      if (!menu) return;
+      const wasOpen = menu.classList.contains("open");
+      closeTaskQuickMenus();
+      if (!wasOpen) menu.classList.add("open");
+    };
+
+    function buildTaskListTable(tasks, mode) {
+      if (!tasks.length) {
+        const emptyMessages = {
+          mine: "Yapılacak göreviniz bulunmuyor.",
+          pending: "Beklediğiniz görev bulunmuyor.",
+          control: "Kontrolünüzü bekleyen görev bulunmuyor.",
+          completed: "Tamamladığınız görev bulunmuyor.",
+          requestedCompleted: "Talep ettiğiniz ve tamamlanan görev bulunmuyor."
+        };
+        return `<div class="card empty-state">${emptyMessages[mode] || "Görev bulunmuyor."}</div>`;
+      }
+
+      const rows = tasks.map((t) => {
+        const isDone = t.status === "tamamlandi";
+        const isReview = t.status === "kontrol_bekliyor";
+        const isReturned = t.status === "duzeltme_istendi";
+        const assigneeText = escapeHtml(getRoleLabel(t.assignee));
+        const creatorText = escapeHtml(getRoleLabel(t.createdBy || "gokhan"));
+        const createdText = escapeHtml(formatDateTime(t.createdAt));
+        const statusText = mode === "mine" ? "Aksiyon Bekliyor" : isDone ? "Onaylandı" : isReview ? "Kontrol Bekliyor" : isReturned ? "Düzeltme İstendi" : "Atandı";
+        const statusClass = isDone ? "done" : isReview ? "review" : isReturned ? "returned" : "";
+        const imageHtml = t.imageData
+          ? `<img src="${t.imageData}" class="task-img-thumb" alt="Görev görseli" onclick="openImageLightbox(this.src)" />`
+          : "";
+
+        const quickMenuId = `taskQuickMenu_${t.id}`;
+        const actionHtml = `<button type="button" class="icon-action-btn task-open-action" onclick="openTaskFormModal('${t.id}', '${mode}')" title="Görev formunu aç" aria-label="Görev formunu aç"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5 16 12l-6 3.5Z" fill="currentColor" stroke="none"/></svg></button><span class="task-quick-wrap"><button type="button" class="icon-action-btn" onclick="toggleTaskQuickMenu(event, '${quickMenuId}')" title="Hızlı işlem menüsü" aria-label="Hızlı işlem menüsü"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v11H3zM3 8l2-4h14l2 4M8 12h8M10 15h4"/></svg></button><span class="task-quick-menu" id="${quickMenuId}">${buildTaskQuickMenu(t, mode)}</span></span>`;
+        const personRole = mode === "mine" ? (t.createdBy || "gokhan") : (t.assignee || "gokhan");
+        const personAvatar = buildTaskPersonAvatar(personRole);
+        const personName = mode === "mine" ? creatorText : assigneeText;
+        const reviewNote = isReturned && t.reviewNote ? `<div class="meta" style="color:#b45309;font-weight:700;">Düzeltme notu: ${escapeHtml(t.reviewNote)}</div>` : "";
+        const submittedText = isReview && t.submittedAt ? `<div class="meta">Kontrole gönderildi: ${escapeHtml(formatDateTime(t.submittedAt))}</div>` : "";
+
+        return `
+          <tr>
+            <td>
+              <div class="task-person-cell">
+                ${personAvatar}
+                <div class="task-person-content">
+                  <div class="task-name">${escapeHtml(t.title || "-")}</div>
+                  <div class="task-detail">${escapeHtml(t.detail || "-")}</div>
+                  <div class="meta">${mode === "mine" ? "Gönderen" : "Sorumlu"}: ${personName} • Kaynak: ${escapeHtml(t.sourceLabel || (t.recurringId ? "Tekrarlanan Görev Süreci" : "Normal Görev Atama"))}</div>
+                  ${reviewNote}${submittedText}${imageHtml}
+                </div>
+              </div>
+            </td>
+            ${mode === "mine" ? "" : `<td>${assigneeText}</td>`}
+            <td>${creatorText}</td>
+            <td>${createdText}</td>
+            <td><span class="task-status ${statusClass}">${statusText}</span></td>
+            <td><div class="task-actions">${actionHtml}${buildTaskChatBlock(t)}</div></td>
+          </tr>`;
+      }).join("");
+
+      return `
+        <div class="task-table-wrap">
+          <table class="task-list-table">
+            <thead><tr>
+              <th>Görev</th>${mode === "mine" ? "" : "<th>Sorumlu</th>"}<th>Gönderen</th><th>Atama Tarihi</th><th>Durum</th><th>Eylemler</th>
+            </tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+    }
+
+    function renderMyTasks(tasks) {
+      const myTasks = tasks.filter((t) => t.assignee === viewedRole && !["tamamlandi", "kontrol_bekliyor"].includes(t.status));
+      taskList.innerHTML = buildTaskListTable(myTasks, "mine");
+    }
+
+    function renderCompletedTasks(tasks) {
+      const completed = tasks
+        .filter((t) => t.assignee === viewedRole && t.status === "tamamlandi")
+        .sort((a, b) => {
+          const da = toDateSafe(a.completedAt);
+          const db = toDateSafe(b.completedAt);
+          return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
+        });
+      completedTasksList.innerHTML = buildTaskListTable(completed, "completed");
+    }
+
+    function renderPendingTasks(tasks) {
+      // Ana sayfada yalnızca kullanıcının başkalarına atadığı ve henüz
+      // tamamlanmamış görevler gösterilir. Tamamlananlar ayrı rapordadır.
+      const waitingTasks = tasks.filter((t) => t.createdBy === viewedRole && !["tamamlandi", "kontrol_bekliyor"].includes(t.status));
+      if (!waitingTasks.length) {
+        selectedPendingAssignee = "all";
+        pendingSummary.innerHTML = `<button type="button" class="summary-chip active">Beklenen görev yok</button>`;
+        pendingList.innerHTML = `<div class="card empty-state">Tamamlanmasını beklediğiniz görev bulunmuyor.</div>`;
+        return;
+      }
+
+      const counts = {};
+      waitingTasks.forEach((t) => {
+        const key = t.assignee || "gokhan";
+        counts[key] = (counts[key] || 0) + 1;
+      });
+
+      if (selectedPendingAssignee !== "all" && !counts[selectedPendingAssignee]) {
+        selectedPendingAssignee = "all";
+      }
+
+      const chips = Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .map(([key, count]) => {
+          const name = escapeHtml(getRoleLabel(key));
+          const isActive = selectedPendingAssignee === key;
+          return `<button type="button" class="summary-chip ${isActive ? "active" : ""}" onclick="selectPendingAssignee('${key}')">${name}: ${count}</button>`;
+        });
+
+      const totalActive = selectedPendingAssignee === "all";
+      chips.unshift(`<button type="button" class="summary-chip total ${totalActive ? "active" : ""}" onclick="selectPendingAssignee('all')">Toplam: ${waitingTasks.length}</button>`);
+      pendingSummary.innerHTML = chips.join("");
+
+      const filteredTasks = selectedPendingAssignee === "all"
+        ? waitingTasks
+        : waitingTasks.filter((t) => (t.assignee || "gokhan") === selectedPendingAssignee);
+
+      pendingList.innerHTML = buildTaskListTable(filteredTasks, "pending");
+    }
+
+
+    function renderControlTasks(tasks) {
+      const controlTasks = tasks
+        .filter((t) => t.createdBy === viewedRole && t.status === "kontrol_bekliyor")
+        .sort((a, b) => {
+          const da = toDateSafe(a.submittedAt);
+          const db = toDateSafe(b.submittedAt);
+          return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
+        });
+      controlList.innerHTML = buildTaskListTable(controlTasks, "control");
+    }
+
+    function renderRequestedCompletedTasks(tasks) {
+      const completed = tasks
+        .filter((t) => t.createdBy === viewedRole && t.status === "tamamlandi")
+        .sort((a, b) => {
+          const da = toDateSafe(a.completedAt);
+          const db = toDateSafe(b.completedAt);
+          return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
+        });
+      requestedCompletedTasksList.innerHTML = buildTaskListTable(completed, "requestedCompleted");
+    }
+
+    window.selectPendingAssignee = (assigneeKey) => {
+      selectedPendingAssignee = assigneeKey;
+      renderPendingTasks(latestTasks);
+    };
+
+    function describeFrequency(r) {
+      if (r.frequency === "weekly") {
+        const names = (r.days || []).map((d) => dayLabels[Number(d)]).filter(Boolean).join(", ");
+        return `Haftalık (${names || "-"})`;
+      }
+      if (r.frequency === "monthly") {
+        return `Aylık (Her ayın ${r.monthDay || 1}. günü)`;
+      }
+      return "Her gün";
+    }
+
+    function renderRecurringTasks(rules) {
+      if (!rules.length) {
+        recurringList.innerHTML = `<div class="card empty-state">Kayıtlı tekrarlanan görev bulunmuyor.</div>`;
+        return;
+      }
+
+      recurringList.innerHTML = rules.map((r) => {
+        const paused = Boolean(r.paused);
+        const assigneeText = getRoleLabel(r.assignee);
+        const creatorText = getRoleLabel(r.createdBy);
+        const endText = r.endless ? "Süresiz" : `Bitiş: ${r.endDate || "-"}`;
+        const imageHtml = r.imageData
+          ? `<img src="${r.imageData}" class="task-img-thumb" alt="Tekrarlanan görev görseli" onclick="openImageLightbox(this.src)" />`
+          : "";
+
+        return `
+          <div class="card">
+            <div class="task-head">
+              <span class="badge ${paused ? "paused-badge" : "done-badge"}">${paused ? "duraklatıldı" : "aktif"}</span>
+              <span class="meta" style="margin:0;">${escapeHtml(describeFrequency(r))} • ${escapeHtml(r.time || "09:00")}</span>
+            </div>
+            <div class="field-row"><span class="field-label">Görev başlığı:</span> <strong>${escapeHtml(r.title || "-")}</strong></div>
+            <div class="field-row"><span class="field-label">Görev açıklama:</span> ${escapeHtml(r.detail || "-")}</div>
+            ${imageHtml}
+            <div class="field-row"><span class="field-label">Sorumlu:</span> ${escapeHtml(assigneeText)}</div>
+            <div class="meta">Oluşturan: ${escapeHtml(creatorText)} • ${escapeHtml(endText)}</div>
+            <div class="actions">
+              <button type="button" class="edit" onclick="editRecurring('${r.id}')">Düzenle</button>
+              <button type="button" class="pause" onclick="toggleRecurring('${r.id}', ${paused})">${paused ? "Devam Et" : "Duraklat"}</button>
+              <button type="button" class="delete" onclick="deleteRecurring('${r.id}')">Sil</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAll(tasks, rules) {
+      renderMyTasks(tasks);
+      renderPendingTasks(tasks);
+      renderControlTasks(tasks);
+      renderCompletedTasks(tasks);
+      renderRequestedCompletedTasks(tasks);
+      renderRecurringTasks(rules);
+      renderReports(tasks);
+      if (isAdmin && !adminView.classList.contains("hidden")) renderAdminPanel();
+    }
+
+    window.toggleTaskChat = (taskId) => {
+      if (openChatTaskIds.has(taskId)) {
+        openChatTaskIds.delete(taskId);
+      } else {
+        openChatTaskIds.add(taskId);
+        subscribeTaskChat(taskId);
+      }
+      document.querySelectorAll(`[data-chat-panel="${taskId}"]`).forEach((panel) => {
+        panel.classList.toggle("hidden", !openChatTaskIds.has(taskId));
+      });
+      renderChatDomForTask(taskId);
+    };
+
+    window.updateChatDraft = (taskId, value) => {
+      chatDrafts.set(taskId, value);
+    };
+
+    window.sendTaskMessage = async (taskId) => {
+      const task = latestTasks.find((item) => item.id === taskId);
+      if (!task || !canAccessTaskChat(task)) return;
+
+      const inputEl = document.querySelector(`[data-chat-input="${taskId}"]`);
+      const text = (inputEl ? inputEl.value : (chatDrafts.get(taskId) || "")).trim();
+      if (!text) return;
+
+      const participants = Array.from(new Set([task.createdBy, task.assignee].filter(Boolean)));
+
+      await addDoc(collection(db, "gorevler", taskId, "mesajlar"), {
+        sender: lockedRole,
+        senderName: getRoleLabel(lockedRole),
+        participants,
+        text,
+        createdAt: serverTimestamp()
+      });
+
+      chatDrafts.set(taskId, "");
+      if (inputEl) inputEl.value = "";
+      openChatTaskIds.add(taskId);
+    };
+
+    let editingTaskId = null;
+    let editingTaskOriginalAssignee = null;
+    const taskFormModal = document.getElementById("taskFormModal");
+    window.closeTaskFormModal = () => {
+      taskFormModal.classList.add("hidden");
+      taskFormModal.style.display = "none";
+    };
+    window.openTaskFormModal = (id, mode = "mine") => {
+      const task = latestTasks.find((item) => item.id === id);
+      if (!task) return;
+      const isDone = task.status === "tamamlandi";
+      const isReview = task.status === "kontrol_bekliyor";
+      const isReturned = task.status === "duzeltme_istendi";
+      const status = isDone ? "Onaylandı" : isReview ? "Kontrol Bekliyor" : isReturned ? "Düzeltme İstendi" : "Atandı";
+      const field = (label, value, full = false) => `<div class="task-form-field ${full ? "full" : ""}"><span class="task-form-label">${label}</span><div class="task-form-value">${escapeHtml(value || "-")}</div></div>`;
+      const image = task.imageData ? `<div class="task-form-field full"><span class="task-form-label">Görev görseli</span><img src="${task.imageData}" class="task-form-image" alt="Görev görseli" onclick="openImageLightbox(this.src)"></div>` : "";
+      document.getElementById("taskFormModalTitle").textContent = task.title || "Görev Formu";
+      document.getElementById("taskFormModalBody").innerHTML = `<div class="task-form-grid">${field("Görev başlığı",task.title,true)}${field("Görev açıklaması",task.detail,true)}${field("Sorumlu",getRoleLabel(task.assignee))}${field("Gönderen",getRoleLabel(task.createdBy || "gokhan"))}${field("Atama tarihi",formatDateTime(task.createdAt))}${field("Durum",status)}${field("Kaynak",task.sourceLabel || (task.recurringId ? "Tekrarlanan Görev Süreci" : task.sourceType === "scheduled" ? "Zamanlı Görev Süreci" : "Normal Görev Atama"),true)}${isReturned && task.reviewNote ? field("Düzeltme notu",task.reviewNote,true) : ""}${image}</div>`;
+      const actions = [];
+      if (mode === "mine" && !isDone && !isReview) {
+        actions.push(`<button type="button" class="done" onclick="closeTaskFormModal();completeTask('${task.id}')">Tamamlandı / Kontrole Gönder</button>`);
+        actions.push(`<button type="button" class="edit" onclick="closeTaskFormModal();completeAndReschedule('${task.id}')">Tamamla ve Yeniden Kur</button>`);
+      }
+      if (mode === "pending" && !isDone && !isReview && task.createdBy === lockedRole) {
+        actions.push(`<button type="button" class="edit" onclick="closeTaskFormModal();openEditTask('${task.id}')">Düzenle</button>`);
+      }
+      if (mode === "control" && isReview && task.createdBy === lockedRole) {
+        actions.push(`<button type="button" class="done" onclick="closeTaskFormModal();approveTask('${task.id}')">Onayla</button>`);
+        actions.push(`<button type="button" class="edit" onclick="closeTaskFormModal();returnTaskForRevision('${task.id}')">Düzeltme İste</button>`);
+      }
+      document.getElementById("taskFormModalActions").innerHTML = actions.join("");
+      taskFormModal.classList.remove("hidden");
+      taskFormModal.style.display = "flex";
+    };
+
+    const editTaskModal = document.getElementById("editTaskModal");
+    const editTitleInput = document.getElementById("editTitleInput");
+    const editDetailInput = document.getElementById("editDetailInput");
+    const saveEditTaskBtn = document.getElementById("saveEditTaskBtn");
+    const cancelEditTaskBtn = document.getElementById("cancelEditTaskBtn");
+
+    function closeEditTaskModal() {
+      editingTaskId = null;
+      editingTaskOriginalAssignee = null;
+      clearEditImage();
+      editTaskModal.classList.add("hidden");
+      editTaskModal.style.display = "none";
+    }
+
+    window.openEditTask = (id) => {
+      const task = latestTasks.find((item) => item.id === id);
+      if (!task || task.createdBy !== lockedRole || task.status === "tamamlandi") return;
+      editingTaskId = id;
+      editingTaskOriginalAssignee = validRoles.includes(task.assignee) ? task.assignee : "gokhan";
+      editTitleInput.value = task.title || "";
+      editDetailInput.value = task.detail || "";
+      editImageData = task.imageData || "";
+      renderImagePreview(editImagePreview, editImageData, "clearEditImage");
+      setMultiAssignees(editAssigneeAllCb, editAssigneeCbs, [editingTaskOriginalAssignee]);
+      editTaskModal.classList.remove("hidden");
+      editTaskModal.style.display = "flex";
+    };
+
+    cancelEditTaskBtn.addEventListener("click", closeEditTaskModal);
+
+    editTaskModal.addEventListener("click", (e) => {
+      if (e.target === editTaskModal) {
+        closeEditTaskModal();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (!imageLightbox.classList.contains("hidden")) closeImageLightbox();
+        else if (profileModal.style.display === "flex") closeProfileEditModal();
+        else if (editingTaskId) closeEditTaskModal();
+        else {
+          profileDropdown.classList.add("hidden");
+          toggleSidebar(false);
+        }
+      }
+    });
+
+    saveEditTaskBtn.addEventListener("click", async () => {
+      if (!editingTaskId) return;
+      const title = editTitleInput.value.trim();
+      const detail = editDetailInput.value.trim();
+      const imageDataToSave = editImageData || "";
+      const selectedAssignees = getSelectedAssignees(editAssigneeCbs);
+      if (!title || !selectedAssignees.length) return;
+
+      const targetId = editingTaskId;
+      const primaryAssignee = selectedAssignees.includes(editingTaskOriginalAssignee)
+        ? editingTaskOriginalAssignee
+        : selectedAssignees[0];
+      const extraAssignees = selectedAssignees.filter((r) => r !== primaryAssignee);
+
+      closeEditTaskModal();
+
+      try {
+        await updateDoc(doc(db, "gorevler", targetId), {
+          title,
+          detail,
+          imageData: imageDataToSave,
+          assignee: primaryAssignee
+        });
+        if (extraAssignees.length) {
+          await Promise.all(
+            extraAssignees.map((assignee) =>
+              addDoc(tasksRef, {
+                title,
+                detail,
+                imageData: imageDataToSave,
+                assignee,
+                createdBy: lockedRole,
+                status: "atandi",
+                createdAt: serverTimestamp(),
+                completedAt: null
+              })
+            )
+          );
+        }
+      } catch (err) {
+        console.error("Görev güncellenemedi:", err);
+      }
+    });
+
+    window.completeTask = async (id) => {
+      const task = latestTasks.find((item) => item.id === id);
+      if (!task || task.assignee !== lockedRole || ["tamamlandi", "kontrol_bekliyor"].includes(task.status)) return;
+      const nowEntry = { action: "kontrole_gonderildi", by: lockedRole, byName: getRoleLabel(lockedRole), at: new Date().toISOString() };
+      await updateDoc(doc(db, "gorevler", id), {
+        status: "kontrol_bekliyor",
+        submittedAt: serverTimestamp(),
+        completedAt: null,
+        reviewNote: "",
+        reviewHistory: arrayUnion(nowEntry)
+      });
+    };
+
+    window.approveTask = async (id) => {
+      const task = latestTasks.find((item) => item.id === id);
+      if (!task || task.createdBy !== lockedRole || task.status !== "kontrol_bekliyor") return;
+      const approvedEntry = { action: "onaylandi", by: lockedRole, byName: getRoleLabel(lockedRole), at: new Date().toISOString() };
+      await updateDoc(doc(db, "gorevler", id), {
+        status: "tamamlandi",
+        completedAt: serverTimestamp(),
+        approvedAt: serverTimestamp(),
+        approvedBy: lockedRole,
+        reviewNote: "",
+        reviewHistory: arrayUnion(approvedEntry)
+      });
+    };
+
+    window.returnTaskForRevision = async (id) => {
+      const task = latestTasks.find((item) => item.id === id);
+      if (!task || task.createdBy !== lockedRole || task.status !== "kontrol_bekliyor") return;
+      const note = window.prompt("Görevde hangi düzeltmeler yapılmalı? Açıklamanı yaz:");
+      if (note === null) return;
+      if (!note.trim()) { alert("Düzeltme istemek için açıklama yazmalısın."); return; }
+      const revisionEntry = { action: "duzeltme_istendi", by: lockedRole, byName: getRoleLabel(lockedRole), note: note.trim(), at: new Date().toISOString() };
+      await updateDoc(doc(db, "gorevler", id), {
+        status: "duzeltme_istendi",
+        reviewNote: note.trim(),
+        returnedAt: serverTimestamp(),
+        reviewHistory: arrayUnion(revisionEntry)
+      });
+    };
+
+    window.editRecurring = (id) => {
+      const rule = latestRecurring.find((item) => item.id === id);
+      if (!rule) return;
+
+      editingRecurringId = id;
+      recFormTitle.textContent = "Tekrarlanan Görevi Düzenle";
+      addRecBtn.textContent = "Güncelle";
+      cancelEditRecBtn.classList.remove("hidden");
+
+      recTitleInput.value = rule.title || "";
+      recDetailInput.value = rule.detail || "";
+      recImageData = rule.imageData || "";
+      renderImagePreview(recImagePreview, recImageData, "clearRecImage");
+      setMultiAssignees(
+        recAssigneeAllCb,
+        recAssigneeCbs,
+        [validRoles.includes(rule.assignee) ? rule.assignee : "gokhan"]
+      );
+      recFrequencyInput.value = rule.frequency || "daily";
+
+      selectedDays.clear();
+      const ruleDays = Array.isArray(rule.days) && rule.days.length ? rule.days : [1];
+      ruleDays.forEach((d) => selectedDays.add(Number(d)));
+      syncDayChips();
+
+      recMonthDayInput.value = rule.monthDay || 1;
+      recTimeInput.value = rule.time || "09:00";
+      recEndlessInput.checked = Boolean(rule.endless);
+      recEndDateInput.value = rule.endless ? "" : (rule.endDate || "");
+      syncRecurringForm();
+
+      showAssignMode("recurring");
+      recFormCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    window.toggleRecurring = async (id, currentPaused) => {
+      await updateDoc(doc(db, "tekrarlanan_gorevler", id), { paused: !currentPaused });
+    };
+
+    window.deleteRecurring = async (id) => {
+      if (editingRecurringId === id) {
+        resetRecurringForm();
+      }
+      await deleteDoc(doc(db, "tekrarlanan_gorevler", id));
+    };
+
+
+    // Zamanlı görev yönetimi. Gerçek otomatik atama için ayrıca Firebase Functions zamanlayıcısı gerekir.
+    const scheduledView = document.getElementById("scheduledView");
+    const scheduledList = document.getElementById("scheduledList");
+    const scheduledAssignee = document.getElementById("scheduledAssignee");
+    const scheduledTitle = document.getElementById("scheduledTitle");
+    const scheduledDetail = document.getElementById("scheduledDetail");
+    const scheduledAt = document.getElementById("scheduledAt");
+    let latestScheduled = [];
+    scheduledAssignee.innerHTML = validRoles.map(r => `<option value="${r}">${escapeHtml(getRoleLabel(r))}</option>`).join("");
+    scheduledAssignee.value = "gokhan";
+    document.getElementById("navScheduledBtn").addEventListener("click", () => {
+      hideMainViews(); scheduledView.classList.remove("hidden");
+      document.querySelectorAll(".side-btn").forEach(b=>b.classList.remove("active"));
+      document.getElementById("navScheduledBtn").classList.add("active");
+      renderScheduledList(); if(window.innerWidth<901) toggleSidebar(false);
+    });
+    function renderScheduledList(){
+      const pending=latestScheduled.filter(x=>x.status==="bekliyor");
+      scheduledList.innerHTML=pending.length?pending.map(x=>`<div class="card"><strong>${escapeHtml(x.title)}</strong><div class="meta">Sorumlu: ${escapeHtml(getRoleLabel(x.assignee))} · ${escapeHtml(x.runAt)}</div><div>${escapeHtml(x.detail||"")}</div><button class="delete" onclick="cancelScheduledTask('${x.id}')">İptal</button></div>`).join(""):`<div class="empty-state">Bekleyen zamanlı görev yok.</div>`;
+    }
+    document.getElementById("saveScheduledBtn").addEventListener("click",async()=>{
+      const title=scheduledTitle.value.trim(), runAt=scheduledAt.value, assignee=scheduledAssignee.value;
+      const d=new Date(runAt);
+      if(!title||!runAt||Number.isNaN(d.getTime())||d.getTime()<=Date.now()){alert("Başlık ve gelecekte bir tarih/saat girin.");return;}
+      await addDoc(scheduledRef,{title,detail:scheduledDetail.value.trim(),imageData:"",assignee,createdBy:lockedRole,runAt:d.toISOString(),status:"bekliyor",sourceType:"scheduled",sourceLabel:"Zamanlı Görev Süreci",createdAt:serverTimestamp()});
+      scheduledTitle.value="";scheduledDetail.value="";scheduledAt.value="";alert("Zamanlı görev kaydedildi.");
+    });
+    window.cancelScheduledTask=async(id)=>{if(confirm("Zamanlı görev iptal edilsin mi?"))await updateDoc(doc(db,"zamanli_gorevler",id),{status:"iptal",cancelledAt:serverTimestamp()});};
+    window.completeAndReschedule=async(id)=>{
+      const t=latestTasks.find(x=>x.id===id);if(!t||t.assignee!==lockedRole||["tamamlandi","kontrol_bekliyor"].includes(t.status))return;
+      const next=prompt("Yeni atanma tarihi (YYYY-MM-DDTHH:mm):");if(!next)return;
+      const d=new Date(next);if(Number.isNaN(d.getTime())||d<=new Date()){alert("Gelecekte bir tarih girin.");return;}
+      const who=prompt("Sorumlu kullanıcı (gokhan/gamze/toprak/tugra). Varsayılan mevcut sorumlu:",t.assignee);if(!who)return;
+      if(!validRoles.includes(who)){alert("Geçersiz kullanıcı.");return;}
+      await addDoc(scheduledRef,{title:t.title,detail:t.detail||"",imageData:t.imageData||"",assignee:who,createdBy:t.createdBy||lockedRole,runAt:d.toISOString(),status:"bekliyor",sourceType:"scheduled",sourceLabel:"Zamanlı Görev Süreci",createdAt:serverTimestamp(),basedOnTaskId:id});
+      const entry={action:"kontrole_gonderildi",by:lockedRole,byName:getRoleLabel(lockedRole),at:new Date().toISOString()};
+      await updateDoc(doc(db,"gorevler",id),{status:"kontrol_bekliyor",submittedAt:serverTimestamp(),completedAt:null,reviewNote:"",reviewHistory:arrayUnion(entry)});
+    };
+    onSnapshot(query(scheduledRef,orderBy("createdAt","desc")),snap=>{latestScheduled=snap.docs.map(d=>({id:d.id,...d.data()}));renderScheduledList();});
+
+    checkPinAuth();
+  </script>
+</body>
+</html>
