@@ -50,15 +50,13 @@
   background: #f97316;
 }
 
-#oneTimeAssignPanel #createBox > .section-title::after {
-  content: "✎";
-  position: absolute;
-  left: 15px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #2454b8;
+#oneTimeAssignPanel #createBox > .section-title .title-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
   font-size: 23px;
-  font-weight: 700;
+  line-height: 1;
 }
 
 #oneTimeAssignPanel #createBox .sub-title {
